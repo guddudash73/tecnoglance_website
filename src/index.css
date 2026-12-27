@@ -1,0 +1,922 @@
+@import "tailwindcss";
+
+@theme {
+  /* Unified Typography Families */
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+  --font-display: "Inter", system-ui, -apple-system, sans-serif;
+  --font-mono: "Inter", system-ui, -apple-system, sans-serif;
+
+  /* Tecnoglance Steel-Blue & Logo Accent Gradient Theme */
+  --color-navy-950: #1d394b;
+  --color-navy-900: #34637d;
+  --color-navy-800: #2b536c;
+  --color-navy-700: #457b9d;
+  --color-orange-accent: #d78b51;
+  --color-orange-hover: #c57840;
+  --color-orange-light: #fbf5ef;
+  --color-peach-backdrop: #f7ece1;
+  --color-slate-surface: #f8fafc;
+  --color-border-subtle: #e2e8f0;
+  --tc-accent-gradient: linear-gradient(90deg, #cca23a 0%, #d78b51 52%, #e37468 100%);
+  --tc-accent-gradient-v: linear-gradient(180deg, #cca23a 0%, #d78b51 52%, #e37468 100%);
+}
+
+/* Signature logo top-wing gradient accent (yellow -> amber -> coral) */
+.bg-accent-gradient {
+  background-image: var(--tc-accent-gradient);
+}
+
+.bg-accent-gradient-v {
+  background-image: var(--tc-accent-gradient-v);
+}
+
+.text-accent-gradient {
+  background-image: var(--tc-accent-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent !important;
+}
+
+/* Exact Tecnoglance logo accent gradient (gold -> amber -> coral) for hero highlight word */
+.text-hero-gradient {
+  background-image: var(--tc-accent-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent !important;
+}
+
+html.dark .text-hero-gradient {
+  background-image: linear-gradient(90deg, #e5be5a 0%, #ea9f63 52%, #f0887b 100%);
+}
+
+/* Punchy bold display headline specifically for the homepage hero */
+h1.tc-hero-h1 {
+  font-size: clamp(2.5rem, 4.2vw, 3.85rem) !important; /* 40px -> 61.6px */
+  font-weight: 700 !important;
+  line-height: 1.04 !important;
+  letter-spacing: -0.042em !important;
+  color: #0e2230;
+}
+
+html.dark h1.tc-hero-h1 {
+  color: #f4f4f5 !important;
+}
+
+:root {
+  --tc-h2-size: clamp(1.75rem, 2.6vw, 2.25rem); /* 28px -> 36px */
+}
+
+/* Signature # (hash) heading accent:
+   two vertical strokes + top fading horizontal line over the first ~2 letters */
+.tc-hash-heading {
+  position: relative;
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  padding-top: 0.16em;
+  padding-bottom: 0.16em;
+  padding-left: 0.82em;
+  background-repeat: no-repeat;
+  background-image:
+    /* Top horizontal line: slightly longer on left & right */
+    linear-gradient(
+      90deg,
+      rgba(204, 162, 58, 0.25) 0%,
+      #d78b51 28%,
+      rgba(227, 116, 104, 0.35) 68%,
+      transparent 100%
+    ),
+    /* First vertical stroke of # */
+    linear-gradient(
+      180deg,
+      rgba(204, 162, 58, 0.12) 0%,
+      #cca23a 20%,
+      #d78b51 50%,
+      #e37468 80%,
+      rgba(227, 116, 104, 0.12) 100%
+    ),
+    /* Second vertical stroke of # */
+    linear-gradient(
+      180deg,
+      rgba(204, 162, 58, 0.12) 0%,
+      #cca23a 20%,
+      #d78b51 50%,
+      #e37468 80%,
+      rgba(227, 116, 104, 0.12) 100%
+    );
+  background-size:
+    2.45em 1px,
+    1.5px 1.62em,
+    1.5px 1.62em;
+  background-position:
+    0 0.2em,
+    0.26em 0,
+    0.44em 0;
+}
+
+/* Align section subtitles & trailing links strictly with the heading text start (past the # mark) */
+.tc-hash-heading + p,
+.tc-hash-heading + p + p {
+  padding-left: calc(0.82 * var(--tc-h2-size));
+}
+
+.tc-hash-heading + p + a,
+.tc-hash-heading + p + button {
+  margin-left: calc(0.82 * var(--tc-h2-size));
+}
+
+/* =========================================================
+   CADVEL-INSPIRED 3-COLUMN ARCHITECTURAL NAVBAR
+   ========================================================= */
+.tc-nav-bar {
+  background-color: rgba(255, 255, 255, 0.92);
+  border-bottom: 1px solid var(--tc-line-color);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  transition:
+    background-color 0.25s ease,
+    border-color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.tc-nav-bar.is-scrolled {
+  background-color: rgba(255, 255, 255, 0.97);
+  box-shadow: 0 8px 24px -18px rgba(29, 57, 75, 0.18);
+}
+
+.tc-nav-divider {
+  border-color: var(--tc-line-color);
+}
+
+html.dark .tc-nav-bar {
+  background-color: rgba(30, 30, 34, 0.9);
+  border-bottom-color: var(--tc-line-color);
+}
+
+html.dark .tc-nav-bar.is-scrolled {
+  background-color: rgba(34, 34, 38, 0.96);
+  box-shadow: 0 12px 28px -16px rgba(0, 0, 0, 0.65);
+}
+
+html.dark .tc-nav-divider {
+  border-color: var(--tc-line-color);
+}
+
+.tc-nav-icon-btn {
+  border: 1px solid rgba(29, 57, 75, 0.12);
+  background-color: rgba(248, 250, 252, 0.88);
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.tc-nav-icon-btn:hover {
+  border-color: rgba(52, 99, 125, 0.45);
+}
+
+html.dark .tc-nav-icon-btn {
+  border-color: rgba(255, 255, 255, 0.12);
+  background-color: rgba(50, 50, 56, 0.75);
+}
+
+html.dark .tc-nav-icon-btn:hover {
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+.tc-nav-cta-arrow {
+  background-color: #f8fafc;
+  color: #1d394b;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.group:hover .tc-nav-cta-arrow {
+  background-color: #ffffff;
+  color: #34637d;
+}
+
+html.dark .tc-nav-cta-arrow {
+  background-color: #e4e4e7;
+  color: #18181b;
+}
+
+.tc-nav-dropdown {
+  border: 1px solid var(--tc-line-color);
+  background-color: #ffffff;
+  box-shadow: 0 24px 60px -16px rgba(29, 57, 75, 0.24);
+}
+
+html.dark .tc-nav-dropdown {
+  border-color: var(--tc-line-color);
+  background-color: #222226;
+  box-shadow: 0 28px 64px -18px rgba(0, 0, 0, 0.75);
+}
+
+/* =========================================================
+   MINTLIFY TYPOGRAPHY & HEADING STYLE
+   Uses Inter (with cv02/cv03/cv04/cv11 alternate glyphs)
+   and Geist Mono, matching Mintlify's weights, tight
+   negative tracking, line-heights, and balanced scale.
+   ========================================================= */
+  @layer base {
+  html {
+    font-family: "Inter", system-ui, -apple-system, sans-serif;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    background-color: #ffffff;
+    color: #1d394b;
+  }
+
+  body {
+    font-family: "Inter", system-ui, -apple-system, sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+    font-weight: 400;
+    overflow-x: clip;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: "Inter", system-ui, -apple-system, sans-serif;
+    text-wrap: balance;
+  }
+}
+
+/* Enforce Mintlify's crisp sizes, medium-semibold weights & tight tracking */
+h1 {
+  font-size: clamp(2.375rem, 4.2vw, 3.5rem) !important; /* 38px -> 56px */
+  line-height: 1.08 !important;
+  letter-spacing: -0.035em !important;
+  font-weight: 600 !important;
+}
+
+/* Unified section heading scale across the entire site */
+h2 {
+  font-size: var(--tc-h2-size) !important; /* 28px -> 36px */
+  line-height: 1.18 !important;
+  letter-spacing: -0.028em !important;
+  font-weight: 600 !important;
+}
+
+h3 {
+  font-size: 1.1875rem !important; /* 19px */
+  line-height: 1.3 !important;
+  letter-spacing: -0.018em !important;
+  font-weight: 600 !important;
+}
+
+h4 {
+  font-size: 1rem !important; /* 16px */
+  line-height: 1.4 !important;
+  letter-spacing: -0.012em !important;
+  font-weight: 600 !important;
+}
+
+/* Keep utility font-mono labels unified with the site's Inter typeface */
+.font-mono {
+  font-family: "Inter", system-ui, -apple-system, sans-serif !important;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
+}
+
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+/* Sharp architectural zero corner-radius aesthetic across the entire site */
+*,
+*::before,
+*::after {
+  border-radius: 0 !important;
+}
+
+/* Boxy Mintlify buttons (sharp 0px corners) */
+a.rounded-\[4px\],
+a.rounded-\[5px\],
+button.rounded-\[4px\],
+button.rounded-\[5px\] {
+  border-radius: 0 !important;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+/* =========================================================
+   MINTLIFY-STYLE PER-BAND RAIL & LINE SYSTEM
+   - .tc-band / .tc-container-aligned: 1088px centered container with responsive gutters
+   - data-rail="all" | "lg" | "none": per-band left & right vertical rails
+   - data-line="inset" | "bleed": per-band bottom horizontal hairline
+   - data-rail-tick: left-rail accent tick next to section headings
+   ========================================================= */
+:root {
+  --tc-line-color: #e2e8f0;
+  --tc-rail-color: var(--tc-line-color);
+  --tc-hatch-color: rgba(29, 57, 75, 0.08);
+}
+
+html.dark {
+  --tc-line-color: rgba(255, 255, 255, 0.11);
+  --tc-rail-color: var(--tc-line-color);
+  --tc-hatch-color: rgba(255, 255, 255, 0.08);
+}
+
+.tc-rail-dark {
+  --tc-line-color: rgba(255, 255, 255, 0.11);
+  --tc-rail-color: var(--tc-line-color);
+}
+
+.tc-band,
+.tc-container-aligned,
+.mx-auto.max-w-\[1088px\] {
+  position: relative;
+  width: calc(100% - 2rem);
+  max-width: 1088px;
+  margin-inline: auto;
+}
+
+.tc-container-aligned {
+  padding-inline: 0;
+}
+
+@media (min-width: 640px) {
+  .tc-band,
+  .tc-container-aligned,
+  .mx-auto.max-w-\[1088px\] {
+    width: calc(100% - 3rem);
+  }
+}
+
+@media (min-width: 1024px) {
+  .tc-band,
+  .tc-container-aligned,
+  .mx-auto.max-w-\[1088px\] {
+    width: calc(100% - 4rem);
+  }
+}
+
+/* Unified section header band spacing across the website */
+.tc-section-header {
+  padding-inline: 1.25rem;
+  padding-block: 1.5rem;
+}
+
+@media (min-width: 768px) {
+  .tc-section-header {
+    padding-inline: 1.75rem;
+    padding-block: 2rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .tc-section-header {
+    padding-inline: 2.25rem;
+    padding-block: 2.25rem;
+  }
+}
+
+[data-rail="all"] {
+  border-inline: 1px solid var(--tc-line-color);
+}
+
+@media (min-width: 1024px) {
+  [data-rail="lg"] {
+    border-inline: 1px solid var(--tc-line-color);
+  }
+}
+
+[data-rail="none"] {
+  border-inline: none;
+}
+
+[data-line]::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background-color: var(--tc-line-color);
+  pointer-events: none;
+}
+
+[data-line="bleed"]::after {
+  width: 100vw;
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
+}
+
+/* =========================================================
+   UNIFIED HAIRLINE MEDIA-CARD SYSTEM
+   Keeps adjacent grid photos flush without bright #e2e8f0
+   seams cutting between images while preserving uniform 1px
+   hairline dividers across text content blocks.
+   ========================================================= */
+.tc-media-frame {
+  position: relative;
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  background-color: #1d394b;
+}
+
+.tc-media-frame > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.tc-media-body {
+  border-color: var(--tc-line-color);
+}
+
+/* Unify structural Tailwind border tokens with the single theme line token */
+.border-\[\#E2E8F0\],
+.divide-\[\#E2E8F0\] > * {
+  border-color: var(--tc-line-color);
+}
+
+.tc-rail-dark .border-white\/12,
+.tc-rail-dark .border-white\/10 {
+  border-color: var(--tc-line-color);
+}
+
+/* Refined Mintlify coordinate & dot grid textures (Steel-Blue tint) */
+.bg-coord-grid {
+  background-image:
+    linear-gradient(to right, rgba(54, 102, 132, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(54, 102, 132, 0.04) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+.bg-coord-grid-dark {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.055) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+.bg-dot-grid {
+  background-image: radial-gradient(rgba(54, 102, 132, 0.14) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+
+/* Boxy Card Geometry (sharp 0px corners, Blue & Copper Palette) */
+.card-static,
+.card-tactile {
+  border-radius: 0;
+  border: 1px solid var(--tc-line-color);
+  background-color: #ffffff;
+  box-shadow: 0 1px 2px rgba(29, 57, 75, 0.03);
+}
+
+.card-tactile {
+  transition:
+    background-color 0.25s ease,
+    border-color 0.25s ease;
+}
+
+.card-tactile:hover {
+  border-color: rgba(54, 102, 132, 0.45);
+  background-color: #fbfcfd;
+  box-shadow: 0 1px 2px rgba(29, 57, 75, 0.04);
+}
+
+/* Soft bottom-dissolving fade for Hero Image (white on light, navy on dark) */
+.hero-dissolve-mask {
+  background: linear-gradient(to top, #ffffff 0%, rgba(255, 255, 255, 0) 34%);
+}
+
+html.dark .hero-dissolve-mask {
+  background: linear-gradient(to top, #18181b 0%, rgba(24, 24, 27, 0) 34%);
+}
+
+/* Soft white dissolving edge overlay for fitted product images */
+.product-img-dissolve {
+  background:
+    linear-gradient(to right, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0) 14%, rgba(255, 255, 255, 0) 88%, rgba(255, 255, 255, 0.65) 100%),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.6) 0%, rgba(255, 255, 255, 0) 16%, rgba(255, 255, 255, 0) 84%, rgba(255, 255, 255, 0.75) 100%);
+}
+
+html.dark .product-img-dissolve {
+  background:
+    linear-gradient(to right, rgba(24, 24, 27, 0.58) 0%, rgba(24, 24, 27, 0) 14%, rgba(24, 24, 27, 0) 88%, rgba(24, 24, 27, 0.52) 100%),
+    linear-gradient(to bottom, rgba(24, 24, 27, 0.48) 0%, rgba(24, 24, 27, 0) 16%, rgba(24, 24, 27, 0) 84%, rgba(24, 24, 27, 0.62) 100%);
+}
+
+/* Soft left & right white dissolve fades for Blog focus carousel */
+.blog-dissolve-left {
+  background: linear-gradient(to right, #ffffff 0%, rgba(255, 255, 255, 0.78) 45%, rgba(255, 255, 255, 0) 100%);
+}
+
+.blog-dissolve-right {
+  background: linear-gradient(to left, #ffffff 0%, rgba(255, 255, 255, 0.78) 45%, rgba(255, 255, 255, 0) 100%);
+}
+
+html.dark .blog-dissolve-left {
+  background: linear-gradient(to right, #18181b 0%, rgba(24, 24, 27, 0.78) 45%, rgba(24, 24, 27, 0) 100%);
+}
+
+html.dark .blog-dissolve-right {
+  background: linear-gradient(to left, #18181b 0%, rgba(24, 24, 27, 0.78) 45%, rgba(24, 24, 27, 0) 100%);
+}
+
+/* Rich steel-blue atmospheric editorial rail */
+.rail-steel-depth {
+  background:
+    radial-gradient(circle at 18% 12%, rgba(77, 134, 168, 0.35), transparent 55%),
+    linear-gradient(155deg, #366684 0%, #2a536c 55%, #1e3d50 100%);
+}
+
+/* Keep every light-mode section background pure white */
+html:not(.dark) .bg-\[\#F8FAFC\],
+html:not(.dark) .bg-\[\#F4F7FA\],
+html:not(.dark) .bg-\[\#F2F6F9\],
+html:not(.dark) .surface-paper-warm {
+  background: #ffffff !important;
+  background-color: #ffffff !important;
+}
+
+/* Warm cotton-paper tonal depth (dark mode only) */
+.surface-paper-warm {
+  background: #ffffff;
+}
+
+/* Prevent mid-gray transition lag / white gutter flashes when switching light <-> dark */
+html.tc-theme-switching *,
+html.tc-theme-switching *::before,
+html.tc-theme-switching *::after {
+  transition: none !important;
+}
+
+/* =========================================================
+   DARK MODE (html.dark) — Neutral Dark Gray + Bluish Top Bar
+   ========================================================= */
+html.dark,
+html.dark body {
+  background-color: #121214;
+  color: #e4e4e7;
+}
+
+html.dark .bg-\[\#F8FAFC\] {
+  background-color: #141416 !important;
+}
+
+html.dark .bg-white {
+  background-color: #18181b !important;
+}
+
+html.dark .bg-white\/95,
+html.dark .bg-white\/90,
+html.dark .bg-white\/75 {
+  background-color: rgba(24, 24, 27, 0.82) !important;
+}
+
+html.dark .bg-\[\#366684\]\/\[0\.11\] {
+  background-color: rgba(140, 194, 224, 0.14) !important;
+}
+
+html.dark .ring-\[\#366684\]\/20 {
+  --tw-ring-color: rgba(140, 194, 224, 0.25) !important;
+}
+
+html.dark .bg-\[\#F2F6F9\],
+html.dark .bg-\[\#F4F7FA\],
+html.dark .bg-\[\#FBF5EF\] {
+  background-color: #222226 !important;
+}
+
+/* Dark-mode hover surfaces & legible hover text across all grids/cards/rows */
+html.dark .hover\:bg-\[\#F8FAFC\]:hover,
+html.dark .hover\:bg-\[\#F2F6F9\]:hover,
+html.dark .hover\:bg-\[\#F4F7FA\]:hover,
+html.dark .hover\:bg-\[\#FBF5EF\]:hover {
+  background-color: #222226 !important;
+}
+
+html.dark .hover\:bg-\[\#F8FAFC\]\/60:hover {
+  background-color: rgba(34, 34, 38, 0.72) !important;
+}
+
+html.dark .hover\:text-\[\#1D394B\]:hover,
+html.dark .group:hover .group-hover\:text-\[\#1D394B\] {
+  color: #f4f4f5 !important;
+}
+
+html.dark .hover\:text-\[\#366684\]:hover,
+html.dark .hover\:text-\[\#34637D\]:hover,
+html.dark .group:hover .group-hover\:text-\[\#366684\],
+html.dark .group:hover .group-hover\:text-\[\#34637D\] {
+  color: #7dd3fc !important;
+}
+
+html.dark .text-\[\#366684\] {
+  color: #7dd3fc;
+}
+
+html.dark .hover\:text-\[\#D78B51\]:hover,
+html.dark .hover\:text-\[\#DB8D53\]:hover,
+html.dark .group:hover .group-hover\:text-\[\#D78B51\] {
+  color: #d78b51;
+}
+
+html.dark .group:hover .group-hover\:text-white {
+  color: #ffffff;
+}
+
+html.dark .border-\[\#1D394B\]\/30 {
+  border-color: rgba(244, 244, 245, 0.32);
+}
+
+html.dark .surface-paper-warm {
+  background:
+    radial-gradient(circle at 80% 15%, rgba(215, 139, 81, 0.06), transparent 48%),
+    linear-gradient(180deg, #18181b 0%, #141416 100%) !important;
+}
+
+html.dark .text-\[\#1D394B\] {
+  color: #f4f4f5 !important;
+}
+
+html.dark .text-\[\#475569\],
+html.dark .text-\[\#526475\],
+html.dark .text-\[\#64748B\] {
+  color: #a1a1aa !important;
+}
+
+html.dark .border-\[\#E2E8F0\],
+html.dark .border-\[\#CBD5E1\],
+html.dark .border-\[\#E6E2DC\],
+html.dark .divide-\[\#E2E8F0\] > *,
+html.dark .divide-\[\#CBD5E1\] > *,
+html.dark .divide-\[\#E6E2DC\] > * {
+  border-color: var(--tc-line-color) !important;
+}
+
+html.dark .card-static,
+html.dark .card-tactile {
+  background-color: #1f1f23 !important;
+  border-color: var(--tc-line-color) !important;
+  box-shadow: none;
+}
+
+html.dark .card-tactile:hover {
+  background-color: #25252b !important;
+  border-color: rgba(215, 139, 81, 0.42) !important;
+  box-shadow: none !important;
+}
+
+html.dark input,
+html.dark textarea {
+  background-color: #141417 !important;
+  color: #f4f4f5 !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+}
+
+.logo-dark {
+  display: none;
+}
+
+.logo-light {
+  display: block;
+}
+
+html.dark .logo-light {
+  display: none;
+}
+
+html.dark .logo-dark {
+  display: block;
+}
+
+.footer-wordmark-shell {
+  color: rgba(29, 57, 75, 0.1);
+}
+
+html.dark .footer-wordmark-shell {
+  color: rgba(241, 245, 249, 0.1);
+}
+
+/* =========================================================
+   ACCESSIBILITY UTILITIES
+   ========================================================= */
+html.a11y-text-lg {
+  font-size: 112.5%;
+}
+
+html.a11y-text-xl {
+  font-size: 125%;
+}
+
+html.a11y-readable body {
+  letter-spacing: 0.03em;
+  word-spacing: 0.08em;
+  line-height: 1.75;
+}
+
+html.a11y-contrast body {
+  filter: contrast(1.14);
+}
+
+html.a11y-links a {
+  text-decoration: underline !important;
+  text-decoration-color: #db8d53 !important;
+  text-underline-offset: 3px;
+}
+
+html.a11y-reduce-motion *,
+html.a11y-reduce-motion *::before,
+html.a11y-reduce-motion *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
+}
+
+@keyframes tc-marquee-scroll {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.animate-tc-marquee {
+  animation: tc-marquee-scroll 32s linear infinite;
+  will-change: transform;
+}
+
+.animate-tc-marquee:hover {
+  animation-play-state: paused;
+}
+
+/* Responsive 3-up Blog Carousel Card Width */
+#insights {
+  --blog-card-w: 100%;
+}
+
+@media (min-width: 768px) {
+  #insights {
+    --blog-card-w: calc((100% - 24px) / 2);
+  }
+}
+
+@media (min-width: 1024px) {
+  #insights {
+    --blog-card-w: calc((100% - 48px) / 3);
+  }
+}
+
+.blog-3up-card {
+  width: var(--blog-card-w);
+}
+
+@keyframes tc-vertical-marquee-scroll {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, -50%, 0);
+  }
+}
+
+.animate-tc-vertical-marquee {
+  animation: tc-vertical-marquee-scroll 26s linear infinite;
+  will-change: transform;
+}
+
+.animate-tc-vertical-marquee:hover {
+  animation-play-state: paused;
+}
+
+.map-cards-dissolve-top {
+  background: linear-gradient(to bottom, #ffffff 0%, rgba(255, 255, 255, 0.85) 38%, rgba(255, 255, 255, 0) 100%);
+}
+
+.map-cards-dissolve-bottom {
+  background: linear-gradient(to top, #ffffff 0%, rgba(255, 255, 255, 0.85) 38%, rgba(255, 255, 255, 0) 100%);
+}
+
+html.dark .map-cards-dissolve-top {
+  background: linear-gradient(to bottom, #18181b 0%, rgba(24, 24, 27, 0.85) 38%, rgba(24, 24, 27, 0) 100%);
+}
+
+html.dark .map-cards-dissolve-bottom {
+  background: linear-gradient(to top, #18181b 0%, rgba(24, 24, 27, 0.85) 38%, rgba(24, 24, 27, 0) 100%);
+}
+
+@media (min-width: 1024px) {
+  html.has-ruler-scrollbar {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  html.has-ruler-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Navbar satellite click reaction */
+@keyframes tc-sat-ring {
+  0% {
+    transform: scale(0.7);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(5.4);
+    opacity: 0;
+  }
+}
+
+@keyframes tc-sat-pop {
+  0% {
+    transform: scale(1);
+  }
+  30% {
+    transform: scale(1.22);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* Laptop viewport-height adaptation for CapabilitiesScrollShowcase
+   Ensures all 4 cards + left image stage fit cleanly inside 720px–859px tall screens */
+@media (min-width: 1024px) and (max-height: 859px) {
+  .cap-header {
+    padding-block: 1rem !important;
+  }
+
+  .cap-card-inactive {
+    flex: 0 0 auto !important;
+    padding-block: 0.875rem !important;
+  }
+
+  .cap-card-active {
+    flex: 1 1 auto !important;
+    padding-block: 1.125rem !important;
+  }
+
+  .cap-card-inactive .cap-card-details {
+    display: none !important;
+  }
+
+  .cap-card-inactive .cap-card-metric-inline {
+    display: inline !important;
+  }
+}
+
+/* Also ensure compact spacing on shorter mobile viewports (e.g. iPhone SE 667px) */
+@media (max-width: 1023px) and (max-height: 700px) {
+  .cap-header {
+    padding-block: 0.5rem !important;
+  }
+
+  .cap-header p {
+    margin-top: 0.2rem !important;
+    font-size: 11.5px !important;
+    line-height: 1.3 !important;
+  }
+
+  .cap-image-frame {
+    max-height: 18svh !important;
+  }
+
+  .cap-card-inactive {
+    padding-block: 0.35rem !important;
+  }
+
+  .cap-card-inactive h3 {
+    margin-top: 0 !important;
+    font-size: 13.5px !important;
+    line-height: 1.25 !important;
+  }
+
+  .cap-card-active {
+    padding-block: 0.45rem !important;
+  }
+
+  .cap-card-active p {
+    margin-top: 0.2rem !important;
+    font-size: 11.5px !important;
+    line-height: 1.3 !important;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+}
