@@ -4,6 +4,9 @@ export interface MediaItem {
   alt: string;
   label: string;
   objectPosition?: string;
+  orientation?: 'landscape' | 'portrait' | 'panorama';
+  isVisible?: boolean;
+  sortOrder?: number;
 }
 
 export const MEDIA_ITEMS: MediaItem[] = [

@@ -1,0 +1,234 @@
+import rawSnapshot from '../data/generated/cms-snapshot.json';
+import { SITE_CONFIG as DEFAULT_SITE_CONFIG, type SiteConfigData } from '../data/siteConfig';
+import { SERVICES_DATA as DEFAULT_SERVICES, type ServiceDetail } from '../data/servicesData';
+import { SHOWCASE_PRODUCTS as DEFAULT_PRODUCTS, type ProductDetail } from '../data/productsData';
+import { BLOG_POSTS as DEFAULT_BLOG_POSTS, type BlogPost } from '../data/blogData';
+import { MEDIA_ITEMS as DEFAULT_MEDIA_ITEMS, type MediaItem } from '../data/mediaData';
+import { DEFAULT_HOME_DATA, type HomeData } from '../data/homeData';
+import { DEFAULT_ABOUT_DATA, type AboutData } from '../data/aboutData';
+import { DEFAULT_OPEN_ROLES, type CareerRole } from '../data/careersData';
+
+export interface CmsSnapshot {
+  schemaVersion: number;
+  source: 'defaults' | 'cms';
+  generatedAt: string | null;
+  siteConfig?: Partial<SiteConfigData>;
+  services?: ServiceDetail[];
+  products?: ProductDetail[];
+  blogPosts?: BlogPost[];
+  mediaItems?: MediaItem[];
+  careers?: CareerRole[];
+  home?: Partial<HomeData>;
+  about?: Partial<AboutData>;
+}
+
+const snapshot = rawSnapshot as unknown as CmsSnapshot;
+const isCmsActive = snapshot && snapshot.schemaVersion === 1 && snapshot.source === 'cms';
+
+/**
+ * Only permit safe URL schemes to prevent javascript:/data: XSS injection via CMS data.
+ */
+export function sanitizeHref(raw: string | undefined | null, fallback = '#'): string {
+  const val = String(raw ?? '').trim();
+  if (!val) return fallback;
+  if (val.startsWith('/') && !val.startsWith('//')) return val;
+  if (val.startsWith('#')) return val;
+  try {
+    const parsed = new URL(val);
+    if (
+      parsed.protocol === 'https:' ||
+      parsed.protocol === 'http:' ||
+      parsed.protocol === 'mailto:' ||
+      parsed.protocol === 'tel:'
+    ) {
+      return val;
+    }
+  } catch {
+    return fallback;
+  }
+  return fallback;
+}
+
+/**
+ * Resolve either absolute R2/CDN URLs or root-relative local asset paths safely.
+ */
+export function resolveAssetUrl(src: string | undefined | null, siteUrl?: string): string {
+  const val = String(src ?? '').trim();
+  if (!val) return '';
+  if (val.startsWith('https://') || val.startsWith('http://')) {
+    return sanitizeHref(val, '');
+  }
+  const safePath = val.startsWith('/') ? val : `/${val}`;
+  const encoded = encodeURI(safePath);
+  if (siteUrl) {
+    return `${siteUrl.replace(/\/+$/, '')}${encoded}`;
+  }
+  return encoded;
+}
+
+function visibleSorted<T extends { isVisible?: boolean; sortOrder?: number }>(items: T[]): T[] {
+  return items
+    .filter((item) => item.isVisible !== false)
+    .slice()
+    .sort((a, b) => (a.sortOrder ?? 999) - (b.sortOrder ?? 999));
+}
+
+export function getSiteConfig(): SiteConfigData {
+  if (!isCmsActive || !snapshot.siteConfig) {
+    return DEFAULT_SITE_CONFIG;
+  }
+  const sc = snapshot.siteConfig;
+  return {
+    ...DEFAULT_SITE_CONFIG,
+    ...sc,
+    url: sanitizeHref(sc.url, DEFAULT_SITE_CONFIG.url),
+    phoneHref: sanitizeHref(sc.phoneHref, DEFAULT_SITE_CONFIG.phoneHref),
+    landlineHref: sanitizeHref(sc.landlineHref, DEFAULT_SITE_CONFIG.landlineHref ?? ''),
+    emailHref: sanitizeHref(sc.emailHref, DEFAULT_SITE_CONFIG.emailHref),
+    mapsUrl: sanitizeHref(sc.mapsUrl, DEFAULT_SITE_CONFIG.mapsUrl ?? ''),
+    officeMapImage: sc.officeMapImage
+      ? resolveAssetUrl(sc.officeMapImage)
+      : DEFAULT_SITE_CONFIG.officeMapImage,
+    logoLight: sc.logoLight ? resolveAssetUrl(sc.logoLight) : DEFAULT_SITE_CONFIG.logoLight,
+    logoDark: sc.logoDark ? resolveAssetUrl(sc.logoDark) : DEFAULT_SITE_CONFIG.logoDark,
+    ogDefaultImage: sc.ogDefaultImage || DEFAULT_SITE_CONFIG.ogDefaultImage,
+    address: {
+      ...DEFAULT_SITE_CONFIG.address,
+      ...(sc.address ?? {}),
+    },
+    socialLinks: Array.isArray(sc.socialLinks)
+      ? sc.socialLinks.map((s) => ({
+          ...s,
+          href: sanitizeHref(s.href, '#'),
+        }))
+      : DEFAULT_SITE_CONFIG.socialLinks,
+  };
+}
+
+export function getServices(): ServiceDetail[] {
+  const list = isCmsActive && Array.isArray(snapshot.services) ? snapshot.services : DEFAULT_SERVICES;
+  return visibleSorted(list).map((s) => ({
+    ...s,
+    imageSrc: resolveAssetUrl(s.imageSrc),
+    capabilityImageSrc: s.capabilityImageSrc ? resolveAssetUrl(s.capabilityImageSrc) : undefined,
+  }));
+}
+
+export function getServiceBySlugFromCms(slug: string): ServiceDetail | undefined {
+  return getServices().find((s) => s.slug === slug);
+}
+
+export function getProducts(): ProductDetail[] {
+  const list = isCmsActive && Array.isArray(snapshot.products) ? snapshot.products : DEFAULT_PRODUCTS;
+  return visibleSorted(list).map((p) => ({
+    ...p,
+    heroImageSrc: resolveAssetUrl(p.heroImageSrc),
+    imageSrc: resolveAssetUrl(p.imageSrc),
+  }));
+}
+
+export function getBlogPosts(): BlogPost[] {
+  const list = isCmsActive && Array.isArray(snapshot.blogPosts) ? snapshot.blogPosts : DEFAULT_BLOG_POSTS;
+  return visibleSorted(list).map((p) => ({
+    ...p,
+    imageSrc: resolveAssetUrl(p.imageSrc),
+    linkedinUrl: sanitizeHref(p.linkedinUrl, '#'),
+  }));
+}
+
+export function getMediaItems(): MediaItem[] {
+  const list = isCmsActive && Array.isArray(snapshot.mediaItems) ? snapshot.mediaItems : DEFAULT_MEDIA_ITEMS;
+  return visibleSorted(list).map((m, idx) => ({
+    ...m,
+    id: m.id ?? idx + 1,
+    src: resolveAssetUrl(m.src),
+    orientation: m.orientation ?? inferMediaOrientation(m.id),
+  }));
+}
+
+function inferMediaOrientation(id: number): 'landscape' | 'portrait' | 'panorama' {
+  if (id === 7) return 'panorama';
+  if (id === 4 || id === 5 || id === 8) return 'portrait';
+  return 'landscape';
+}
+
+export function getCareerRoles(): CareerRole[] {
+  const list = isCmsActive && Array.isArray(snapshot.careers) ? snapshot.careers : DEFAULT_OPEN_ROLES;
+  return visibleSorted(list);
+}
+
+export function getHomeData(): HomeData {
+  const h = isCmsActive && snapshot.home ? snapshot.home : {};
+  return {
+    heroHighlightWords:
+      Array.isArray(h.heroHighlightWords) && h.heroHighlightWords.length > 0
+        ? h.heroHighlightWords
+        : DEFAULT_HOME_DATA.heroHighlightWords,
+    heroSlides: visibleSorted(
+      Array.isArray(h.heroSlides) ? h.heroSlides : DEFAULT_HOME_DATA.heroSlides
+    ).map((s) => ({ ...s, imageSrc: resolveAssetUrl(s.imageSrc) })),
+    selectedProjects: visibleSorted(
+      Array.isArray(h.selectedProjects) ? h.selectedProjects : DEFAULT_HOME_DATA.selectedProjects
+    ).map((p) => ({
+      ...p,
+      imageSrc: resolveAssetUrl(p.imageSrc),
+      to: sanitizeHref(p.to, '/blog'),
+    })),
+    clientLogos: visibleSorted(
+      Array.isArray(h.clientLogos) ? h.clientLogos : DEFAULT_HOME_DATA.clientLogos
+    ).map((c) => ({
+      ...c,
+      logoUrl: c.logoUrl ? resolveAssetUrl(c.logoUrl) : undefined,
+    })),
+    testimonials: visibleSorted(
+      Array.isArray(h.testimonials) ? h.testimonials : DEFAULT_HOME_DATA.testimonials
+    ),
+    deliveryPillars: visibleSorted(
+      Array.isArray(h.deliveryPillars) ? h.deliveryPillars : DEFAULT_HOME_DATA.deliveryPillars
+    ),
+    companyFacts:
+      Array.isArray(h.companyFacts) ? h.companyFacts : DEFAULT_HOME_DATA.companyFacts,
+    showGhostFibers:
+      typeof h.showGhostFibers === 'boolean' ? h.showGhostFibers : DEFAULT_HOME_DATA.showGhostFibers,
+    showTopography:
+      typeof h.showTopography === 'boolean' ? h.showTopography : DEFAULT_HOME_DATA.showTopography,
+    announcementBanner: {
+      ...DEFAULT_HOME_DATA.announcementBanner,
+      ...(h.announcementBanner ?? {}),
+      linkHref: sanitizeHref(h.announcementBanner?.linkHref, '/contact'),
+    },
+  };
+}
+
+export function getAboutData(): AboutData {
+  const a = isCmsActive && snapshot.about ? snapshot.about : {};
+  const dq = a.directorQuote ?? DEFAULT_ABOUT_DATA.directorQuote;
+  return {
+    companyFacts:
+      Array.isArray(a.companyFacts) ? a.companyFacts : DEFAULT_ABOUT_DATA.companyFacts,
+    principles: visibleSorted(
+      Array.isArray(a.principles) ? a.principles : DEFAULT_ABOUT_DATA.principles
+    ).map((p) => ({ ...p, imageSrc: resolveAssetUrl(p.imageSrc) })),
+    projectSteps: visibleSorted(
+      Array.isArray(a.projectSteps) ? a.projectSteps : DEFAULT_ABOUT_DATA.projectSteps
+    ),
+    registrations:
+      Array.isArray(a.registrations) ? a.registrations : DEFAULT_ABOUT_DATA.registrations,
+    directorQuote: {
+      ...DEFAULT_ABOUT_DATA.directorQuote,
+      ...dq,
+      portraitSrc: resolveAssetUrl(dq.portraitSrc),
+    },
+    reachNodes: visibleSorted(
+      Array.isArray(a.reachNodes) ? a.reachNodes : DEFAULT_ABOUT_DATA.reachNodes
+    ),
+  };
+}
+
+export function getCmsMeta() {
+  return {
+    source: isCmsActive ? 'cms' : 'defaults',
+    generatedAt: snapshot.generatedAt ?? null,
+    schemaVersion: snapshot.schemaVersion ?? 1,
+  };
+}

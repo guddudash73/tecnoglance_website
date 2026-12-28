@@ -41,6 +41,17 @@ export interface ServiceDetail {
     | 'survey'
     | 'bim';
   imageSrc: string;
+  showOnHome?: boolean;
+  homeTitle?: string;
+  homeDescription?: string;
+  showInCapabilities?: boolean;
+  capabilityCategory?: string;
+  capabilityMetric?: string;
+  capabilityMetricLabel?: string;
+  capabilityDeliverables?: string;
+  capabilityImageSrc?: string;
+  isVisible?: boolean;
+  sortOrder?: number;
 }
 
 export const SERVICES_DATA: ServiceDetail[] = [

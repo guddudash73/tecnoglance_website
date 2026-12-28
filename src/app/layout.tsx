@@ -4,9 +4,13 @@ import { SmoothScrollProvider } from '../components/SmoothScrollProvider';
 import { PageTransitionShell } from '../components/AbstractPageTransition';
 import { Navbar } from '../components/Navbar';
 import { Footer } from '../components/Footer';
-import { SITE_CONFIG } from '../data/siteConfig';
+import { getSiteConfig, resolveAssetUrl } from '../lib/cms';
 import { getOrganizationJsonLd } from '../lib/seo';
 import '../index.css';
+
+const SITE_CONFIG = getSiteConfig();
+const SITE_BASE_URL = SITE_CONFIG.url.replace(/\/+$/, '');
+const DEFAULT_OG_IMAGE_URL = resolveAssetUrl(SITE_CONFIG.ogDefaultImage, SITE_BASE_URL);
 
 const inter = Inter({
   subsets: ['latin'],
@@ -32,7 +36,7 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  metadataBase: new URL(SITE_CONFIG.url),
+  metadataBase: new URL(SITE_BASE_URL),
   title: {
     default: `${SITE_CONFIG.name} — Geospatial, AI & Software Services`,
     template: `%s | ${SITE_CONFIG.name}`,
@@ -44,13 +48,13 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     locale: 'en_IN',
-    url: SITE_CONFIG.url,
+    url: SITE_BASE_URL,
     siteName: SITE_CONFIG.name,
     title: `${SITE_CONFIG.name} — Geospatial, AI & Software Services`,
     description: SITE_CONFIG.shortDescription,
     images: [
       {
-        url: `${SITE_CONFIG.url}${SITE_CONFIG.ogDefaultImage}`,
+        url: DEFAULT_OG_IMAGE_URL,
         alt: SITE_CONFIG.name,
       },
     ],
@@ -59,7 +63,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: `${SITE_CONFIG.name} — Geospatial, AI & Software Services`,
     description: SITE_CONFIG.shortDescription,
-    images: [`${SITE_CONFIG.url}${SITE_CONFIG.ogDefaultImage}`],
+    images: [DEFAULT_OG_IMAGE_URL],
   },
   robots: {
     index: true,

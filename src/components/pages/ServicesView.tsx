@@ -7,7 +7,9 @@ import { Reveal } from '../AbstractPageTransition';
 import { InnerPageHero } from '../InnerPageHero';
 import { ContactBanner } from '../ContactBanner';
 import { FilterBar, MediaCard, SectionHeader } from '../ui';
-import { SERVICES_DATA } from '../../data/servicesData';
+import { getServices } from '../../lib/cms';
+
+const SERVICES_DATA = getServices();
 
 const DISCIPLINES = ['All', 'Geospatial & engineering', 'Data & AI', 'Business software'] as const;
 type DisciplineFilter = (typeof DISCIPLINES)[number];

@@ -6,7 +6,10 @@ import { CheckCircle2, Globe, Mail, MapPin, Phone } from 'lucide-react';
 import { AbstractVisual, Reveal } from '../AbstractPageTransition';
 import { InnerPageHero } from '../InnerPageHero';
 import { FormInput, FormTextarea, JumpBar, OutlineButton, SectionHeader, SplitButton } from '../ui';
-import { SITE_CONFIG } from '../../data/siteConfig';
+import { getSiteConfig, sanitizeHref } from '../../lib/cms';
+
+const SITE_CONFIG = getSiteConfig();
+const CONTACT_ENDPOINT = process.env.NEXT_PUBLIC_CONTACT_ENDPOINT || '/api/contact';
 
 const SECTION_LINKS = [
   { label: 'Send a message', target: 'enquiries' },
@@ -19,12 +22,60 @@ export const ContactView: React.FC = () => {
   const [email, setEmail] = useState('');
   const [mobile, setMobile] = useState('');
   const [message, setMessage] = useState('');
+  const [companyWebsite, setCompanyWebsite] = useState(''); // anti-bot honeypot
+  const [submitting, setSubmitting] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [sent, setSent] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim() || !email.trim()) return;
-    setSent(true);
+    setErrorMsg(null);
+    if (!name.trim() || !email.trim()) {
+      setErrorMsg('Please enter your full name and email address.');
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const res = await fetch(CONTACT_ENDPOINT, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify({
+          name: name.trim(),
+          email: email.trim(),
+          phone: mobile.trim(),
+          message: message.trim(),
+          website: companyWebsite,
+          sourcePage: '/contact',
+        }),
+      });
+
+      let payload: { success?: boolean; message?: string } = {};
+      try {
+        payload = (await res.json()) as { success?: boolean; message?: string };
+      } catch {
+        payload = {};
+      }
+
+      if (!res.ok || payload.success === false) {
+        throw new Error(
+          payload.message || 'We could not send your message right now. Please try again or email us directly.'
+        );
+      }
+
+      setSent(true);
+    } catch (err) {
+      setErrorMsg(
+        err instanceof Error && err.message
+          ? err.message
+          : 'We could not send your message right now. Please try again or email us directly.'
+      );
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const handleReset = () => {
@@ -32,6 +83,8 @@ export const ContactView: React.FC = () => {
     setEmail('');
     setMobile('');
     setMessage('');
+    setCompanyWebsite('');
+    setErrorMsg(null);
     setSent(false);
   };
 
@@ -126,9 +179,35 @@ export const ContactView: React.FC = () => {
                     placeholder="How can we help?"
                   />
 
+                  {/* Hidden anti-spam honeypot field */}
+                  <div className="hidden" aria-hidden="true">
+                    <label htmlFor="contact-company-website">Website</label>
+                    <input
+                      id="contact-company-website"
+                      type="text"
+                      tabIndex={-1}
+                      autoComplete="off"
+                      value={companyWebsite}
+                      onChange={(e) => setCompanyWebsite(e.target.value)}
+                    />
+                  </div>
+
+                  {errorMsg && (
+                    <div
+                      role="alert"
+                      className="border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+                    >
+                      {errorMsg}
+                    </div>
+                  )}
+
                   <div className="flex flex-wrap items-center gap-3 pt-2">
-                    <SplitButton type="submit" label="Send message" />
-                    <OutlineButton label="Reset" onClick={handleReset} />
+                    <SplitButton
+                      type="submit"
+                      label={submitting ? 'Sending...' : 'Send message'}
+                      disabled={submitting}
+                    />
+                    <OutlineButton label="Reset" onClick={handleReset} disabled={submitting} />
                   </div>
                 </form>
               )}
@@ -145,8 +224,8 @@ export const ContactView: React.FC = () => {
                 Call or email us
               </h3>
               <p className="mt-2 text-sm leading-relaxed text-slate-200/85">
-                Our team typically replies within one business day (Monday – Saturday, 9:30 AM –
-                6:30 PM IST).
+                Our team typically replies within one business day (
+                {SITE_CONFIG.businessHours || 'Monday – Saturday, 9:30 AM – 6:30 PM IST'}).
               </p>
 
               <div className="mt-7 divide-y divide-white/15 border-t border-white/15">
@@ -161,13 +240,17 @@ export const ContactView: React.FC = () => {
                     {SITE_CONFIG.phone}
                   </a>
                   <span className="text-xs text-slate-300/80">Mobile</span>
-                  <a
-                    href="tel:+916742361305"
-                    className="mt-3 block font-display text-lg font-semibold text-white transition-colors hover:text-[#F8D0A8]"
-                  >
-                    +91 674 236 1305
-                  </a>
-                  <span className="text-xs text-slate-300/80">Landline</span>
+                  {SITE_CONFIG.landline && (
+                    <>
+                      <a
+                        href={sanitizeHref(SITE_CONFIG.landlineHref, '#')}
+                        className="mt-3 block font-display text-lg font-semibold text-white transition-colors hover:text-[#F8D0A8]"
+                      >
+                        {SITE_CONFIG.landline}
+                      </a>
+                      <span className="text-xs text-slate-300/80">Landline</span>
+                    </>
+                  )}
                 </div>
 
                 <div className="py-5">
@@ -187,7 +270,7 @@ export const ContactView: React.FC = () => {
                     <Globe className="h-3.5 w-3.5 text-[#D78B51]" /> Website
                   </p>
                   <span className="mt-1.5 block font-display text-lg font-semibold text-white">
-                    www.tecnoglance.com
+                    {SITE_CONFIG.url.replace(/^https?:\/\//, '')}
                   </span>
                 </div>
               </div>
@@ -205,9 +288,12 @@ export const ContactView: React.FC = () => {
             <Reveal className="lg:col-span-7">
               <AbstractVisual
                 motif="mapping"
-                imageSrc="/assets/Contact/OpenStreetMap view of Infocity and Patia.webp"
-                alt="Map view of Infocity and Patia, Bhubaneswar"
-                label="AREA MAP / INFOCITY, PATIA"
+                imageSrc={
+                  SITE_CONFIG.officeMapImage ||
+                  '/assets/Contact/OpenStreetMap view of Infocity and Patia.webp'
+                }
+                alt={`Map view of ${SITE_CONFIG.address.street}, ${SITE_CONFIG.address.city}`}
+                label={`AREA MAP / ${SITE_CONFIG.address.city.toUpperCase()}`}
                 className="aspect-[16/10] w-full lg:h-full"
               />
             </Reveal>
@@ -220,7 +306,7 @@ export const ContactView: React.FC = () => {
                 Head office
               </span>
               <h2 className="mt-2 font-display !text-2xl font-semibold text-[#1D394B] md:!text-3xl">
-                Find us in Bhubaneswar
+                Find us in {SITE_CONFIG.address.city}
               </h2>
               <p className="mt-4 text-sm font-semibold text-[#1D394B]">{SITE_CONFIG.legalName}</p>
               <p className="mt-1.5 flex items-start gap-2 text-sm leading-relaxed text-[#475569]">
@@ -230,7 +316,10 @@ export const ContactView: React.FC = () => {
 
               <div className="mt-7">
                 <SplitButton
-                  href="https://maps.google.com/?q=E-51+Infocity+Patia+Bhubaneswar+Odisha+751024"
+                  href={sanitizeHref(
+                    SITE_CONFIG.mapsUrl,
+                    'https://maps.google.com/?q=E-51+Infocity+Patia+Bhubaneswar+Odisha+751024'
+                  )}
                   label="Get directions"
                   arrow="upRight"
                   external

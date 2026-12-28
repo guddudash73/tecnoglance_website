@@ -5,14 +5,25 @@ import Link from 'next/link';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowUpRight } from 'lucide-react';
-import { SHOWCASE_PRODUCTS } from '../data/productsData';
+import { getProducts } from '../lib/cms';
+
+const SHOWCASE_PRODUCTS = getProducts();
 
 gsap.registerPlugin(ScrollTrigger);
 
 const CLOSED_ROW_H = 52;
-const DWELL_START = 0.1;  // Crisp, brief symmetric pause at start of each dot
-const TRAVEL_END = 0.9;   // Crisp, brief symmetric pause on arrival (identical up & down)
+const DWELL_START = 0.14; // Clean lock-in pause at each dot before advancing
+const TRAVEL_END = 0.88;  // Crisp symmetric pause on arrival (identical up & down)
 const MAX_STEP = 0.015;   // Caps fast wheel/trackpad flicks equally going up & down
+
+const computeLockedProgress = (el: HTMLElement): number => {
+  const rect = el.getBoundingClientRect();
+  const navBottom = 64;
+  // Strictly 0 until the sticky runway physically locks flush under the 64px navbar
+  if (rect.top > navBottom) return 0;
+  const scrollable = Math.max(1, rect.height - (window.innerHeight - navBottom));
+  return Math.max(0, Math.min(1, (navBottom - rect.top) / scrollable));
+};
 
 const easeInOutCubic = (t: number) =>
   t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
@@ -24,7 +35,7 @@ const computeSegmentFill = (local: number) => {
 };
 
 export const ProductsScrollShowcase: React.FC = () => {
-  const sectionRef = useRef<HTMLElement>(null);
+  const runwayRef = useRef<HTMLDivElement>(null);
   const railSegRefs = useRef<(HTMLDivElement | null)[]>([]);
   const scrollTriggerRef = useRef<ScrollTrigger | null>(null);
   const targetProgressRef = useRef(0);
@@ -85,35 +96,47 @@ export const ProductsScrollShowcase: React.FC = () => {
   }, [applyProgress]);
 
   useEffect(() => {
-    const section = sectionRef.current;
-    if (!section) return;
+    const runway = runwayRef.current;
+    if (!runway) return;
 
-    // Track scroll progress directly against the outer sticky runway (zero JS pin / zero jump)
+    const syncFromScroll = (immediate = false) => {
+      const next = computeLockedProgress(runway);
+      targetProgressRef.current = next;
+      if (immediate) {
+        smoothProgressRef.current = next;
+        applyProgress(next);
+      } else {
+        startSmoothing();
+      }
+    };
+
+    // Keep live scroll-locked progress synced alongside ScrollTrigger so dynamic sections
+    // or resizing can never trigger the amber rail / card switch before the panel locks.
     const st = ScrollTrigger.create({
-      trigger: section,
+      trigger: runway,
       start: 'top 64px',
       end: 'bottom bottom',
       scrub: true,
       invalidateOnRefresh: true,
-      onUpdate: (self) => {
-        targetProgressRef.current = self.progress;
-        startSmoothing();
-      },
-      onRefresh: (self) => {
-        targetProgressRef.current = self.progress;
-        smoothProgressRef.current = self.progress;
-        applyProgress(self.progress);
-      },
+      onUpdate: () => syncFromScroll(false),
+      onRefresh: () => syncFromScroll(true),
     });
     scrollTriggerRef.current = st;
-    targetProgressRef.current = st.progress;
-    smoothProgressRef.current = st.progress;
-    applyProgress(st.progress);
+    syncFromScroll(true);
 
-    const refreshTimer = window.setTimeout(() => ScrollTrigger.refresh(), 250);
+    const onScroll = () => syncFromScroll(false);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+
+    const refreshTimer = window.setTimeout(() => {
+      ScrollTrigger.refresh();
+      syncFromScroll(true);
+    }, 250);
 
     return () => {
       window.clearTimeout(refreshTimer);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
       if (rafRef.current !== null) {
         cancelAnimationFrame(rafRef.current);
         rafRef.current = null;
@@ -125,12 +148,14 @@ export const ProductsScrollShowcase: React.FC = () => {
 
   const handleSelect = (idx: number) => {
     setActiveIdx(idx);
-    const st = scrollTriggerRef.current;
-    if (st) {
+    const runway = runwayRef.current;
+    if (runway) {
       const count = SHOWCASE_PRODUCTS.length;
-      // Land cleanly inside the brief dwell zone so the line rests right on the chosen dot
+      // Land cleanly inside the dwell zone so the line rests right on the chosen dot
       const targetProgress = (idx + 0.05) / count;
-      const y = st.start + targetProgress * (st.end - st.start);
+      const rect = runway.getBoundingClientRect();
+      const scrollable = Math.max(1, rect.height - (window.innerHeight - 64));
+      const y = window.scrollY + rect.top - 64 + targetProgress * scrollable;
       targetProgressRef.current = targetProgress;
       startSmoothing();
       window.scrollTo({ top: y, behavior: 'smooth' });
@@ -140,22 +165,42 @@ export const ProductsScrollShowcase: React.FC = () => {
   return (
     <section
       id="products"
-      ref={sectionRef}
-      className="relative h-[calc(100svh-64px+260svh)] border-t border-[#E2E8F0] bg-white lg:h-[calc(100vh-64px+340vh)]"
+      className="relative border-t border-[#E2E8F0] bg-white"
     >
-      {/* Native CSS sticky panel — glides seamlessly to navbar with zero clipping or jump */}
-      <div className="sticky top-[64px] flex h-[calc(100svh-64px)] min-h-[580px] flex-col overflow-x-clip bg-white lg:h-[calc(100vh-64px)] lg:min-h-[600px]">
-        {/* Top Heading Band */}
+      {/* Mobile & Tablet (< lg): Unified header scrolls naturally above the pinned showcase,
+          giving the sticky scroll-animated cards & 16:9 screenshots the full viewport height */}
+      <div
+        data-rail="all"
+        data-line="inset"
+        className="tc-band tc-section-header lg:hidden"
+      >
+        <div className="max-w-3xl">
+          <h2 className="tc-hash-heading font-display text-[#1D394B]">
+            Run daily operations on platforms that adapt to your team.
+          </h2>
+          <p className="mt-2.5 text-[14px] leading-relaxed text-[#475569]">
+            Scroll to step through each platform — or click any item to inspect it directly.
+          </p>
+        </div>
+      </div>
+
+      <div
+        ref={runwayRef}
+        className="relative h-[calc(100svh-64px+260svh)] lg:h-[calc(100vh-64px+340vh)]"
+      >
+      {/* Unified native CSS sticky scroll-driven showcase across mobile, tablet, and desktop */}
+      <div className="sticky top-[64px] flex h-[calc(100svh-64px)] flex-col overflow-hidden bg-white lg:h-[calc(100vh-64px)] lg:min-h-[600px]">
+        {/* Desktop Header Band (lives inside sticky panel on >= lg, unchanged) */}
         <div
           data-rail="all"
           data-line="inset"
-          className="tc-band tc-section-header shrink-0"
+          className="tc-band tc-section-header hidden shrink-0 lg:block"
         >
           <div className="max-w-3xl">
             <h2 className="tc-hash-heading font-display text-[#1D394B]">
               Run daily operations on platforms that adapt to your team.
             </h2>
-            <p className="mt-1.5 text-[13px] leading-relaxed text-[#475569] md:mt-2.5 md:text-[15px]">
+            <p className="mt-2 text-[15px] leading-relaxed text-[#475569]">
               Scroll to step through each platform — or click any item to inspect it directly.
             </p>
           </div>
@@ -258,7 +303,7 @@ export const ProductsScrollShowcase: React.FC = () => {
                     {/* Pre-mounted Body — Pure GPU opacity + transform on all viewports */}
                     <div
                       aria-hidden={!isActive}
-                      className={`absolute inset-x-0 bottom-0 top-[44px] flex flex-col justify-between pb-4 pl-6 pr-5 md:top-[46px] md:pb-6 md:pl-8 md:pr-7 lg:top-[42px] lg:pb-8 lg:pl-9 lg:pr-8 ${
+                      className={`absolute inset-x-0 bottom-0 top-[46px] flex flex-col justify-between pt-0.5 pb-5 pl-6 pr-5 sm:pb-6 md:pl-8 md:pr-7 lg:top-[42px] lg:pt-0 lg:pb-8 lg:pl-9 lg:pr-8 ${
                         isActive ? 'pointer-events-auto' : 'pointer-events-none'
                       }`}
                       style={{
@@ -270,18 +315,18 @@ export const ProductsScrollShowcase: React.FC = () => {
                       }}
                     >
                       <div className="flex min-h-0 flex-1 flex-col">
-                        <div className="mb-1.5 text-[10px] font-medium tracking-[0.1em] text-[#D78B51] uppercase md:mb-2.5 md:text-[11px]">
+                        <div className="mb-1.5 shrink-0 text-[10px] font-medium tracking-[0.1em] text-[#D78B51] uppercase sm:mb-2 md:mb-2.5 md:text-[11px]">
                           {product.category}
                         </div>
-                        <p className="text-[13px] leading-snug text-[#475569] md:text-[15px] md:leading-relaxed">
+                        <p className="shrink-0 text-[13.5px] leading-relaxed text-[#475569] sm:text-[14.5px] md:text-[15px]">
                           {product.summary}
                         </p>
 
                         {/* Clean inline metric row */}
-                        <div className="mt-3 grid grid-cols-2 gap-4 border-t border-[var(--tc-line-color)] pt-3 md:mt-6 md:gap-6 md:pt-5">
+                        <div className="mt-4 grid shrink-0 grid-cols-2 gap-4 border-t border-[var(--tc-line-color)] pt-4 sm:mt-5 sm:gap-6 sm:pt-4 md:mt-6 md:pt-5">
                           {product.stats.slice(0, 2).map((stat) => (
                             <div key={stat.label}>
-                              <div className="font-display text-lg font-semibold tracking-tight text-[#1D394B] tabular-nums md:text-[26px]">
+                              <div className="font-display text-[22px] font-semibold tracking-tight text-[#1D394B] tabular-nums sm:text-2xl md:text-[26px]">
                                 {stat.value}
                               </div>
                               <p className="mt-0.5 text-[11px] leading-snug text-[#64748B] md:text-xs">
@@ -291,19 +336,17 @@ export const ProductsScrollShowcase: React.FC = () => {
                           ))}
                         </div>
 
-                        {/* Mobile & Tablet Inline Image Preview (flexibly scales to fit pinned viewport) */}
-                        <div className="mt-3 flex min-h-0 flex-1 flex-col md:mt-5 lg:hidden">
-                          <div className="min-h-[72px] max-h-[220px] flex-1 overflow-hidden border border-[var(--tc-line-color)] bg-white">
-                            <img
-                              src={product.imageSrc}
-                              alt={product.name}
-                              className="h-full w-full object-cover"
-                            />
-                          </div>
+                        {/* Mobile & Tablet Inline 16:9 Screenshot — centered evenly between stats and CTA */}
+                        <div className="my-4 flex min-h-0 flex-1 items-center justify-center sm:my-5 lg:hidden">
+                          <img
+                            src={product.imageSrc}
+                            alt={product.name}
+                            className="block aspect-[16/9] h-auto max-h-full w-auto max-w-full border border-[var(--tc-line-color)] object-contain"
+                          />
                         </div>
                       </div>
 
-                      <div className="mt-3 shrink-0 md:mt-6">
+                      <div className="shrink-0 pt-1 md:mt-6 md:pt-0">
                         <Link
                           href={`/products/${product.slug}`}
                           tabIndex={isActive ? 0 : -1}
@@ -352,6 +395,7 @@ export const ProductsScrollShowcase: React.FC = () => {
             </div>
           </div>
         </div>
+      </div>
       </div>
       </div>
     </section>

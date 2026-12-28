@@ -4,7 +4,9 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import dynamic from 'next/dynamic';
-import { SITE_CONFIG } from '../data/siteConfig';
+import { getSiteConfig } from '../lib/cms';
+
+const SITE_CONFIG = getSiteConfig();
 import { Modal } from './ui/Modal';
 import { useSmoothScroll } from './SmoothScrollProvider';
 
@@ -85,12 +87,12 @@ export const Footer: React.FC = () => {
                 className="inline-flex items-center"
               >
                 <img
-                  src="/assets/logo-light.png"
+                  src={SITE_CONFIG.logoLight || '/assets/logo-light.png'}
                   alt={SITE_CONFIG.name}
                   className="logo-light h-8 w-auto object-contain"
                 />
                 <img
-                  src="/assets/logo-dark.png"
+                  src={SITE_CONFIG.logoDark || '/assets/logo-dark.png'}
                   alt={SITE_CONFIG.name}
                   className="logo-dark h-8 w-auto object-contain"
                 />

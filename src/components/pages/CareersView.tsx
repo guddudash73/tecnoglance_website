@@ -16,27 +16,14 @@ import {
 } from '../ui';
 import { useSmoothScroll } from '../SmoothScrollProvider';
 
+import { getCareerRoles } from '../../lib/cms';
+
 const SECTION_LINKS = [
   { label: 'Current openings', target: 'openings' },
   { label: 'Apply now', target: 'apply' },
 ];
 
-const OPEN_ROLES = [
-  {
-    role: 'LiDAR Engineer',
-    team: 'Geospatial & Point Clouds',
-    location: 'Bhubaneswar, Odisha',
-    summary:
-      'Process and classify airborne and mobile LiDAR point clouds for corridor, terrain, and utility mapping programs.',
-  },
-  {
-    role: 'GIS Analyst',
-    team: 'Mapping & Data QA',
-    location: 'Bhubaneswar, Odisha',
-    summary:
-      'Execute spatial digitization, topology validation, attribution, and quality checks across ArcGIS and QGIS workflows.',
-  },
-];
+const OPEN_ROLES = getCareerRoles();
 
 const CHECKLIST_ITEMS = [
   {
@@ -124,7 +111,13 @@ export const CareersView: React.FC = () => {
             />
 
             <div className="flex flex-col border-t border-[var(--tc-line-color)] lg:col-span-8 lg:border-t-0">
-              {OPEN_ROLES.map((item, idx) => (
+              {OPEN_ROLES.length === 0 ? (
+                <div className="bg-white px-5 py-10 text-sm leading-relaxed text-[#475569] md:px-7 lg:px-9">
+                  We don&apos;t have specific openings listed right now, but we are always glad to hear
+                  from talented GIS, LiDAR, AI, and software engineers. Send a general application below.
+                </div>
+              ) : (
+                OPEN_ROLES.map((item, idx) => (
                 <div
                   key={item.role}
                   className={`group flex flex-1 flex-col justify-between gap-6 bg-white px-5 py-8 transition-colors duration-200 hover:bg-[#F8FAFC] sm:flex-row sm:items-center md:px-7 md:py-10 lg:px-9 ${
@@ -156,7 +149,8 @@ export const CareersView: React.FC = () => {
                     onClick={() => handleApplyForRole(item.role)}
                   />
                 </div>
-              ))}
+              ))
+              )}
 
               <div className="flex flex-col justify-between gap-5 border-t border-[var(--tc-line-color)] bg-[#F8FAFC] px-5 py-7 sm:flex-row sm:items-center md:px-7 md:py-8 lg:px-9">
                 <div className="max-w-xl">

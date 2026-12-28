@@ -3,8 +3,11 @@
 import React, { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { getAboutData } from '../lib/cms';
 
 gsap.registerPlugin(ScrollTrigger);
+
+const DIRECTOR_QUOTE = getAboutData().directorQuote;
 
 export const DirectorQuoteScrolly: React.FC = () => {
   const sectionRef = useRef<HTMLElement>(null);
@@ -140,16 +143,16 @@ export const DirectorQuoteScrolly: React.FC = () => {
         <div className="w-full lg:w-[42%]">
           <div className="md-stagger h-44 w-44 overflow-hidden border border-[var(--tc-line-color)] bg-white p-1 will-change-transform sm:h-48 sm:w-48">
             <img
-              src={encodeURI('/assets/About/Mr. Dipti Ranjan Nayak portrait.webp')}
-              alt="Mr. Dipti Ranjan Nayak"
+              src={DIRECTOR_QUOTE.portraitSrc}
+              alt={DIRECTOR_QUOTE.name}
               className="h-full w-full object-cover object-top"
             />
           </div>
           <h3 className="md-stagger mt-6 font-display !text-2xl font-semibold text-[#1D394B] will-change-transform">
-            Mr. Dipti Ranjan Nayak
+            {DIRECTOR_QUOTE.name}
           </h3>
           <p className="md-stagger mt-1.5 text-sm text-[#526475] will-change-transform">
-            Managing Director, Tecnoglance Consulting Pvt. Ltd.
+            {DIRECTOR_QUOTE.title}
           </p>
         </div>
       </div>
@@ -168,11 +171,10 @@ export const DirectorQuoteScrolly: React.FC = () => {
       >
         <div className="mx-auto w-full max-w-3xl">
           <blockquote className="mt-7 font-display text-2xl font-semibold leading-[1.24] tracking-[-0.025em] text-white md:text-4xl lg:text-[42px]">
-            “Our success is measured not only by the projects we deliver, but by the confidence our
-            clients place in us.”
+            {DIRECTOR_QUOTE.quote}
           </blockquote>
           <p className="mt-7 font-mono text-xs tracking-[0.08em] text-slate-200/90">
-            Mr. Dipti Ranjan Nayak · Managing Director
+            {DIRECTOR_QUOTE.attribution}
           </p>
         </div>
       </div>

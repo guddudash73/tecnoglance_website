@@ -3,7 +3,9 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ArrowUpRight, ChevronLeft, ChevronRight } from 'lucide-react';
-import { BLOG_POSTS } from '../data/blogData';
+import { getBlogPosts } from '../lib/cms';
+
+const BLOG_POSTS = getBlogPosts();
 
 const TOTAL = BLOG_POSTS.length;
 const CLONE_COUNT = 3;

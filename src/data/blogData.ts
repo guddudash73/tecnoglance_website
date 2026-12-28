@@ -2,7 +2,8 @@ export type BlogCategory =
   | 'All'
   | 'Geospatial & LiDAR'
   | 'Drone & Survey'
-  | 'LinkedIn Updates';
+  | 'LinkedIn Updates'
+  | (string & {});
 
 export interface BlogPost {
   id: string;
@@ -17,6 +18,8 @@ export interface BlogPost {
   imageSrc: string;
   linkedinUrl: string;
   featured?: boolean;
+  isVisible?: boolean;
+  sortOrder?: number;
 }
 
 export const BLOG_POSTS: BlogPost[] = [

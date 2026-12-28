@@ -13,6 +13,8 @@ export interface ProductDetail {
   overview: string[];
   features: { title: string; description: string }[];
   highlights: string[];
+  isVisible?: boolean;
+  sortOrder?: number;
 }
 
 export const SHOWCASE_PRODUCTS: ProductDetail[] = [

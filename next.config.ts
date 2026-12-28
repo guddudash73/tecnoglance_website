@@ -5,6 +5,7 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   trailingSlash: false,
+  allowedDevOrigins: ['192.168.0.136'],
   images: {
     unoptimized: true,
   },

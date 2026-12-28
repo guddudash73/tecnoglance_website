@@ -10,111 +10,17 @@ const DirectorQuoteScrolly = dynamic(() => import('../DirectorQuoteScrolly').the
 const GlobalReachMap = dynamic(() => import('../GlobalReachMap').then(m => m.GlobalReachMap), { ssr: false });
 import { ContactBanner } from '../ContactBanner';
 import { SteelRail } from '../ui';
+import { getAboutData, getServices } from '../../lib/cms';
 
-const EXPERTISE_LINKS = [
-  { label: 'Data Annotation', to: '/services/data-annotation' },
-  { label: 'LiDAR Services', to: '/services/lidar-services' },
-  { label: 'AI Product Development', to: '/services/ai-product-development' },
-  { label: 'Telecommunications', to: '/services/telecommunications' },
-  { label: 'Mapping & Navigation', to: '/services/mapping-and-navigation' },
-  { label: 'Drone & DGPS Survey', to: '/services/survey' },
-  { label: 'GIS Software & Automation', to: '/services/gis-software-and-automation' },
-  { label: 'BIM (Building Information Modeling)', to: '/services/bim' },
-  { label: 'Software Development', to: '/services/software-development' },
-  { label: 'CAD Drafting', to: '/services/cad-design-and-drafting' },
-  { label: 'Training & Consultancy', to: '/services' },
-];
-
-const COMPANY_FACTS = [
-  { label: 'Founded', value: '2016' },
-  { label: 'Headquarters', value: 'Bhubaneswar, IN' },
-  { label: 'Delivery Model', value: 'Global & Remote' },
-  { label: 'Core Focus', value: 'GIS · LiDAR · Software' },
-];
-
-const PRINCIPLES: {
-  number: string;
-  title: string;
-  description: string;
-  imageSrc: string;
-}[] = [
-  {
-    number: '01',
-    title: 'Cross-disciplinary expertise',
-    description:
-      'Specialists in data annotation, geospatial technology, AI, engineering, and software.',
-    imageSrc: '/assets/generated/workplace-odisha.webp',
-  },
-  {
-    number: '02',
-    title: 'Tailored to your project',
-    description: 'We adapt our services and resources to the needs and goals of each project.',
-    imageSrc: '/assets/Service/gis-software-and-automation.webp',
-  },
-  {
-    number: '03',
-    title: 'Precision and reliability',
-    description: 'We combine practical innovation with a focus on timely, dependable delivery.',
-    imageSrc: '/assets/generated/industry-infra.webp',
-  },
-  {
-    number: '04',
-    title: 'Quick assistance',
-    description: 'Round-the-clock availability through email, phone, WhatsApp, and Skype.',
-    imageSrc: '/assets/generated/careers-odisha.webp',
-  },
-  {
-    number: '05',
-    title: 'Customer satisfaction',
-    description: 'We stay close to client needs and work to resolve issues without adding complexity.',
-    imageSrc: '/assets/generated/home-about.webp',
-  },
-  {
-    number: '06',
-    title: 'Quality assurance',
-    description: 'Dedicated QA professionals test client projects using standardized procedures.',
-    imageSrc: '/assets/generated/project-romania.webp',
-  },
-];
-
-const PROJECT_STEPS = [
-  {
-    num: '01',
-    title: 'Define the scope',
-    desc: 'Agree on the inputs, intended use, expected deliverables, and quality criteria.',
-  },
-  {
-    num: '02',
-    title: 'Produce the work',
-    desc: 'Use geospatial, engineering, or software workflows suited to the project, on-site or remotely as needed.',
-  },
-  {
-    num: '03',
-    title: 'Review and deliver',
-    desc: 'Test and review the outputs against the agreed requirements before handover.',
-  },
-];
-
-const REGISTRATION_ITEMS = [
-  {
-    label: 'Legal name',
-    value: 'Tecnoglance Consulting Pvt. Ltd.',
-    note: 'Private limited company',
-    isCode: false,
-  },
-  {
-    label: 'Corporate Identity (CIN)',
-    value: 'U72900OR2016PTC025872',
-    note: 'MCA incorporation CIN',
-    isCode: true,
-  },
-  {
-    label: 'MSME Registration',
-    value: 'ODI9D0001380',
-    note: 'Udyam / MSME registration',
-    isCode: true,
-  },
-];
+const ABOUT_DATA = getAboutData();
+const EXPERTISE_LINKS = getServices().map((s) => ({
+  label: s.title,
+  to: `/services/${s.slug}`,
+}));
+const COMPANY_FACTS = ABOUT_DATA.companyFacts;
+const PRINCIPLES = ABOUT_DATA.principles;
+const PROJECT_STEPS = ABOUT_DATA.projectSteps;
+const REGISTRATION_ITEMS = ABOUT_DATA.registrations;
 
 export const AboutView: React.FC = () => {
   return (

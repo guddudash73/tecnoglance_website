@@ -4,7 +4,37 @@ export interface SocialLinkItem {
   id: 'linkedin' | 'facebook' | 'instagram' | 'twitter';
 }
 
-export const SITE_CONFIG = {
+export interface SiteConfigData {
+  name: string;
+  legalName: string;
+  shortDescription: string;
+  url: string;
+  cin: string;
+  foundedYear: number;
+  phone: string;
+  phoneHref: string;
+  landline?: string;
+  landlineHref?: string;
+  email: string;
+  emailHref: string;
+  businessHours?: string;
+  mapsUrl?: string;
+  officeMapImage?: string;
+  logoLight?: string;
+  logoDark?: string;
+  address: {
+    street: string;
+    city: string;
+    region: string;
+    postalCode: string;
+    country: string;
+    full: string;
+  };
+  socialLinks: SocialLinkItem[];
+  ogDefaultImage: string;
+}
+
+export const SITE_CONFIG: SiteConfigData = {
   name: 'Tecnoglance',
   legalName: 'Tecnoglance Consulting Pvt. Ltd.',
   shortDescription:
@@ -14,8 +44,15 @@ export const SITE_CONFIG = {
   foundedYear: 2016,
   phone: '+91 97772 13043',
   phoneHref: 'tel:+919777213043',
+  landline: '+91 674 236 1305',
+  landlineHref: 'tel:+916742361305',
   email: 'info@tecnoglance.com',
   emailHref: 'mailto:info@tecnoglance.com',
+  businessHours: 'Monday – Saturday, 9:30 AM – 6:30 PM IST',
+  mapsUrl: 'https://maps.google.com/?q=E-51+Infocity+Patia+Bhubaneswar+Odisha+751024',
+  officeMapImage: '/assets/Contact/OpenStreetMap view of Infocity and Patia.webp',
+  logoLight: '/assets/logo-light.png',
+  logoDark: '/assets/logo-dark.png',
   address: {
     street: 'E-51 Infocity, Patia',
     city: 'Bhubaneswar',
@@ -47,4 +84,4 @@ export const SITE_CONFIG = {
     },
   ] as SocialLinkItem[],
   ogDefaultImage: '/assets/generated/home-about.webp',
-} as const;
+};

@@ -10,123 +10,15 @@ import { feature } from 'topojson-client';
 import type { Topology, GeometryCollection } from 'topojson-specification';
 import worldData from 'world-atlas/countries-110m.json';
 
+import { getAboutData } from '../lib/cms';
+import type { ReachNode } from '../data/aboutData';
+
 gsap.registerPlugin(ScrollTrigger);
 
-interface ReachNode {
-  id: string;
-  tag: string;
-  label: string;
-  title: string;
-  desc: string;
-  coords: string;
-  lonLat: [number, number];
-  labelOffset: [number, number];
-  labelAnchor?: 'start' | 'end';
-  countryId?: string;
-  isHQ?: boolean;
-}
-
-const REACH_NODES: ReachNode[] = [
-  {
-    id: 'hq',
-    tag: 'HEAD OFFICE',
-    label: 'Bhubaneswar (HQ)',
-    title: 'Bhubaneswar, Odisha',
-    desc: 'E-51 Infocity, Patia 751024 — Global delivery & engineering center.',
-    coords: '20.3492° N, 85.8077° E',
-    lonLat: [85.8077, 20.3492],
-    labelOffset: [12, 16],
-    labelAnchor: 'start',
-    countryId: '356',
-    isHQ: true,
-  },
-  {
-    id: 'india',
-    tag: 'INDIA',
-    label: 'India (LiDAR)',
-    title: 'Power line classification',
-    desc: '3D LiDAR point clouds for utility corridor clearance & sag analysis.',
-    coords: '23.2599° N, 77.4126° E',
-    lonLat: [77.4126, 23.2599],
-    labelOffset: [0, -18],
-    labelAnchor: 'start',
-    countryId: '356',
-  },
-  {
-    id: 'romania',
-    tag: 'ROMANIA',
-    label: 'Romania',
-    title: 'Building interpretation',
-    desc: '2D building footprints, heights, and roof attributes in ArcMap.',
-    coords: '45.9432° N, 24.9668° E',
-    lonLat: [24.9668, 45.9432],
-    labelOffset: [12, -6],
-    labelAnchor: 'start',
-    countryId: '642',
-  },
-  {
-    id: 'australia',
-    tag: 'AUSTRALIA',
-    label: 'New South Wales',
-    title: 'New South Wales',
-    desc: 'Satellite-derived orthogonal building footprints across NSW.',
-    coords: '32.9000° S, 147.0000° E',
-    lonLat: [147.0, -32.9],
-    labelOffset: [-12, -6],
-    labelAnchor: 'end',
-    countryId: '036',
-  },
-  {
-    id: 'usa',
-    tag: 'UNITED STATES',
-    label: 'United States',
-    title: 'Corridor & urban GIS',
-    desc: 'Roadway networks, parcel updates, and AI training annotation datasets.',
-    coords: '39.8283° N, 98.5795° W',
-    lonLat: [-98.5795, 39.8283],
-    labelOffset: [0, -12],
-    labelAnchor: 'start',
-    countryId: '840',
-  },
-  {
-    id: 'uk',
-    tag: 'UNITED KINGDOM',
-    label: 'United Kingdom',
-    title: 'Utility digitization',
-    desc: 'Telecom network planning, fiber routing, and cadastral vector QA.',
-    coords: '52.8000° N, 1.5000° W',
-    lonLat: [-1.5, 52.8],
-    labelOffset: [-12, -8],
-    labelAnchor: 'end',
-    countryId: '826',
-  },
-  {
-    id: 'uae',
-    tag: 'UAE',
-    label: 'UAE',
-    title: 'BIM & smart cities',
-    desc: '3D BIM modeling, MEP coordination, and digital twin assets.',
-    coords: '24.4539° N, 54.3773° E',
-    lonLat: [54.3773, 24.4539],
-    labelOffset: [-12, 18],
-    labelAnchor: 'end',
-    countryId: '784',
-  },
-  {
-    id: 'japan',
-    tag: 'JAPAN',
-    label: 'Japan',
-    title: 'High-density mapping',
-    desc: 'Precision LiDAR classification and automated feature extraction QA.',
-    coords: '36.2048° N, 138.2529° E',
-    lonLat: [138.2529, 36.2048],
-    labelOffset: [10, 4],
-    labelAnchor: 'start',
-    countryId: '392',
-  },
-];
-
-const HIGHLIGHT_COUNTRIES = new Set(['356', '642', '036', '840', '826', '784', '392']);
+const REACH_NODES: ReachNode[] = getAboutData().reachNodes;
+const HIGHLIGHT_COUNTRIES = new Set(
+  REACH_NODES.map((n) => n.countryId).filter((id): id is string => Boolean(id))
+);
 
 export const GlobalReachMap: React.FC = () => {
   const [activeId, setActiveId] = useState<string>('hq');

@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { SITE_CONFIG } from '../data/siteConfig';
+import { getSiteConfig, resolveAssetUrl } from './cms';
 
 interface PageMetadataOptions {
   title: string;
@@ -14,12 +14,14 @@ export function createPageMetadata({
   title,
   description,
   path,
-  image = SITE_CONFIG.ogDefaultImage,
+  image,
   type = 'website',
   publishedTime,
 }: PageMetadataOptions): Metadata {
-  const canonicalUrl = path === '/' ? SITE_CONFIG.url : `${SITE_CONFIG.url}${path}`;
-  const ogImage = image.startsWith('http') ? image : `${SITE_CONFIG.url}${encodeURI(image)}`;
+  const siteConfig = getSiteConfig();
+  const baseUrl = siteConfig.url.replace(/\/+$/, '');
+  const canonicalUrl = path === '/' ? baseUrl : `${baseUrl}${path}`;
+  const ogImage = resolveAssetUrl(image || siteConfig.ogDefaultImage, baseUrl);
 
   return {
     title,
@@ -28,23 +30,23 @@ export function createPageMetadata({
       canonical: canonicalUrl,
     },
     openGraph: {
-      title: `${title} | ${SITE_CONFIG.name}`,
+      title: `${title} | ${siteConfig.name}`,
       description,
       url: canonicalUrl,
-      siteName: SITE_CONFIG.name,
+      siteName: siteConfig.name,
       locale: 'en_IN',
       type,
       ...(publishedTime ? { publishedTime } : {}),
       images: [
         {
           url: ogImage,
-          alt: `${title} — ${SITE_CONFIG.name}`,
+          alt: `${title} — ${siteConfig.name}`,
         },
       ],
     },
     twitter: {
       card: 'summary_large_image',
-      title: `${title} | ${SITE_CONFIG.name}`,
+      title: `${title} | ${siteConfig.name}`,
       description,
       images: [ogImage],
     },
@@ -52,25 +54,27 @@ export function createPageMetadata({
 }
 
 export function getOrganizationJsonLd() {
+  const siteConfig = getSiteConfig();
+  const baseUrl = siteConfig.url.replace(/\/+$/, '');
   return {
     '@context': 'https://schema.org',
     '@type': 'Organization',
-    name: SITE_CONFIG.legalName,
-    alternateName: SITE_CONFIG.name,
-    url: SITE_CONFIG.url,
-    logo: `${SITE_CONFIG.url}/assets/logo-light.png`,
-    email: SITE_CONFIG.email,
-    telephone: SITE_CONFIG.phone,
-    foundingDate: String(SITE_CONFIG.foundedYear),
-    description: SITE_CONFIG.shortDescription,
+    name: siteConfig.legalName,
+    alternateName: siteConfig.name,
+    url: baseUrl,
+    logo: resolveAssetUrl(siteConfig.logoLight || '/assets/logo-light.png', baseUrl),
+    email: siteConfig.email,
+    telephone: siteConfig.phone,
+    foundingDate: String(siteConfig.foundedYear),
+    description: siteConfig.shortDescription,
     address: {
       '@type': 'PostalAddress',
-      streetAddress: SITE_CONFIG.address.street,
-      addressLocality: SITE_CONFIG.address.city,
-      addressRegion: SITE_CONFIG.address.region,
-      postalCode: SITE_CONFIG.address.postalCode,
-      addressCountry: SITE_CONFIG.address.country,
+      streetAddress: siteConfig.address.street,
+      addressLocality: siteConfig.address.city,
+      addressRegion: siteConfig.address.region,
+      postalCode: siteConfig.address.postalCode,
+      addressCountry: siteConfig.address.country,
     },
-    sameAs: SITE_CONFIG.socialLinks.map((s) => s.href),
+    sameAs: siteConfig.socialLinks.map((s) => s.href),
   };
 }

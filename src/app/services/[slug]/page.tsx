@@ -1,11 +1,11 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { ServiceDetailView } from '../../../components/pages/ServiceDetailView';
-import { SERVICES_DATA, getServiceBySlug } from '../../../data/servicesData';
+import { getServiceBySlugFromCms, getServices } from '../../../lib/cms';
 import { createPageMetadata } from '../../../lib/seo';
 
 export function generateStaticParams() {
-  return SERVICES_DATA.map((service) => ({
+  return getServices().map((service) => ({
     slug: service.slug,
   }));
 }
@@ -16,7 +16,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const service = getServiceBySlug(slug);
+  const service = getServiceBySlugFromCms(slug);
   if (!service) {
     return { title: 'Service Not Found' };
   }
@@ -34,7 +34,7 @@ export default async function ServiceDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const service = getServiceBySlug(slug);
+  const service = getServiceBySlugFromCms(slug);
   if (!service) notFound();
   return <ServiceDetailView service={service} />;
 }

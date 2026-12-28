@@ -6,6 +6,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowUpRight } from 'lucide-react';
 import { debounce } from '../lib/utils';
+import { getServices } from '../lib/cms';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -24,7 +25,7 @@ interface CapabilityChapter {
   to: string;
 }
 
-const CAPABILITY_CHAPTERS: CapabilityChapter[] = [
+const DEFAULT_CAPABILITY_CHAPTERS: CapabilityChapter[] = [
   {
     number: '01',
     slug: 'survey',
@@ -87,6 +88,31 @@ const CAPABILITY_CHAPTERS: CapabilityChapter[] = [
   },
 ];
 
+const CMS_CAPABILITIES = getServices()
+  .filter((s) => s.showInCapabilities === true)
+  .map((s, idx) => ({
+    number: String(idx + 1).padStart(2, '0'),
+    slug: s.slug,
+    name: s.title,
+    category: s.capabilityCategory || s.discipline.toUpperCase(),
+    metric: s.capabilityMetric || s.caption.split('/')[0].trim(),
+    metricLabel: s.capabilityMetricLabel || s.discipline,
+    summary: s.homeDescription || s.subtitle,
+    deliverables:
+      s.capabilityDeliverables ||
+      s.capabilities
+        .slice(0, 3)
+        .map((c) => c.title)
+        .join(' · '),
+    imageSrc: s.capabilityImageSrc || s.imageSrc,
+    imageAlt: s.title,
+    ctaLabel: 'Explore',
+    to: `/services/${s.slug}`,
+  }));
+
+const CAPABILITY_CHAPTERS: CapabilityChapter[] =
+  CMS_CAPABILITIES.length > 0 ? CMS_CAPABILITIES : DEFAULT_CAPABILITY_CHAPTERS;
+
 interface CardEdgeRefs {
   right: HTMLSpanElement | null;
   bottom: HTMLSpanElement | null;
@@ -107,7 +133,7 @@ const MAX_STEP = 0.015;
  * Pure GPU opacity/transform cross-fade eliminates all image-switching glitches.
  */
 export const CapabilitiesScrollShowcase: React.FC = () => {
-  const sectionRef = useRef<HTMLElement>(null);
+  const runwayRef = useRef<HTMLDivElement>(null);
   const stageColRef = useRef<HTMLDivElement>(null);
   const imageWrapRef = useRef<HTMLDivElement>(null);
   const itemRefs = useRef<(HTMLDivElement | null)[]>([]);
@@ -222,37 +248,55 @@ export const CapabilitiesScrollShowcase: React.FC = () => {
   }, [activeIdx, measureImageShift]);
 
   useEffect(() => {
-    const section = sectionRef.current;
-    if (!section) return;
+    const runway = runwayRef.current;
+    if (!runway) return;
+
+    const computeLockedProgress = (): number => {
+      const rect = runway.getBoundingClientRect();
+      const navBottom = 64;
+      // Strictly 0 until the sticky runway physically locks flush under the 64px navbar
+      if (rect.top > navBottom) return 0;
+      const scrollable = Math.max(1, rect.height - (window.innerHeight - navBottom));
+      return Math.max(0, Math.min(1, (navBottom - rect.top) / scrollable));
+    };
+
+    const syncFromScroll = (immediate = false) => {
+      const next = computeLockedProgress();
+      targetProgressRef.current = next;
+      if (immediate) {
+        smoothProgressRef.current = next;
+        applyProgress(next);
+      } else {
+        startSmoothing();
+      }
+    };
 
     const st = ScrollTrigger.create({
-      trigger: section,
+      trigger: runway,
       start: 'top 64px',
       end: 'bottom bottom',
       scrub: true,
       invalidateOnRefresh: true,
-      onUpdate: (self) => {
-        targetProgressRef.current = self.progress;
-        startSmoothing();
-      },
-      onRefresh: (self) => {
-        targetProgressRef.current = self.progress;
-        smoothProgressRef.current = self.progress;
-        applyProgress(self.progress);
-      },
+      onUpdate: () => syncFromScroll(false),
+      onRefresh: () => syncFromScroll(true),
     });
     scrollTriggerRef.current = st;
-    targetProgressRef.current = st.progress;
-    smoothProgressRef.current = st.progress;
-    applyProgress(st.progress);
+    syncFromScroll(true);
+
+    const onScroll = () => syncFromScroll(false);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
 
     const refreshTimer = window.setTimeout(() => {
       ScrollTrigger.refresh();
       measureImageShift(0);
+      syncFromScroll(true);
     }, 250);
 
     return () => {
       window.clearTimeout(refreshTimer);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
       if (rafRef.current !== null) {
         cancelAnimationFrame(rafRef.current);
         rafRef.current = null;
@@ -264,11 +308,13 @@ export const CapabilitiesScrollShowcase: React.FC = () => {
 
   const handleSelect = (idx: number) => {
     setActiveIdx(idx);
-    const st = scrollTriggerRef.current;
-    if (st) {
+    const runway = runwayRef.current;
+    if (runway) {
       const count = CAPABILITY_CHAPTERS.length;
       const targetProgress = (idx + 0.08) / count;
-      const y = st.start + targetProgress * (st.end - st.start);
+      const rect = runway.getBoundingClientRect();
+      const scrollable = Math.max(1, rect.height - (window.innerHeight - 64));
+      const y = window.scrollY + rect.top - 64 + targetProgress * scrollable;
       targetProgressRef.current = targetProgress;
       startSmoothing();
       window.scrollTo({ top: y, behavior: 'smooth' });
@@ -278,23 +324,53 @@ export const CapabilitiesScrollShowcase: React.FC = () => {
   return (
     <section
       id="capabilities"
-      ref={sectionRef}
-      className="relative h-[calc(100svh-64px+240svh)] border-t border-[#E2E8F0] bg-white lg:h-[calc(100vh-64px+300vh)]"
+      className="relative border-t border-[#E2E8F0] bg-white"
     >
-      {/* Native CSS sticky locked panel — fits 720px laptops, 900px+ desktops, and mobile cleanly */}
+      {/* Mobile & Tablet (< lg): Unified header scrolls naturally above the pinned showcase,
+          giving the sticky scroll-animated image & cards generous breathing room */}
+      <div
+        data-rail="all"
+        data-line="inset"
+        className="tc-band tc-section-header lg:hidden"
+      >
+        <div className="flex flex-col items-start justify-between gap-3 md:flex-row md:items-end">
+          <div className="max-w-2xl">
+            <h2 className="tc-hash-heading font-display text-[#1D394B]">
+              Utility survey, 3D modeling &amp; AI data.
+            </h2>
+            <p className="mt-2.5 text-[14px] leading-relaxed text-[#475569] md:text-[15px]">
+              Four core capabilities spanning survey capture, 3D modeling, telecom infrastructure,
+              and AI training data.
+            </p>
+          </div>
+          <Link
+            href="/services"
+            className="group/all inline-flex shrink-0 items-center gap-1.5 pl-[calc(0.82*var(--tc-h2-size))] text-sm font-semibold text-[#366684] transition-colors hover:text-[#D78B51] md:pl-0"
+          >
+            <span>View all services</span>
+            <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover/all:translate-x-0.5 group-hover/all:-translate-y-0.5" />
+          </Link>
+        </div>
+      </div>
+
+      <div
+        ref={runwayRef}
+        className="relative h-[calc(100svh-64px+240svh)] lg:h-[calc(100vh-64px+300vh)]"
+      >
+      {/* Unified native CSS sticky scroll-driven showcase across mobile, tablet, and desktop */}
       <div className="sticky top-[64px] flex h-[calc(100svh-64px)] flex-col overflow-hidden bg-white lg:h-[calc(100vh-64px)]">
-        {/* Header Band */}
+        {/* Desktop Header Band (lives inside sticky panel on >= lg, unchanged) */}
         <div
           data-rail="all"
           data-line="inset"
-          className="tc-band tc-section-header cap-header shrink-0 py-3.5! sm:py-5! lg:py-8!"
+          className="tc-band tc-section-header cap-header hidden shrink-0 lg:block"
         >
-          <div className="flex flex-col items-start justify-between gap-2 md:flex-row md:items-end md:gap-3">
+          <div className="flex flex-row items-end justify-between gap-3">
             <div className="max-w-2xl">
-              <h2 className="tc-hash-heading font-display text-[24px]! leading-tight! text-[#1D394B] sm:text-[28px]! md:text-[var(--tc-h2-size)]!">
+              <h2 className="tc-hash-heading font-display text-[#1D394B]">
                 Utility survey, 3D modeling &amp; AI data.
               </h2>
-              <p className="mt-1 text-[12.5px] leading-snug text-[#475569] sm:text-[13.5px] md:mt-2 md:text-[15px] md:leading-relaxed">
+              <p className="mt-2 text-[15px] leading-relaxed text-[#475569]">
                 Four core capabilities spanning survey capture, 3D modeling, telecom infrastructure,
                 and AI training data.
               </p>
@@ -312,21 +388,21 @@ export const CapabilitiesScrollShowcase: React.FC = () => {
         {/* Split Showcase: Image LEFT (vertically centered to active item) + Items RIGHT */}
         <div data-rail="all" className="tc-band flex min-h-0 flex-1 flex-col">
           <div className="flex min-h-0 flex-1 flex-col lg:grid lg:grid-cols-12">
-            {/* LEFT Column: Clean Framed Image Stage — glides smoothly to center of active row */}
+            {/* LEFT Column: Clean Framed Image Stage — grows smoothly on tall phones, glides on desktop */}
             <div
               ref={stageColRef}
-              className="relative shrink-0 overflow-hidden border-b border-[var(--tc-line-color)] bg-white p-3 sm:p-4 lg:col-span-7 lg:flex lg:min-h-0 lg:shrink lg:items-center lg:justify-center lg:border-b-0 lg:p-6 xl:p-8"
+              className="relative flex min-h-[190px] flex-1 overflow-hidden border-b border-[var(--tc-line-color)] bg-white p-3 sm:p-4 lg:col-span-7 lg:min-h-0 lg:items-center lg:justify-center lg:border-b-0 lg:p-6 xl:p-8"
             >
               <div
                 ref={imageWrapRef}
-                className="cap-image-wrap w-full will-change-transform"
+                className="cap-image-wrap flex h-full w-full items-center will-change-transform lg:block lg:h-auto"
                 style={{
                   transform: `translate3d(0, ${imgShiftY}px, 0)`,
                   transition: 'transform 0.54s cubic-bezier(0.22, 1, 0.36, 1)',
                 }}
               >
                 {/* Glitch-free GPU opacity cross-fade stack */}
-                <div className="cap-image-frame relative isolate aspect-[16/10] max-h-[25svh] w-full overflow-hidden border border-[var(--tc-line-color)] bg-[#F8FAFC] sm:max-h-[30svh] lg:max-h-[calc(100vh-240px)]">
+                <div className="cap-image-frame relative isolate h-full max-h-[390px] w-full overflow-hidden border border-[var(--tc-line-color)] bg-[#F8FAFC] sm:max-h-[430px] lg:h-auto lg:aspect-[16/10] lg:max-h-[calc(100vh-240px)]">
                   {CAPABILITY_CHAPTERS.map((item, idx) => {
                     const isActive = idx === activeIdx;
                     return (
@@ -376,8 +452,8 @@ export const CapabilitiesScrollShowcase: React.FC = () => {
               </div>
             </div>
 
-            {/* RIGHT Column: Clean Editorial Items Stack (desktop shows all 4, laptop auto-expands active card) */}
-            <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden lg:col-span-5 lg:flex-none lg:border-l lg:border-[var(--tc-line-color)]">
+            {/* RIGHT Column: Clean Editorial Items Stack (balanced height on tall phones, full stack on desktop) */}
+            <div className="relative flex shrink-0 flex-col overflow-hidden lg:col-span-5 lg:min-h-0 lg:shrink lg:flex-none lg:border-l lg:border-[var(--tc-line-color)]">
               {CAPABILITY_CHAPTERS.map((item, idx) => {
                 const isActive = idx === activeIdx;
                 return (
@@ -399,8 +475,8 @@ export const CapabilitiesScrollShowcase: React.FC = () => {
                       idx > 0 ? 'border-t border-[var(--tc-line-color)]' : ''
                     } ${
                       isActive
-                        ? 'cap-card-active flex min-h-0 flex-1 flex-col justify-center bg-[#F8FAFC] py-3 sm:py-4 lg:py-3.5'
-                        : 'cap-card-inactive shrink-0 bg-white py-2.5 hover:bg-[#F8FAFC]/60 sm:py-3 lg:flex-1 lg:py-3'
+                        ? 'cap-card-active shrink-0 bg-[#F8FAFC] py-4 sm:py-5 lg:flex-1 lg:py-3.5'
+                        : 'cap-card-inactive shrink-0 bg-white py-3.5 hover:bg-[#F8FAFC]/60 sm:py-4 lg:flex-1 lg:py-3'
                     }`}
                   >
                     {/* Single unified line: RIGHT rail stays lit on passed cards; wraps all 4 sides on active card */}
@@ -480,17 +556,17 @@ export const CapabilitiesScrollShowcase: React.FC = () => {
                         )}
                       </div>
 
-                      <h3 className="mt-0.5 font-display text-[15px] font-semibold leading-snug tracking-tight text-[#1D394B] sm:mt-1 sm:text-[16px] md:text-[17px] xl:text-[18px]">
+                      <h3 className="mt-0.5 font-display text-[14.5px] font-semibold leading-tight tracking-tight text-[#1D394B] sm:mt-1 sm:text-[16px] md:text-[17px] xl:text-[18px]">
                         {item.name}
                       </h3>
 
                       {/* Expanded on active card; full stack on tall desktops; compact auto-expand on short laptops & mobile */}
                       <div className={isActive ? 'block' : 'cap-card-details hidden lg:block'}>
-                        <p className="mt-1 text-[12px] leading-snug text-[#475569] sm:text-[12.5px] lg:text-[13px] lg:leading-relaxed">
+                        <p className="mt-1.5 text-[13px] leading-relaxed text-[#475569] sm:text-[13.5px] lg:mt-1 lg:text-[13px]">
                           {item.summary}
                         </p>
 
-                        <div className="mt-2 flex items-center justify-between gap-3 border-t border-[var(--tc-line-color)] pt-1.5 sm:mt-2.5 sm:pt-2">
+                        <div className="mt-3 flex items-center justify-between gap-3 border-t border-[var(--tc-line-color)] pt-2.5 sm:mt-3.5 lg:mt-2 lg:pt-2">
                           <div className="flex min-w-0 items-baseline gap-2">
                             <span className="font-display text-sm font-semibold text-[#366684] tabular-nums">
                               {item.metric}
@@ -517,6 +593,7 @@ export const CapabilitiesScrollShowcase: React.FC = () => {
             </div>
           </div>
         </div>
+      </div>
       </div>
     </section>
   );

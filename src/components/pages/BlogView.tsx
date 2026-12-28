@@ -7,23 +7,27 @@ import { ArrowUpRight, ExternalLink } from 'lucide-react';
 import { Reveal } from '../AbstractPageTransition';
 import { InnerPageHero } from '../InnerPageHero';
 import { ContactBanner } from '../ContactBanner';
-import { BLOG_POSTS, type BlogCategory } from '../../data/blogData';
+import { getBlogPosts, getSiteConfig } from '../../lib/cms';
 
-const CATEGORIES: BlogCategory[] = [
+const BLOG_POSTS = getBlogPosts();
+const SITE_CONFIG = getSiteConfig();
+
+const CATEGORIES: string[] = [
   'All',
-  'Geospatial & LiDAR',
-  'Drone & Survey',
-  'LinkedIn Updates',
+  ...Array.from(new Set(BLOG_POSTS.map((p) => p.category).filter(Boolean))),
 ];
 
-const LINKEDIN_URL = 'https://www.linkedin.com/company/tecnoglance-consulting-pvt-ltd/';
+const LINKEDIN_URL =
+  SITE_CONFIG.socialLinks.find((s) => s.id === 'linkedin')?.href ||
+  'https://www.linkedin.com/company/tecnoglance-consulting-pvt-ltd/';
 
 export const BlogView: React.FC = () => {
-  const [selectedCategory, setSelectedCategory] = useState<BlogCategory>('All');
+  const [selectedCategory, setSelectedCategory] = useState<string>('All');
 
   const featuredPost = BLOG_POSTS.find((p) => p.featured) || BLOG_POSTS[0];
-  const filteredPosts =
-    selectedCategory === 'All'
+  const filteredPosts = !featuredPost
+    ? []
+    : selectedCategory === 'All'
       ? BLOG_POSTS.filter((p) => p.id !== featuredPost.id)
       : BLOG_POSTS.filter((p) => p.category === selectedCategory);
 
@@ -58,6 +62,7 @@ export const BlogView: React.FC = () => {
       />
 
       {/* FEATURED STORY — Always visible above the filterable archive */}
+      {featuredPost && (
       <section className="overflow-x-clip bg-white">
         <div data-rail="all" data-line="inset" className="tc-band tc-section-header">
           <Reveal className="flex flex-col items-start justify-between gap-4 md:flex-row md:items-end">
@@ -143,6 +148,7 @@ export const BlogView: React.FC = () => {
           </div>
         </div>
       </section>
+      )}
 
       {/* ALL ARTICLES & UPDATES — Header + Integrated Filter Bar + Balanced 3-Column Grid */}
       <section id="blog-feed" className="overflow-x-clip bg-white">

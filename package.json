@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "next dev -p 5473",
-    "build": "next build",
+    "sync:cms": "node scripts/sync-cms.mjs",
+    "build": "node scripts/sync-cms.mjs && next build",
     "start": "npx serve out -l 5474",
     "typecheck": "tsc --noEmit",
     "lint": "oxlint src/app src/components src/data src/lib src/services"

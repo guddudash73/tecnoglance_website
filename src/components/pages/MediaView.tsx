@@ -7,51 +7,93 @@ import { ChevronLeft, ChevronRight, Maximize2, X } from 'lucide-react';
 import { InnerPageHero } from '../InnerPageHero';
 import { ContactBanner } from '../ContactBanner';
 import { SectionHeader } from '../ui';
-import { MEDIA_ITEMS } from '../../data/mediaData';
+import { getMediaItems } from '../../lib/cms';
+import type { MediaItem } from '../../data/mediaData';
 
-const GALLERY_ROWS: {
+const MEDIA_ITEMS = getMediaItems();
+
+interface DynamicGalleryRow {
   key: string;
   gridClass: string;
   aspectClass: string;
   indices: number[];
-}[] = [
-  {
-    key: 'duo-1',
-    gridClass: 'grid-cols-1 md:grid-cols-2',
-    aspectClass: 'aspect-[16/10]',
-    indices: [0, 1],
-  },
-  {
-    key: 'pano',
-    gridClass: 'grid-cols-1',
-    aspectClass: 'aspect-[16/10] md:aspect-[16/9]',
-    indices: [2],
-  },
-  {
-    key: 'portraits',
-    gridClass: 'grid-cols-1 sm:grid-cols-3',
-    aspectClass: 'aspect-[3/4]',
-    indices: [3, 4, 5],
-  },
-  {
-    key: 'duo-2',
-    gridClass: 'grid-cols-1 md:grid-cols-2',
-    aspectClass: 'aspect-[16/10]',
-    indices: [6, 7],
-  },
-  {
-    key: 'trio',
-    gridClass: 'grid-cols-1 md:grid-cols-3',
-    aspectClass: 'aspect-[16/10]',
-    indices: [8, 9, 10],
-  },
-  {
-    key: 'duo-3',
-    gridClass: 'grid-cols-1 md:grid-cols-2',
-    aspectClass: 'aspect-[16/10]',
-    indices: [11, 12],
-  },
-];
+}
+
+function buildGalleryRows(items: MediaItem[]): DynamicGalleryRow[] {
+  const rows: DynamicGalleryRow[] = [];
+  let i = 0;
+
+  while (i < items.length) {
+    const current = items[i];
+    const orientation = current.orientation ?? 'landscape';
+
+    if (orientation === 'panorama') {
+      rows.push({
+        key: `pano-${current.id}-${i}`,
+        gridClass: 'grid-cols-1',
+        aspectClass: 'aspect-[16/10] md:aspect-[16/9]',
+        indices: [i],
+      });
+      i += 1;
+      continue;
+    }
+
+    if (orientation === 'portrait') {
+      const group: number[] = [];
+      while (
+        i < items.length &&
+        (items[i].orientation ?? 'landscape') === 'portrait' &&
+        group.length < 3
+      ) {
+        group.push(i);
+        i += 1;
+      }
+      const gridClass =
+        group.length === 1
+          ? 'grid-cols-1'
+          : group.length === 2
+            ? 'grid-cols-1 sm:grid-cols-2'
+            : 'grid-cols-1 sm:grid-cols-3';
+      rows.push({
+        key: `portrait-${i}`,
+        gridClass,
+        aspectClass: 'aspect-[3/4]',
+        indices: group,
+      });
+      continue;
+    }
+
+    // Group consecutive landscape photos into balanced duos / trios
+    const run: number[] = [];
+    while (i < items.length && (items[i].orientation ?? 'landscape') === 'landscape') {
+      run.push(i);
+      i += 1;
+    }
+    let j = 0;
+    while (j < run.length) {
+      const remaining = run.length - j;
+      const take = remaining === 3 ? 3 : remaining === 1 ? 1 : 2;
+      const chunk = run.slice(j, j + take);
+      const gridClass =
+        chunk.length === 1
+          ? 'grid-cols-1'
+          : chunk.length === 2
+            ? 'grid-cols-1 md:grid-cols-2'
+            : 'grid-cols-1 md:grid-cols-3';
+      rows.push({
+        key: `land-${i}-${j}`,
+        gridClass,
+        aspectClass: 'aspect-[16/10]',
+        indices: chunk,
+      });
+      j += take;
+    }
+  }
+
+  return rows;
+}
+
+const GALLERY_ROWS = buildGalleryRows(MEDIA_ITEMS);
 
 export const MediaView: React.FC = () => {
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
@@ -116,10 +158,16 @@ export const MediaView: React.FC = () => {
         />
 
         <div data-rail="all" className="tc-band bg-[#1D394B]">
-          {GALLERY_ROWS.map((row) => (
+          {MEDIA_ITEMS.length === 0 ? (
+            <div className="bg-white px-5 py-16 text-center text-sm text-[#475569] md:px-7">
+              Gallery photographs are being updated. Please check back soon.
+            </div>
+          ) : (
+          GALLERY_ROWS.map((row) => (
             <div key={row.key} className={`grid ${row.gridClass}`}>
               {row.indices.map((idx) => {
                 const item = MEDIA_ITEMS[idx];
+                if (!item) return null;
                 return (
                   <button
                     key={item.id}
@@ -157,7 +205,8 @@ export const MediaView: React.FC = () => {
                 );
               })}
             </div>
-          ))}
+          ))
+          )}
         </div>
       </section>
 

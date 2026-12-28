@@ -24,10 +24,20 @@ const CapabilitiesScrollShowcase = dynamic(() => import('../CapabilitiesScrollSh
 const ProductsScrollShowcase = dynamic(() => import('../ProductsScrollShowcase').then(m => m.ProductsScrollShowcase));
 import { ContactBanner } from '../ContactBanner';
 import { RotatingHighlightWord } from '../ui';
+import { getCmsMeta, getHomeData, getServices } from '../../lib/cms';
 
-const HERO_HIGHLIGHT_WORDS = ['impact.', 'insight.', 'action.', 'results.'];
+const PILLAR_ICONS = {
+  layers: Layers,
+  shield: ShieldCheck,
+  lock: Lock,
+  globe: Globe2,
+} as const;
 
-const HOME_SERVICES: {
+const HOME_DATA = getHomeData();
+const CMS_META = getCmsMeta();
+const HERO_HIGHLIGHT_WORDS = HOME_DATA.heroHighlightWords;
+
+const DEFAULT_HOME_SERVICES: {
   title: string;
   description: string;
   to: string;
@@ -83,124 +93,32 @@ const HOME_SERVICES: {
     },
   ];
 
-const SELECTED_PROJECTS = [
-  {
-    location: 'Romania',
-    title: 'Building interpretation in ArcMap',
-    description: 'Mapped building footprints, heights, roofs, and other attributes.',
-    motif: 'urban' as const,
-    imageSrc: '/assets/generated/project-romania.webp',
-    to: '/blog/building-interpretation-in-arcmap',
-  },
-  {
-    location: 'Australia',
-    title: 'Satellite footprint mapping',
-    description: 'Extracted building footprints from satellite imagery across New South Wales.',
-    motif: 'mapping' as const,
-    imageSrc: '/assets/generated/project-australia.webp',
-    to: '/blog/satellite-footprint-mapping',
-  },
-  {
-    location: 'India',
-    title: 'Power line classification',
-    description: 'Captured 3D line and clearance data to support maintenance and planning.',
-    motif: 'lidar' as const,
-    imageSrc: '/assets/generated/industry-infra.webp',
-    to: '/blog/power-line-classification',
-  },
-];
+const CMS_HOME_SERVICES = getServices()
+  .filter((s) => s.showOnHome === true)
+  .map((s) => ({
+    title: s.homeTitle || s.title,
+    description: s.homeDescription || s.subtitle,
+    to: `/services/${s.slug}`,
+    imageSrc: s.imageSrc,
+  }));
 
-const CLIENT_LOGOS = [
-  { name: 'TerraGrid', sector: 'GIS' },
-  { name: 'AeroVector', sector: 'LiDAR' },
-  { name: 'Kalinga Infra', sector: 'Civil' },
-  { name: 'NordicMap', sector: 'Mapping' },
-  { name: 'SkyLine Survey', sector: 'UAV' },
-  { name: 'UrbanAxis BIM', sector: 'BIM' },
-  { name: 'GridPulse Utilities', sector: 'Energy' },
-  { name: 'Vertex GeoAI', sector: 'AI Data' },
-  { name: 'Meridian Roads', sector: 'Transit' },
-  { name: 'Odisha Digital', sector: 'GovTech' },
-];
+const HOME_SERVICES =
+  CMS_META.source === 'cms' || CMS_HOME_SERVICES.length > 0
+    ? CMS_HOME_SERVICES
+    : DEFAULT_HOME_SERVICES;
 
-const TESTIMONIALS = [
-  {
-    quote:
-      '“Dependable turnaround on high-density LiDAR classification and corridor QA workflows.”',
-    author: 'Infrastructure Partner',
-    role: 'Utility Engineering · India',
-  },
-  {
-    quote:
-      '“Greatest appreciation to you and your team for the outstanding job you did for us.”',
-    author: 'Steeve',
-    role: 'Geospatial Delivery',
-  },
-  {
-    quote: '“The best Auto CAD and GIS Service provider company.”',
-    author: 'Asish Kumar',
-    role: 'CAD & Mapping',
-  },
-];
+const SELECTED_PROJECTS = HOME_DATA.selectedProjects;
+const CLIENT_LOGOS = HOME_DATA.clientLogos;
+const TESTIMONIALS = HOME_DATA.testimonials;
+const HERO_SLIDES = HOME_DATA.heroSlides;
+const DELIVERY_PILLARS = HOME_DATA.deliveryPillars.map((p) => ({
+  ...p,
+  icon: PILLAR_ICONS[p.icon] || Layers,
+}));
+const COMPANY_FACTS = HOME_DATA.companyFacts;
 
-const HERO_SLIDES = [
-  {
-    id: 'bim',
-    imageSrc: '/assets/generated/hero-bim.webp',
-    alt: '3D BIM Building Information Modeling and structural digital twin',
-  },
-  {
-    id: 'gis',
-    imageSrc: '/assets/generated/hero-gis.webp',
-    alt: 'Aerial GIS spatial mapping with vector parcel and corridor overlays',
-  },
-  {
-    id: 'survey',
-    imageSrc: '/assets/generated/hero-survey.webp',
-    alt: 'Drone LiDAR and DGPS field surveying across terrain corridor',
-  },
-];
-
-const DELIVERY_PILLARS = [
-  {
-    title: 'Cost-effective delivery',
-    description:
-      'Scalable Bhubaneswar-based production teams that lower turnaround cost without trading away engineering precision.',
-    meta: 'Dedicated pods · Flexible ramp-up',
-    icon: Layers,
-  },
-  {
-    title: 'Peer-reviewed QA',
-    description:
-      'Multi-pass validation across point clouds, vector layers, and ML annotations to sustain our 99.5% accuracy benchmark.',
-    meta: 'Multi-stage audit · Spec compliance',
-    icon: ShieldCheck,
-  },
-  {
-    title: 'Data security & NDA',
-    description:
-      'Isolated project workspaces, strict role-based access, and NDA-backed handling for enterprise and public datasets.',
-    meta: 'Encrypted transfer · Access control',
-    icon: Lock,
-  },
-  {
-    title: 'Global delivery & support',
-    description:
-      'Predictable handoffs and milestone reporting for geospatial and engineering teams across India, Europe, and Australia.',
-    meta: 'Cross-timezone · Responsive PMs',
-    icon: Globe2,
-  },
-];
-
-const COMPANY_FACTS = [
-  { label: 'Headquarters', value: 'Infocity, Bhubaneswar' },
-  { label: 'Active regions', value: 'India · Europe · Australia' },
-  { label: 'Incorporated', value: '2016 · Pvt. Ltd.' },
-  { label: 'Engagement', value: 'Dedicated pods & turnkey' },
-];
-
-const SHOW_GHOST_FIBERS = false;
-const SHOW_TOPOGRAPHY = true;
+const SHOW_GHOST_FIBERS = HOME_DATA.showGhostFibers;
+const SHOW_TOPOGRAPHY = HOME_DATA.showTopography;
 
 export const HomeView: React.FC = () => {
   const [heroIdx, setHeroIdx] = useState(0);
@@ -636,12 +554,23 @@ export const HomeView: React.FC = () => {
                       aria-hidden={idx >= CLIENT_LOGOS.length}
                       className="flex shrink-0 items-center gap-2.5 text-[#1D394B]/70 transition-colors hover:text-[#1D394B]"
                     >
-                      <span className="font-display text-lg font-semibold tracking-tight whitespace-nowrap">
-                        {client.name}
-                      </span>
-                      <span className="rounded-full border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-0.5 font-mono text-[10px] text-[#64748B]">
-                        {client.sector}
-                      </span>
+                      {client.logoUrl ? (
+                        <img
+                          src={client.logoUrl}
+                          alt={client.name}
+                          className="h-7 w-auto object-contain"
+                          loading="lazy"
+                        />
+                      ) : (
+                        <>
+                          <span className="font-display text-lg font-semibold tracking-tight whitespace-nowrap">
+                            {client.name}
+                          </span>
+                          <span className="rounded-full border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-0.5 font-mono text-[10px] text-[#64748B]">
+                            {client.sector}
+                          </span>
+                        </>
+                      )}
                     </div>
                   ))}
                 </div>
@@ -667,6 +596,7 @@ export const HomeView: React.FC = () => {
       <ProductsScrollShowcase />
 
       {/* PRECISION IN PRACTICE */}
+      {SELECTED_PROJECTS.length > 0 && (
       <section id="selected-work" className="overflow-x-clip border-t border-[#E2E8F0] bg-white">
         <div
           data-rail="all"
@@ -726,8 +656,10 @@ export const HomeView: React.FC = () => {
           </div>
         </div>
       </section>
+      )}
 
       {/* CLIENT PERSPECTIVES — Unified Header + Open Infinite Horizontal Marquee */}
+      {TESTIMONIALS.length > 0 && (
       <section id="testimonials" className="overflow-x-clip border-t border-[#E2E8F0] bg-[#F8FAFC]">
         <div
           data-rail="none"
@@ -770,6 +702,7 @@ export const HomeView: React.FC = () => {
           </div>
         </div>
       </section>
+      )}
 
       <ContactBanner />
     </div>

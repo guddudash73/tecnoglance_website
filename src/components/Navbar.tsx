@@ -29,8 +29,10 @@ import {
   Sun,
   X,
 } from 'lucide-react';
-import { SERVICES_DATA } from '../data/servicesData';
-import { SHOWCASE_PRODUCTS } from '../data/productsData';
+import { getProducts, getServices } from '../lib/cms';
+
+const SERVICES_DATA = getServices();
+const SHOWCASE_PRODUCTS = getProducts();
 import { A11Y_SYNC_EVENT, loadA11yState, toggleThemeMode } from '../lib/a11y';
 import { throttleRaf } from '../lib/utils';
 import { useSmoothScroll } from './SmoothScrollProvider';

@@ -1,11 +1,11 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { ProductDetailView } from '../../../components/pages/ProductDetailView';
-import { SHOWCASE_PRODUCTS } from '../../../data/productsData';
+import { getProducts } from '../../../lib/cms';
 import { createPageMetadata } from '../../../lib/seo';
 
 export function generateStaticParams() {
-  return SHOWCASE_PRODUCTS.map((product) => ({
+  return getProducts().map((product) => ({
     slug: product.slug,
   }));
 }
@@ -16,7 +16,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const product = SHOWCASE_PRODUCTS.find((item) => item.slug === slug);
+  const product = getProducts().find((item) => item.slug === slug);
   if (!product) {
     return { title: 'Product Not Found' };
   }
@@ -34,8 +34,9 @@ export default async function ProductDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const product = SHOWCASE_PRODUCTS.find((item) => item.slug === slug);
+  const allProducts = getProducts();
+  const product = allProducts.find((item) => item.slug === slug);
   if (!product) notFound();
-  const otherProducts = SHOWCASE_PRODUCTS.filter((item) => item.slug !== product.slug);
+  const otherProducts = allProducts.filter((item) => item.slug !== product.slug);
   return <ProductDetailView product={product} otherProducts={otherProducts} />;
 }

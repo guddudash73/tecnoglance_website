@@ -22,6 +22,7 @@ interface SharedButtonProps {
   className?: string;
   size?: 'sm' | 'md';
   external?: boolean;
+  disabled?: boolean;
 }
 
 /**
@@ -36,11 +37,12 @@ export const SplitButton: React.FC<SharedButtonProps> = ({
   className,
   size = 'md',
   external = false,
+  disabled = false,
 }) => {
   const Icon = arrow !== 'none' ? ARROW_ICONS[arrow] : null;
   const heightCls = size === 'sm' ? 'h-10' : 'h-11';
   const classes = cn(
-    'group inline-flex shrink-0 cursor-pointer items-stretch overflow-hidden border border-[#34637D] bg-[#34637D] text-sm font-medium text-white transition-colors hover:border-[#1D394B] hover:bg-[#1D394B] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D78B51]',
+    'group inline-flex shrink-0 cursor-pointer items-stretch overflow-hidden border border-[#34637D] bg-[#34637D] text-sm font-medium text-white transition-colors hover:border-[#1D394B] hover:bg-[#1D394B] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D78B51] disabled:cursor-not-allowed disabled:opacity-60',
     heightCls,
     className
   );
@@ -77,7 +79,7 @@ export const SplitButton: React.FC<SharedButtonProps> = ({
   }
 
   return (
-    <button type={type} onClick={onClick} className={classes}>
+    <button type={type} onClick={onClick} disabled={disabled} className={classes}>
       {inner}
     </button>
   );
@@ -95,11 +97,12 @@ export const OutlineButton: React.FC<SharedButtonProps> = ({
   className,
   size = 'md',
   external = false,
+  disabled = false,
 }) => {
   const Icon = arrow !== 'none' ? ARROW_ICONS[arrow] : null;
   const heightCls = size === 'sm' ? 'h-10 px-4' : 'h-11 px-5';
   const classes = cn(
-    'inline-flex shrink-0 cursor-pointer items-center gap-2 border border-[#1D394B]/30 bg-white text-sm font-medium text-[#1D394B] transition-colors hover:border-[#1D394B] hover:bg-[#1D394B] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D78B51]',
+    'inline-flex shrink-0 cursor-pointer items-center gap-2 border border-[#1D394B]/30 bg-white text-sm font-medium text-[#1D394B] transition-colors hover:border-[#1D394B] hover:bg-[#1D394B] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D78B51] disabled:cursor-not-allowed disabled:opacity-60',
     heightCls,
     className
   );
@@ -127,7 +130,7 @@ export const OutlineButton: React.FC<SharedButtonProps> = ({
   }
 
   return (
-    <button type={type} onClick={onClick} className={classes}>
+    <button type={type} onClick={onClick} disabled={disabled} className={classes}>
       {inner}
     </button>
   );
