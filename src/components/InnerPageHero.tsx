@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
+import React from 'react';
 import Link from 'next/link';
 import { Reveal } from './AbstractPageTransition';
 import { useSmoothScroll } from './SmoothScrollProvider';
@@ -40,16 +40,6 @@ export const InnerPageHero: React.FC<InnerPageHeroProps> = ({
 }) => {
   const { scrollToId } = useSmoothScroll();
   const resolvedSrc = safeImageSrc(imageSrc);
-  const imgRef = useRef<HTMLImageElement | null>(null);
-  const [loadedSrc, setLoadedSrc] = useState<string>('');
-  const isLoaded = loadedSrc === resolvedSrc;
-
-  useEffect(() => {
-    const el = imgRef.current;
-    if (el && el.complete && el.naturalWidth > 0) {
-      setLoadedSrc(resolvedSrc);
-    }
-  }, [resolvedSrc]);
 
   return (
     <section className="overflow-x-clip border-b border-[var(--tc-line-color)] bg-white pt-16">
@@ -117,17 +107,12 @@ export const InnerPageHero: React.FC<InnerPageHeroProps> = ({
             <Reveal trigger="mount" className="h-full">
               <div className="relative h-[220px] w-full overflow-hidden bg-[#1D394B] sm:h-[300px] lg:h-[496px]">
                 <img
-                  ref={imgRef}
                   src={resolvedSrc}
                   alt={imageAlt}
                   loading="eager"
                   decoding="sync"
                   fetchPriority="high"
-                  onLoad={() => setLoadedSrc(resolvedSrc)}
-                  onError={() => setLoadedSrc(resolvedSrc)}
-                  className={`block h-full w-full object-cover ${objectPosition} transition-opacity duration-300 ease-out ${
-                    isLoaded ? 'opacity-100' : 'opacity-0'
-                  }`}
+                  className={`block h-full w-full object-cover ${objectPosition}`}
                 />
                 {imageLabel && (
                   <div className="pointer-events-none absolute inset-x-0 bottom-0 z-[2] bg-gradient-to-t from-[#0F172A]/75 via-[#0F172A]/25 to-transparent p-5">

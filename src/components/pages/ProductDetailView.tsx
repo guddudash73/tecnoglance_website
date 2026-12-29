@@ -104,7 +104,8 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
               <img
                 src={safeImageSrc(product.heroImageSrc)}
                 alt={product.name}
-                decoding="async"
+                loading="eager"
+                decoding="sync"
                 fetchPriority="high"
                 className="object-center"
               />
@@ -129,7 +130,7 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
           <div className="grid grid-cols-1 lg:grid-cols-12">
             <div className="flex items-center bg-[#1D394B] lg:col-span-7">
               <div className="tc-media-frame aspect-[16/9]">
-                <img src={safeImageSrc(product.imageSrc)} alt={product.name} decoding="async" />
+                <img src={safeImageSrc(product.imageSrc)} alt={product.name} loading="lazy" decoding="async" />
               </div>
             </div>
 

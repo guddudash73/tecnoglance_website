@@ -80,6 +80,9 @@ export const BlogDetailView: React.FC<BlogDetailViewProps> = ({ post, relatedPos
               <img
                 src={safeImageSrc(post.imageSrc)}
                 alt={post.title}
+                loading="eager"
+                decoding="sync"
+                fetchPriority="high"
               />
             </Reveal>
           </div>

@@ -5,6 +5,8 @@ import { usePathname } from 'next/navigation';
 import { getBlogPosts, getHomeData, getProducts, getServices, getWorkProjects } from '../lib/cms';
 import { safeImageSrc } from '../lib/utils';
 
+const MAX_WAIT_MS = 2200;
+
 const preloadedUrls = new Set<string>();
 
 function buildRouteHeroMap(): Map<string, string[]> {
@@ -53,6 +55,22 @@ function preloadImageUrl(src: string) {
   }
 }
 
+function collectAboveFoldImages(): HTMLImageElement[] {
+  const main = document.querySelector('main');
+  if (!main) return [];
+  const vh = window.innerHeight || 900;
+  return Array.from(main.querySelectorAll('img')).filter((img) => {
+    if (img.getAttribute('aria-hidden') === 'true') return false;
+    if (img.loading === 'lazy') return false;
+    const rawSrc = img.getAttribute('src') || '';
+    if (!rawSrc) return false;
+    const rect = img.getBoundingClientRect();
+    if (rect.width === 0 && rect.height === 0) return false;
+    if (img.loading === 'eager' || img.getAttribute('fetchpriority') === 'high') return true;
+    return rect.top < vh * 1.1 && rect.bottom > 0;
+  });
+}
+
 function waitForImageReady(img: HTMLImageElement): Promise<void> {
   const decodeSafely = () =>
     typeof img.decode === 'function' ? img.decode().catch(() => undefined) : Promise.resolve();
@@ -78,14 +96,17 @@ function waitForImageReady(img: HTMLImageElement): Promise<void> {
 }
 
 /**
- * Non-blocking route progress bar + hover/focus/touch hero image preloader.
- * - Preloads and decodes the destination page's hero image on pointer hover/focus/touch.
- * - Never blocks the screen with a full-page loading curtain (zero stuck-loader risk, optimal LCP).
- * - Shows a crisp 2px top progress hairline only when navigating to a page whose hero image is still downloading.
+ * React-owned Atomic Page Loader + Hover/Focus/Touch Route Image Preloader.
+ * - On cold load: `html.tc-booting` (set safely in <head> with a 2.6s independent failsafe)
+ *   keeps `#tc-page-loader` visible via pure CSS from byte 1 until above-the-fold images finish
+ *   downloading & decoding — zero DOM mutation, zero React hydration mismatches.
+ * - On in-app route changes: if target hero image is already decoded (preloaded on hover),
+ *   reveals in 0ms; otherwise holds `#tc-page-loader` below the Navbar until ready (2.2s cap).
  */
 export const PageReadyLoader: React.FC = () => {
   const pathname = usePathname() || '/';
-  const [active, setActive] = useState(false);
+  const [visible, setVisible] = useState(false);
+  const [isSubRoute, setIsSubRoute] = useState(false);
   const runIdRef = useRef(0);
   const firstRunRef = useRef(true);
 
@@ -113,35 +134,41 @@ export const PageReadyLoader: React.FC = () => {
 
   useEffect(() => {
     const id = ++runIdRef.current;
-    if (firstRunRef.current) {
-      firstRunRef.current = false;
-      return;
-    }
+    const isCold = firstRunRef.current;
+    firstRunRef.current = false;
+    setIsSubRoute(!isCold);
 
     let cancelled = false;
     let capTimer: number | undefined;
-    const finish = () => {
+
+    const release = () => {
       if (cancelled || id !== runIdRef.current) return;
       if (capTimer) window.clearTimeout(capTimer);
-      setActive(false);
+      window.requestAnimationFrame(() => {
+        if (cancelled || id !== runIdRef.current) return;
+        document.documentElement.classList.remove('tc-booting');
+        setVisible(false);
+      });
     };
 
     const raf = window.requestAnimationFrame(() => {
       if (cancelled || id !== runIdRef.current) return;
-      const main = document.querySelector('main');
-      if (!main) return;
-      const pending = Array.from(main.querySelectorAll('img')).filter(
-        (img) =>
-          (img.loading === 'eager' || img.getAttribute('fetchpriority') === 'high') &&
-          !(img.complete && img.naturalWidth > 0)
-      );
+
+      const imgs = collectAboveFoldImages();
+      const pending = imgs.filter((img) => !(img.complete && img.naturalWidth > 0));
+
+      // Everything above the fold is already loaded & ready — reveal instantly
       if (pending.length === 0) {
-        setActive(false);
+        release();
         return;
       }
-      setActive(true);
-      capTimer = window.setTimeout(finish, 1800);
-      Promise.all(pending.map(waitForImageReady)).finally(finish);
+
+      if (!isCold) {
+        setVisible(true);
+      }
+
+      capTimer = window.setTimeout(release, MAX_WAIT_MS);
+      Promise.all(pending.map(waitForImageReady)).finally(release);
     });
 
     return () => {
@@ -151,11 +178,24 @@ export const PageReadyLoader: React.FC = () => {
     };
   }, [pathname]);
 
-  if (!active) return null;
+  const cls = [
+    isSubRoute ? 'tc-sub-route' : '',
+    visible ? 'tc-visible' : '',
+  ]
+    .filter(Boolean)
+    .join(' ');
 
   return (
-    <div aria-hidden="true" className="tc-top-progress pointer-events-none fixed inset-x-0 top-0 z-[100] h-[2px] overflow-hidden">
-      <div className="tc-top-progress-bar h-full w-1/2" />
+    <div id="tc-page-loader" aria-hidden="true" className={cls || undefined}>
+      <div className="tc-pl-inner">
+        <div className="tc-pl-row">
+          <span className="tc-pl-dot" />
+          <span className="tc-pl-label">Loading</span>
+        </div>
+        <div className="tc-pl-track">
+          <div className="tc-pl-bar" />
+        </div>
+      </div>
     </div>
   );
 };
