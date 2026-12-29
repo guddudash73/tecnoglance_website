@@ -28,12 +28,15 @@ import {
   Sparkles,
   Sun,
 } from 'lucide-react';
-import { getProducts, getServices } from '../lib/cms';
+import { getProducts, getServices, getSiteConfig } from '../lib/cms';
+import { safeImageSrc, throttleRaf } from '../lib/utils';
 
 const SERVICES_DATA = getServices();
 const SHOWCASE_PRODUCTS = getProducts();
+const CMS_SITE_CONFIG = getSiteConfig();
+const LOGO_LIGHT_SRC = safeImageSrc(CMS_SITE_CONFIG.logoLight || '') || '/assets/logo-light.png';
+const LOGO_DARK_SRC = safeImageSrc(CMS_SITE_CONFIG.logoDark || '') || '/assets/logo-dark.png';
 import { A11Y_SYNC_EVENT, loadA11yState, toggleThemeMode } from '../lib/a11y';
-import { throttleRaf } from '../lib/utils';
 import { useSmoothScroll } from './SmoothScrollProvider';
 import { SITE_CONFIG } from '../data/siteConfig';
 
@@ -247,12 +250,12 @@ export const Navbar: React.FC = () => {
                 className="group flex items-center focus:outline-none"
               >
                 <img
-                  src="/assets/logo-light.png"
+                  src={LOGO_LIGHT_SRC}
                   alt="Tecnoglance"
                   className="logo-light h-7 w-auto object-contain md:h-[28px]"
                 />
                 <img
-                  src="/assets/logo-dark.png"
+                  src={LOGO_DARK_SRC}
                   alt="Tecnoglance"
                   className="logo-dark h-7 w-auto object-contain md:h-[28px]"
                 />

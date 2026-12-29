@@ -18,7 +18,7 @@ import { useSmoothScroll } from '../SmoothScrollProvider';
 
 const JOBS_ENDPOINT = process.env.NEXT_PUBLIC_JOBS_ENDPOINT || '/api/jobs';
 const APPLY_ENDPOINT = process.env.NEXT_PUBLIC_APPLY_ENDPOINT || '/api/apply';
-const MAX_CV_BYTES = 5 * 1024 * 1024;
+const MAX_CV_BYTES = 4 * 1024 * 1024;
 const ALLOWED_CV_EXTS = ['pdf', 'doc', 'docx'];
 
 interface HrmsJob {
@@ -51,7 +51,7 @@ const CHECKLIST_ITEMS = [
   },
   {
     title: 'Attach your latest CV',
-    desc: 'Upload a PDF, DOC, or DOCX resume (max 5 MB). Your profile goes straight to our HR team.',
+    desc: 'Upload a PDF, DOC, or DOCX resume (max 4 MB). Your profile goes straight to our HR team.',
   },
 ];
 
@@ -151,7 +151,7 @@ export const CareersView: React.FC = () => {
     if (picked.size > MAX_CV_BYTES) {
       setCvFile(null);
       setCvNames([]);
-      setErrorMsg('CV file must be under 5 MB.');
+      setErrorMsg('CV file must be under 4 MB.');
       return;
     }
     setErrorMsg(null);
@@ -485,7 +485,7 @@ export const CareersView: React.FC = () => {
                     multiple={false}
                     accept=".pdf,.doc,.docx"
                     buttonLabel="Choose CV"
-                    hint="Accepted: PDF, DOC, or DOCX (max 5 MB)."
+                    hint="Accepted: PDF, DOC, or DOCX (max 4 MB)."
                   />
 
                   {/* Hidden anti-spam honeypot field */}

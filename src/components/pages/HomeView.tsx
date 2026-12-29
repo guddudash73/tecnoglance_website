@@ -240,16 +240,21 @@ export const HomeView: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    // Preload all hero slides right after mount so crossfades never show blank or partial frames
-    HERO_SLIDES.forEach((slide) => {
-      const img = new window.Image();
-      img.decoding = 'async';
-      img.src = slide.imageSrc;
-    });
+    // Defer preloading secondary hero slides so Slide 0 finishes without bandwidth contention
+    const warmSecondarySlides = window.setTimeout(() => {
+      HERO_SLIDES.slice(1).forEach((slide) => {
+        const img = new window.Image();
+        img.decoding = 'async';
+        img.src = slide.imageSrc;
+      });
+    }, 1200);
     const timer = window.setInterval(() => {
       setHeroIdx((prev) => (prev + 1) % HERO_SLIDES.length);
     }, 4500);
-    return () => window.clearInterval(timer);
+    return () => {
+      window.clearTimeout(warmSecondarySlides);
+      window.clearInterval(timer);
+    };
   }, []);
 
   const currentSlide = HERO_SLIDES[heroIdx];

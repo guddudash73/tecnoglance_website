@@ -119,12 +119,16 @@ function sanitizeRelAssetPath(relRaw) {
   }
   const segments = clean.split('/').filter(Boolean);
   if (segments.length === 0) return null;
+  const safeSegments = [];
   for (const seg of segments) {
-    if (seg === '.' || seg === '..' || !/^[a-zA-Z0-9._-]+$/.test(seg)) {
+    if (seg === '.' || seg === '..' || !/^[a-zA-Z0-9._ -]+$/.test(seg)) {
       return null;
     }
+    const normalized = seg.trim().replace(/\s+/g, '-');
+    if (!normalized || normalized === '.' || normalized === '..') return null;
+    safeSegments.push(normalized);
   }
-  const safeRel = segments.join('/');
+  const safeRel = safeSegments.join('/');
   const ext = path.extname(safeRel).toLowerCase();
   if (!ALLOWED_IMG_EXTS.has(ext)) return null;
   return safeRel;
@@ -236,7 +240,12 @@ async function mirrorTraceImages(data, apiUrl, strict) {
       const noQuery = node.split(/[?#]/)[0];
       const relRaw = noQuery.slice(uploadsPrefix.length);
       const safeRel = sanitizeRelAssetPath(relRaw);
-      if (!safeRel) return;
+      if (!safeRel) {
+        if (strict) {
+          throw new Error(`Invalid or unsupported Trace image path: ${node}`);
+        }
+        return;
+      }
       const destPath = path.resolve(cmsAssetsDir, safeRel);
       const dirPrefix = path.resolve(cmsAssetsDir) + path.sep;
       if (!destPath.startsWith(dirPrefix)) return;

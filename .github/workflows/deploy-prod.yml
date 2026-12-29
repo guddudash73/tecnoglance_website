@@ -1,0 +1,84 @@
+name: Deploy (prod)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: {}
+
+permissions:
+  id-token: write
+  contents: read
+
+concurrency:
+  group: deploy-prod
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    env:
+      AWS_REGION: ap-south-1
+      SST_STAGE: prod
+      SST_PASSPHRASE: ${{ secrets.SST_PASSPHRASE }}
+      AWS_ROLE_ARN_PROD: ${{ secrets.AWS_ROLE_ARN_PROD }}
+
+      CMS_API_URL: ${{ secrets.CMS_API_URL }}
+      CMS_API_KEY: ${{ secrets.CMS_API_KEY }}
+      CMS_SYNC_STRICT: '1'
+
+      TRACE_INQUIRY_API_URL: ${{ secrets.TRACE_INQUIRY_API_URL }}
+      TRACE_CAREER_NOTIFY_URL: ${{ secrets.TRACE_CAREER_NOTIFY_URL }}
+      INQUIRY_API_KEY: ${{ secrets.INQUIRY_API_KEY }}
+      HRMS_JOBS_API_URL: ${{ secrets.HRMS_JOBS_API_URL }}
+      HRMS_APPLY_API_URL: ${{ secrets.HRMS_APPLY_API_URL }}
+      HRMS_API_KEY: ${{ secrets.HRMS_API_KEY }}
+      ALLOWED_ORIGIN: ${{ secrets.ALLOWED_ORIGIN }}
+
+      APP_DOMAIN_PROD: ${{ secrets.APP_DOMAIN_PROD }}
+      APP_CERT_ARN: ${{ secrets.APP_CERT_ARN }}
+
+      SST_TELEMETRY_DISABLED: '1'
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Preflight checks
+        run: |
+          set -euxo pipefail
+          test -n "${SST_PASSPHRASE}"
+          test -n "${AWS_ROLE_ARN_PROD}"
+          test -n "${CMS_API_URL}"
+          test -n "${CMS_API_KEY}"
+          test -n "${TRACE_INQUIRY_API_URL}"
+          test -n "${INQUIRY_API_KEY}"
+          test -n "${HRMS_JOBS_API_URL}"
+          test -n "${HRMS_APPLY_API_URL}"
+          test -n "${HRMS_API_KEY}"
+
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ env.AWS_ROLE_ARN_PROD }}
+          aws-region: ${{ env.AWS_REGION }}
+          role-session-name: gha-prod-${{ github.run_id }}
+
+      - name: Typecheck and lint
+        run: |
+          npm run typecheck
+          npm run lint
+
+      - name: Test
+        run: npm test
+
+      - name: Deploy prod
+        run: |
+          set -euxo pipefail
+          npx sst deploy --stage "$SST_STAGE"

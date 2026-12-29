@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useCallback, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { MoveHorizontal } from 'lucide-react';
 import { cn, safeImageSrc } from '../../lib/utils';
 
@@ -35,8 +35,33 @@ export const BeforeAfterSlider: React.FC<BeforeAfterSliderProps> = ({
   className,
 }) => {
   const [split, setSplit] = useState(initialSplit);
+  const [shouldLoad, setShouldLoad] = useState(false);
+  const [beforeReady, setBeforeReady] = useState(false);
+  const [afterReady, setAfterReady] = useState(false);
   const frameRef = useRef<HTMLDivElement>(null);
   const draggingRef = useRef(false);
+
+  useEffect(() => {
+    if (shouldLoad) return;
+    const el = frameRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      setShouldLoad(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setShouldLoad(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: '800px 0px' }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [shouldLoad]);
+
+  const imagesReady = beforeReady && afterReady;
 
   const setFromClientX = useCallback((clientX: number) => {
     const el = frameRef.current;
@@ -118,34 +143,48 @@ export const BeforeAfterSlider: React.FC<BeforeAfterSliderProps> = ({
       )}
       style={{ touchAction: 'pan-y' }}
     >
+      {/* Subtle loading placeholder until both comparison layers are decoded */}
+      {!imagesReady && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 animate-pulse bg-gradient-to-br from-[#1b2833] via-[#131a21] to-[#1b2833]"
+        />
+      )}
+
       {/* Base Before Layer — fully hidden when After reaches 100% so zero pixels bleed */}
-      <img
-        src={safeImageSrc(beforeSrc)}
-        alt={beforeAlt}
-        draggable={false}
-        loading="lazy"
-        decoding="async"
-        style={{ opacity: isAfterFull ? 0 : 1 }}
-        className="pointer-events-none block h-full w-full select-none object-cover object-center"
-      />
+      {shouldLoad && (
+        <img
+          src={safeImageSrc(beforeSrc)}
+          alt={beforeAlt}
+          draggable={false}
+          decoding="async"
+          onLoad={() => setBeforeReady(true)}
+          onError={() => setBeforeReady(true)}
+          style={{ opacity: !imagesReady ? 0 : isAfterFull ? 0 : 1 }}
+          className="pointer-events-none block h-full w-full select-none object-cover object-center transition-opacity duration-300"
+        />
+      )}
 
       {/* Clipped After Layer — covers full frame with clip-path: none at 0% */}
-      <div
-        className="pointer-events-none absolute inset-0"
-        style={{
-          clipPath: afterClipPath,
-          opacity: isBeforeFull ? 0 : 1,
-        }}
-      >
-        <img
-          src={safeImageSrc(afterSrc)}
-          alt={afterAlt}
-          draggable={false}
-          loading="lazy"
-          decoding="async"
-          className="pointer-events-none block h-full w-full select-none object-cover object-center"
-        />
-      </div>
+      {shouldLoad && (
+        <div
+          className="pointer-events-none absolute inset-0 transition-opacity duration-300"
+          style={{
+            clipPath: afterClipPath,
+            opacity: !imagesReady ? 0 : isBeforeFull ? 0 : 1,
+          }}
+        >
+          <img
+            src={safeImageSrc(afterSrc)}
+            alt={afterAlt}
+            draggable={false}
+            decoding="async"
+            onLoad={() => setAfterReady(true)}
+            onError={() => setAfterReady(true)}
+            className="pointer-events-none block h-full w-full select-none object-cover object-center"
+          />
+        </div>
+      )}
 
       {/* Corner Labels — fade out cleanly when their side is wiped past */}
       <span

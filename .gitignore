@@ -16,8 +16,7 @@ dist-ssr
 .env
 .env.*
 !.env.example
-.dev.vars
-.wrangler
+.sst/
 public/assets/cms/
 *.tsbuildinfo
 next-env.d.ts
