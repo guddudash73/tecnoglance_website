@@ -383,11 +383,14 @@ export const HomeView: React.FC = () => {
         {/* Mobile & Tablet Lower-Right Image Box + matching L-shaped hairline frame — in normal flex flow so it never overlaps copy or buttons */}
         <div className="pointer-events-none relative z-[5] ml-auto mt-auto w-[calc(82%+16px)] max-w-[700px] border-l border-t border-[#E2E8F0] pl-4 pt-4 sm:w-[calc(76%+20px)] sm:pl-5 sm:pt-5 md:w-[calc(70%+22px)] md:pl-[22px] md:pt-[22px] lg:hidden">
           <div className="relative aspect-square max-h-[380px] w-full overflow-hidden rounded-none border-l border-t border-[#E2E8F0] bg-white shadow-[0_28px_72px_-24px_rgba(29,57,75,0.22)] sm:aspect-[16/11] sm:max-h-none md:aspect-[16/10]">
-            <AnimatePresence mode="sync">
+            <AnimatePresence initial={false} mode="sync">
               <motion.img
                 key={`mobile-${currentSlide.imageSrc}`}
                 src={currentSlide.imageSrc}
                 alt={currentSlide.alt}
+                loading="eager"
+                decoding="sync"
+                fetchPriority="high"
                 initial={{ opacity: 0, scale: 1.05 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0 }}
@@ -409,11 +412,14 @@ export const HomeView: React.FC = () => {
 
         {/* Desktop Lower-Right Image Box — Full-bleed to right viewport edge */}
         <div className="pointer-events-none absolute bottom-0 right-0 z-[5] hidden w-[52%] overflow-hidden rounded-none border-l border-t border-[#E2E8F0] bg-white shadow-[0_28px_72px_-24px_rgba(29,57,75,0.22)] lg:block lg:h-[62%] xl:w-[53%]">
-          <AnimatePresence mode="sync">
+          <AnimatePresence initial={false} mode="sync">
             <motion.img
               key={currentSlide.imageSrc}
               src={currentSlide.imageSrc}
               alt={currentSlide.alt}
+              loading="eager"
+              decoding="sync"
+              fetchPriority="high"
               initial={{ opacity: 0, scale: 1.05 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0 }}

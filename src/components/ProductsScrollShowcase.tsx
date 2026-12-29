@@ -341,6 +341,8 @@ export const ProductsScrollShowcase: React.FC = () => {
                           <img
                             src={product.imageSrc}
                             alt={product.name}
+                            loading="lazy"
+                            decoding="async"
                             className="block aspect-[16/9] h-auto max-h-full w-auto max-w-full border border-[var(--tc-line-color)] object-contain"
                           />
                         </div>
@@ -382,6 +384,8 @@ export const ProductsScrollShowcase: React.FC = () => {
                     src={product.imageSrc}
                     alt={product.name}
                     aria-hidden={!isActive}
+                    loading="lazy"
+                    decoding="async"
                     className="absolute inset-0 h-full w-full object-cover will-change-[opacity,transform]"
                     style={{
                       opacity: isActive ? 1 : 0,

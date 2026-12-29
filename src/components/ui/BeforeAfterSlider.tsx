@@ -123,6 +123,7 @@ export const BeforeAfterSlider: React.FC<BeforeAfterSliderProps> = ({
         src={safeImageSrc(beforeSrc)}
         alt={beforeAlt}
         draggable={false}
+        loading="lazy"
         decoding="async"
         style={{ opacity: isAfterFull ? 0 : 1 }}
         className="pointer-events-none block h-full w-full select-none object-cover object-center"
@@ -140,6 +141,7 @@ export const BeforeAfterSlider: React.FC<BeforeAfterSliderProps> = ({
           src={safeImageSrc(afterSrc)}
           alt={afterAlt}
           draggable={false}
+          loading="lazy"
           decoding="async"
           className="pointer-events-none block h-full w-full select-none object-cover object-center"
         />

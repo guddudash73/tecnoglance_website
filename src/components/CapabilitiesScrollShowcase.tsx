@@ -411,6 +411,7 @@ export const CapabilitiesScrollShowcase: React.FC = () => {
                         src={item.imageSrc}
                         alt={item.imageAlt}
                         aria-hidden={!isActive}
+                        loading="lazy"
                         decoding="async"
                         style={{
                           zIndex: idx,

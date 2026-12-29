@@ -90,11 +90,15 @@ export const Footer: React.FC = () => {
                 <img
                   src={SITE_CONFIG.logoLight || '/assets/logo-light.png'}
                   alt={SITE_CONFIG.name}
+                  loading="lazy"
+                  decoding="async"
                   className="logo-light h-8 w-auto object-contain"
                 />
                 <img
                   src={SITE_CONFIG.logoDark || '/assets/logo-dark.png'}
                   alt={SITE_CONFIG.name}
+                  loading="lazy"
+                  decoding="async"
                   className="logo-dark h-8 w-auto object-contain"
                 />
               </Link>
