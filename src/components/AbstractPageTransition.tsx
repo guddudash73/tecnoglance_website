@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { usePathname } from 'next/navigation';
 import AnimatedContent from './AnimatedContent';
@@ -128,12 +128,24 @@ export const AbstractVisual: React.FC<{
   objectPosition = 'object-center',
   kenBurns = false,
 }) => {
+  const resolvedSrc = imageSrc ? safeImageSrc(imageSrc) : '';
+  const imgRef = useRef<HTMLImageElement | null>(null);
+  const [loadedSrc, setLoadedSrc] = useState<string>('');
+  const isLoaded = loadedSrc === resolvedSrc;
+
+  useEffect(() => {
+    const el = imgRef.current;
+    if (resolvedSrc && el && el.complete && el.naturalWidth > 0) {
+      setLoadedSrc(resolvedSrc);
+    }
+  }, [resolvedSrc]);
+
   return (
     <div className={`group relative overflow-hidden bg-[#1D394B] ${className}`}>
       {imageSrc ? (
         kenBurns ? (
           <motion.img
-            src={safeImageSrc(imageSrc)}
+            src={resolvedSrc}
             alt={alt || label || 'Tecnoglance visual'}
             initial={{ scale: 1.04, x: '-1.5%', y: '0%' }}
             animate={{
@@ -150,11 +162,16 @@ export const AbstractVisual: React.FC<{
           />
         ) : (
           <img
-            src={safeImageSrc(imageSrc)}
+            ref={imgRef}
+            src={resolvedSrc}
             alt={alt || label || 'Tecnoglance visual'}
             loading="lazy"
             decoding="async"
-            className={`block h-full w-full object-cover ${objectPosition} transition-transform duration-700 group-hover:scale-[1.03]`}
+            onLoad={() => setLoadedSrc(resolvedSrc)}
+            onError={() => setLoadedSrc(resolvedSrc)}
+            className={`block h-full w-full object-cover ${objectPosition} transition-[transform,opacity] duration-500 ease-out group-hover:scale-[1.03] ${
+              isLoaded ? 'opacity-100' : 'opacity-0'
+            }`}
           />
         )
       ) : (
