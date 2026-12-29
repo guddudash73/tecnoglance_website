@@ -9,6 +9,7 @@ import {
   ArrowRight,
   ArrowUpRight,
   BookOpen,
+  Briefcase,
   Building2,
   Camera,
   ChevronDown,
@@ -19,7 +20,6 @@ import {
   Globe2,
   Layers,
   Map,
-  Menu,
   Moon,
   PenTool,
   Radio,
@@ -27,7 +27,6 @@ import {
   ShieldCheck,
   Sparkles,
   Sun,
-  X,
 } from 'lucide-react';
 import { getProducts, getServices } from '../lib/cms';
 
@@ -36,6 +35,7 @@ const SHOWCASE_PRODUCTS = getProducts();
 import { A11Y_SYNC_EVENT, loadA11yState, toggleThemeMode } from '../lib/a11y';
 import { throttleRaf } from '../lib/utils';
 import { useSmoothScroll } from './SmoothScrollProvider';
+import { SITE_CONFIG } from '../data/siteConfig';
 
 type DropdownMenuKey = 'about' | 'services' | 'products' | null;
 
@@ -68,6 +68,12 @@ const ABOUT_MENU_LINKS = [
     icon: Building2,
   },
   {
+    title: 'Our Work',
+    subtitle: 'Delivered projects across LiDAR, GIS, survey and inspection.',
+    to: '/work',
+    icon: Briefcase,
+  },
+  {
     title: 'Blog',
     subtitle: 'Field insights, LiDAR guides and LinkedIn updates.',
     to: '/blog',
@@ -92,12 +98,28 @@ export const Navbar: React.FC = () => {
     path: pathname,
     open: false,
   });
+  const [mobileSectionState, setMobileSectionState] = useState<{
+    path: string;
+    value: DropdownMenuKey;
+  }>({
+    path: pathname,
+    value: null,
+  });
   const [isDark, setIsDark] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
   const openMenu: DropdownMenuKey = menuState.path === pathname ? menuState.value : null;
   const mobileOpen: boolean = mobileState.path === pathname ? mobileState.open : false;
+  const mobileSection: DropdownMenuKey =
+    mobileSectionState.path === pathname ? mobileSectionState.value : null;
+
+  const toggleMobileSection = (key: Exclude<DropdownMenuKey, null>) => {
+    setMobileSectionState((prev) => {
+      const current = prev.path === pathname ? prev.value : null;
+      return { path: pathname, value: current === key ? null : key };
+    });
+  };
 
   const setOpenMenu = (
     next: DropdownMenuKey | ((prev: DropdownMenuKey) => DropdownMenuKey)
@@ -133,6 +155,15 @@ export const Navbar: React.FC = () => {
   }, []);
 
   useEffect(() => {
+    if (!mobileOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [mobileOpen]);
+
+  useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
       if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
         setMenuState((prev) => (prev.value === null ? prev : { path: prev.path, value: null }));
@@ -160,27 +191,29 @@ export const Navbar: React.FC = () => {
 
   const navLinks: {
     label: string;
-    to: string;
+    to?: string;
     dropdownKey?: Exclude<DropdownMenuKey, null>;
   }[] = [
       { label: 'Home', to: '/' },
       { label: 'About', to: '/about', dropdownKey: 'about' },
-      { label: 'Services', to: '/services', dropdownKey: 'services' },
-      { label: 'Products', to: '/#products', dropdownKey: 'products' },
+      { label: 'Services', dropdownKey: 'services' },
+      { label: 'Products', dropdownKey: 'products' },
       { label: 'Careers', to: '/careers' },
     ];
 
-  const isActive = (to: string) => {
-    if (to === '/') return pathname === '/';
-    if (to === '/#products') return pathname.startsWith('/products');
-    if (to === '/about') {
+  const isActive = (item: { to?: string; dropdownKey?: Exclude<DropdownMenuKey, null> }) => {
+    if (item.dropdownKey === 'services') return pathname.startsWith('/services');
+    if (item.dropdownKey === 'products') return pathname.startsWith('/products');
+    if (item.to === '/') return pathname === '/';
+    if (item.to === '/about') {
       return (
         pathname.startsWith('/about') ||
+        pathname.startsWith('/work') ||
         pathname.startsWith('/blog') ||
         pathname.startsWith('/media')
       );
     }
-    return pathname.startsWith(to);
+    return item.to ? pathname.startsWith(item.to) : false;
   };
 
   const handleHomeClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
@@ -229,11 +262,10 @@ export const Navbar: React.FC = () => {
             {/* Center Cell: Primary Desktop Navigation */}
             <nav className="hidden items-center justify-center gap-1 lg:flex xl:gap-2">
             {navLinks.map((item) => {
-              const active = isActive(item.to);
+              const active = isActive(item);
               const isMenuOpen = Boolean(item.dropdownKey && openMenu === item.dropdownKey);
 
               if (item.dropdownKey) {
-                const isHoverOnly = item.dropdownKey === 'products';
                 const labelClass = `relative z-10 text-sm transition-colors ${active
                   ? 'text-accent-gradient font-semibold'
                   : isMenuOpen
@@ -262,11 +294,16 @@ export const Navbar: React.FC = () => {
 
                 return (
                   <div
-                    key={item.to}
+                    key={item.label}
                     className="group relative flex items-center gap-1 px-3 py-2"
                     onMouseEnter={() => setOpenMenu(item.dropdownKey!)}
                   >
-                    {isHoverOnly ? (
+                    {item.to ? (
+                      <Link href={item.to} className={labelClass}>
+                        {item.label}
+                        {underline}
+                      </Link>
+                    ) : (
                       <button
                         type="button"
                         onClick={() =>
@@ -275,16 +312,11 @@ export const Navbar: React.FC = () => {
                           )
                         }
                         aria-expanded={isMenuOpen}
-                        className={labelClass}
+                        className={`${labelClass} cursor-pointer`}
                       >
                         {item.label}
                         {underline}
                       </button>
-                    ) : (
-                      <Link href={item.to} className={labelClass}>
-                        {item.label}
-                        {underline}
-                      </Link>
                     )}
                     <button
                       type="button"
@@ -312,8 +344,8 @@ export const Navbar: React.FC = () => {
 
               return (
                 <Link
-                  key={item.to}
-                  href={item.to}
+                  key={item.label}
+                  href={item.to || '/'}
                   onClick={item.to === '/' ? handleHomeClick : undefined}
                   onMouseEnter={() => setOpenMenu(null)}
                   className="group relative px-3 py-2 text-sm transition-colors"
@@ -372,11 +404,36 @@ export const Navbar: React.FC = () => {
             <button
               type="button"
               onClick={() => setMobileOpen((prev) => !prev)}
-              className="tc-nav-icon-btn inline-flex h-9 w-9 items-center justify-center rounded-[4px] text-[#1D394B] lg:hidden"
+              className="tc-nav-icon-btn relative inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-[4px] text-[#1D394B] lg:hidden"
               aria-label="Toggle navigation menu"
               aria-expanded={mobileOpen}
             >
-              {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+              {/* True smooth 3-bar CSS morph: Hamburger <-> Cross (×) */}
+              <span aria-hidden="true" className="relative flex h-4 w-4 items-center justify-center">
+                <span
+                  className="absolute h-[1.5px] w-4 bg-current transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                  style={{
+                    transform: mobileOpen
+                      ? 'translate3d(0, 0, 0) rotate(45deg)'
+                      : 'translate3d(0, -5px, 0) rotate(0deg)',
+                  }}
+                />
+                <span
+                  className="absolute h-[1.5px] w-4 bg-current transition-[transform,opacity] duration-200 ease-out"
+                  style={{
+                    opacity: mobileOpen ? 0 : 1,
+                    transform: mobileOpen ? 'scaleX(0)' : 'scaleX(1)',
+                  }}
+                />
+                <span
+                  className="absolute h-[1.5px] w-4 bg-current transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                  style={{
+                    transform: mobileOpen
+                      ? 'translate3d(0, 0, 0) rotate(-45deg)'
+                      : 'translate3d(0, 5px, 0) rotate(0deg)',
+                  }}
+                />
+              </span>
             </button>
           </div>
           </div>
@@ -498,19 +555,19 @@ export const Navbar: React.FC = () => {
 
                         {/* Right 4th Column: Full-Height Dark Brand CTA Card */}
                         <Link
-                          href="/services"
+                          href="/contact"
                           className="group flex flex-col justify-between border-t border-[#E2E8F0] bg-gradient-to-br from-[#1D394B] via-[#274B61] to-[#132632] p-6 text-white lg:col-span-1 lg:border-l lg:border-t-0"
                         >
                           <div>
                             <div className="mt-4 text-[20px] font-medium leading-snug tracking-[-0.015em] text-white">
-                              Explore all {SERVICES_DATA.length} services
+                              Need a custom or combined scope?
                             </div>
                             <p className="mt-3 text-[12px] leading-relaxed text-white/70">
-                              View the complete directory of geospatial, survey, AI, and engineering services.
+                              Share your dataset, timeline, and QA requirements and our team will propose the right workflow.
                             </p>
                           </div>
                           <div className="mt-8 flex h-10 w-full items-stretch overflow-hidden rounded-[4px] border border-white/15 bg-[#10212B]/90 text-xs font-medium text-white">
-                            <span className="flex flex-1 items-center px-3.5">All services</span>
+                            <span className="flex flex-1 items-center px-3.5">Discuss your project</span>
                             <span className="flex w-10 items-center justify-center bg-[#F8FAFC] text-[#1D394B] transition-colors duration-150 group-hover:bg-white">
                               <ArrowRight className="h-3.5 w-3.5" />
                             </span>
@@ -584,74 +641,416 @@ export const Navbar: React.FC = () => {
           </AnimatePresence>
         </div>
 
-        {/* Mobile Drawer — smooth accordion height + opacity transition */}
-        <AnimatePresence initial={false}>
+        {/* Mobile Right-Side Architectural Grid Sidebar */}
+        <AnimatePresence>
           {mobileOpen && (
-            <motion.div
-              key="mobile-nav-drawer"
-              initial={{ height: 0, opacity: 0 }}
-              animate={{ height: 'auto', opacity: 1 }}
-              exit={{ height: 0, opacity: 0 }}
-              transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-              className="tc-nav-dropdown pointer-events-auto mx-4 mt-2 overflow-hidden rounded-[12px] md:mx-6 lg:hidden"
-            >
-              <div className="space-y-4 px-6 py-6">
-                <div className="flex flex-col space-y-2">
-                  {navLinks.map((item) => {
-                    const active = isActive(item.to);
-                    return (
-                      <Link
-                        key={item.to}
-                        href={item.to}
-                        className="inline-flex w-fit flex-col py-2 text-base font-semibold"
-                      >
-                        <span className={active ? 'text-accent-gradient' : 'text-[#1D394B]'}>
-                          {item.label}
-                        </span>
-                        {active && (
-                          <span className="bg-accent-gradient mt-0.5 h-[2px] w-[70%] rounded-full" />
-                        )}
-                      </Link>
-                    );
-                  })}
-                  <div className="flex gap-4 border-t border-[#E2E8F0] pt-3">
-                    {ABOUT_MENU_LINKS.map((sub) => (
-                      <Link
-                        key={sub.to}
-                        href={sub.to}
-                        className={`text-sm font-medium ${pathname === sub.to ? 'text-accent-gradient font-semibold' : 'text-[#475569]'
-                          }`}
-                      >
-                        {sub.title}
-                      </Link>
-                    ))}
-                  </div>
-                </div>
-                <div className="border-t border-[#E2E8F0] pt-4">
-                  <div className="mb-2 font-mono text-[11px] tracking-[0.14em] text-[#64748B] uppercase">
-                    Services
-                  </div>
-                  <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
-                    {SERVICES_DATA.map((service) => (
-                      <Link
-                        key={service.slug}
-                        href={`/services/${service.slug}`}
-                        className="py-1 text-sm text-[#475569] hover:text-[#DB8D53]"
-                      >
-                        {service.title}
-                      </Link>
-                    ))}
-                  </div>
-                </div>
-                <Link
-                  href="/contact"
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-[4px] bg-[#34637D] px-5 py-3 text-sm font-medium text-white transition-colors hover:bg-[#1D394B]"
+            <>
+              {/* Blurred backdrop scrim */}
+              <motion.button
+                key="mobile-nav-scrim"
+                type="button"
+                aria-label="Close navigation menu"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                onClick={() => setMobileOpen(false)}
+                className="fixed inset-x-0 bottom-0 top-16 z-40 bg-[#1D394B]/32 backdrop-blur-sm lg:hidden"
+              />
+
+              {/* Right-sliding architectural grid drawer */}
+              <motion.nav
+                key="mobile-nav-drawer"
+                aria-label="Mobile navigation"
+                initial={{ x: '100%' }}
+                animate={{ x: 0 }}
+                exit={{ x: '100%' }}
+                transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
+                className={`pointer-events-auto fixed bottom-0 right-0 top-16 z-50 flex w-[min(360px,88vw)] flex-col border-l border-[var(--tc-line-color)] bg-white shadow-[-24px_0_64px_-20px_rgba(29,57,75,0.28)] lg:hidden ${
+                  isDark ? 'bg-coord-grid-dark' : 'bg-coord-grid'
+                }`}
+              >
+                {/* Scrollable Hairline Grid Rows */}
+                <div
+                  data-lenis-prevent
+                  className="min-h-0 flex-1 overflow-y-auto overscroll-contain"
                 >
-                  <span>Contact us</span>
-                  <ArrowUpRight className="h-4 w-4" />
-                </Link>
-              </div>
-            </motion.div>
+                  <div className="divide-y divide-[var(--tc-line-color)] border-b border-[var(--tc-line-color)]">
+                    {/* Home */}
+                    <motion.div
+                      initial={{ opacity: 0, x: 18 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ duration: 0.28, delay: 0.06, ease: [0.22, 1, 0.36, 1] }}
+                    >
+                      <Link
+                        href="/"
+                        onClick={handleHomeClick}
+                        className={`relative grid h-[58px] grid-cols-[1fr_52px] items-stretch transition-colors ${
+                          pathname === '/' ? 'bg-[#F8FAFC]' : 'bg-white/95 active:bg-[#F8FAFC]'
+                        }`}
+                      >
+                        {pathname === '/' && (
+                          <span
+                            aria-hidden="true"
+                            className="bg-accent-gradient-v absolute inset-y-0 left-0 w-[2.5px]"
+                          />
+                        )}
+                        <span
+                          className={`flex items-center px-5 text-[15px] font-semibold tracking-[-0.01em] ${
+                            pathname === '/' ? 'text-accent-gradient' : 'text-[#1D394B]'
+                          }`}
+                        >
+                          Home
+                        </span>
+                        <span className="flex items-center justify-center border-l border-[var(--tc-line-color)] text-[#64748B]">
+                          <ArrowRight className="h-4 w-4" />
+                        </span>
+                      </Link>
+                    </motion.div>
+
+                    {/* About Dropdown */}
+                    <motion.div
+                      initial={{ opacity: 0, x: 18 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ duration: 0.28, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
+                    >
+                      <button
+                        type="button"
+                        onClick={() => toggleMobileSection('about')}
+                        aria-expanded={mobileSection === 'about'}
+                        className={`relative grid h-[58px] w-full cursor-pointer grid-cols-[1fr_52px] items-stretch text-left transition-colors ${
+                          mobileSection === 'about' || isActive({ to: '/about' })
+                            ? 'bg-[#F8FAFC]'
+                            : 'bg-white/95 active:bg-[#F8FAFC]'
+                        }`}
+                      >
+                        {isActive({ to: '/about' }) && (
+                          <span
+                            aria-hidden="true"
+                            className="bg-accent-gradient-v absolute inset-y-0 left-0 w-[2.5px]"
+                          />
+                        )}
+                        <span
+                          className={`flex items-center px-5 text-[15px] font-semibold tracking-[-0.01em] ${
+                            isActive({ to: '/about' }) ? 'text-accent-gradient' : 'text-[#1D394B]'
+                          }`}
+                        >
+                          About
+                        </span>
+                        <span className="flex items-center justify-center border-l border-[var(--tc-line-color)]">
+                          <ChevronDown
+                            className={`h-4 w-4 transition-transform duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                              mobileSection === 'about'
+                                ? 'rotate-180 text-[#D78B51]'
+                                : 'text-[#64748B]'
+                            }`}
+                          />
+                        </span>
+                      </button>
+
+                      <AnimatePresence initial={false}>
+                        {mobileSection === 'about' && (
+                          <motion.div
+                            key="mobile-about-panel"
+                            initial={{ height: 0, opacity: 0 }}
+                            animate={{ height: 'auto', opacity: 1 }}
+                            exit={{ height: 0, opacity: 0 }}
+                            transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
+                            className="overflow-hidden border-t border-[var(--tc-line-color)] bg-[#F8FAFC]"
+                          >
+                            <div className="divide-y divide-[var(--tc-line-color)]">
+                              {ABOUT_MENU_LINKS.map((sub) => {
+                                const Icon = sub.icon;
+                                const isCurrent = pathname === sub.to;
+                                return (
+                                  <Link
+                                    key={sub.to}
+                                    href={sub.to}
+                                    onClick={() => setMobileOpen(false)}
+                                    className="grid grid-cols-[52px_1fr_40px] items-stretch transition-colors active:bg-white"
+                                  >
+                                    <span
+                                      className={`flex items-center justify-center border-r border-[var(--tc-line-color)] ${
+                                        isCurrent ? 'text-[#D78B51]' : 'text-[#366684]'
+                                      }`}
+                                    >
+                                      <Icon className="h-4 w-4" />
+                                    </span>
+                                    <span className="min-w-0 px-4 py-3">
+                                      <span
+                                        className={`block text-[13.5px] font-semibold leading-snug ${
+                                          isCurrent ? 'text-accent-gradient' : 'text-[#1D394B]'
+                                        }`}
+                                      >
+                                        {sub.title}
+                                      </span>
+                                      <span className="mt-0.5 block text-[11px] leading-snug text-[#64748B]">
+                                        {sub.subtitle}
+                                      </span>
+                                    </span>
+                                    <span className="flex items-center justify-center text-[#94A3B8]">
+                                      <ArrowUpRight className="h-3.5 w-3.5" />
+                                    </span>
+                                  </Link>
+                                );
+                              })}
+                            </div>
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
+                    </motion.div>
+
+                    {/* Services Dropdown */}
+                    <motion.div
+                      initial={{ opacity: 0, x: 18 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ duration: 0.28, delay: 0.14, ease: [0.22, 1, 0.36, 1] }}
+                    >
+                      <button
+                        type="button"
+                        onClick={() => toggleMobileSection('services')}
+                        aria-expanded={mobileSection === 'services'}
+                        className={`relative grid h-[58px] w-full cursor-pointer grid-cols-[1fr_52px] items-stretch text-left transition-colors ${
+                          mobileSection === 'services' || pathname.startsWith('/services')
+                            ? 'bg-[#F8FAFC]'
+                            : 'bg-white/95 active:bg-[#F8FAFC]'
+                        }`}
+                      >
+                        {pathname.startsWith('/services') && (
+                          <span
+                            aria-hidden="true"
+                            className="bg-accent-gradient-v absolute inset-y-0 left-0 w-[2.5px]"
+                          />
+                        )}
+                        <span
+                          className={`flex items-center px-5 text-[15px] font-semibold tracking-[-0.01em] ${
+                            pathname.startsWith('/services')
+                              ? 'text-accent-gradient'
+                              : 'text-[#1D394B]'
+                          }`}
+                        >
+                          Services
+                        </span>
+                        <span className="flex items-center justify-center border-l border-[var(--tc-line-color)]">
+                          <ChevronDown
+                            className={`h-4 w-4 transition-transform duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                              mobileSection === 'services'
+                                ? 'rotate-180 text-[#D78B51]'
+                                : 'text-[#64748B]'
+                            }`}
+                          />
+                        </span>
+                      </button>
+
+                      <AnimatePresence initial={false}>
+                        {mobileSection === 'services' && (
+                          <motion.div
+                            key="mobile-services-panel"
+                            initial={{ height: 0, opacity: 0 }}
+                            animate={{ height: 'auto', opacity: 1 }}
+                            exit={{ height: 0, opacity: 0 }}
+                            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                            className="overflow-hidden border-t border-[var(--tc-line-color)] bg-[#F8FAFC]"
+                          >
+                            <div className="divide-y divide-[var(--tc-line-color)]">
+                              {SERVICES_DATA.map((service) => {
+                                const Icon = SERVICE_ICONS[service.slug] || Globe2;
+                                const isCurrent = pathname === `/services/${service.slug}`;
+                                return (
+                                  <Link
+                                    key={service.slug}
+                                    href={`/services/${service.slug}`}
+                                    onClick={() => setMobileOpen(false)}
+                                    className="grid grid-cols-[52px_1fr_40px] items-stretch transition-colors active:bg-white"
+                                  >
+                                    <span
+                                      className={`flex items-center justify-center border-r border-[var(--tc-line-color)] ${
+                                        isCurrent ? 'text-[#D78B51]' : 'text-[#366684]'
+                                      }`}
+                                    >
+                                      <Icon className="h-4 w-4" />
+                                    </span>
+                                    <span className="min-w-0 px-4 py-3">
+                                      <span
+                                        className={`block truncate text-[13.5px] font-semibold leading-snug ${
+                                          isCurrent ? 'text-accent-gradient' : 'text-[#1D394B]'
+                                        }`}
+                                      >
+                                        {service.title}
+                                      </span>
+                                      <span className="block text-[11px] text-[#64748B]">
+                                        {service.discipline}
+                                      </span>
+                                    </span>
+                                    <span className="flex items-center justify-center text-[#94A3B8]">
+                                      <ArrowUpRight className="h-3.5 w-3.5" />
+                                    </span>
+                                  </Link>
+                                );
+                              })}
+                            </div>
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
+                    </motion.div>
+
+                    {/* Products Dropdown */}
+                    <motion.div
+                      initial={{ opacity: 0, x: 18 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ duration: 0.28, delay: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                    >
+                      <button
+                        type="button"
+                        onClick={() => toggleMobileSection('products')}
+                        aria-expanded={mobileSection === 'products'}
+                        className={`relative grid h-[58px] w-full cursor-pointer grid-cols-[1fr_52px] items-stretch text-left transition-colors ${
+                          mobileSection === 'products' || pathname.startsWith('/products')
+                            ? 'bg-[#F8FAFC]'
+                            : 'bg-white/95 active:bg-[#F8FAFC]'
+                        }`}
+                      >
+                        {pathname.startsWith('/products') && (
+                          <span
+                            aria-hidden="true"
+                            className="bg-accent-gradient-v absolute inset-y-0 left-0 w-[2.5px]"
+                          />
+                        )}
+                        <span
+                          className={`flex items-center px-5 text-[15px] font-semibold tracking-[-0.01em] ${
+                            pathname.startsWith('/products')
+                              ? 'text-accent-gradient'
+                              : 'text-[#1D394B]'
+                          }`}
+                        >
+                          Products
+                        </span>
+                        <span className="flex items-center justify-center border-l border-[var(--tc-line-color)]">
+                          <ChevronDown
+                            className={`h-4 w-4 transition-transform duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                              mobileSection === 'products'
+                                ? 'rotate-180 text-[#D78B51]'
+                                : 'text-[#64748B]'
+                            }`}
+                          />
+                        </span>
+                      </button>
+
+                      <AnimatePresence initial={false}>
+                        {mobileSection === 'products' && (
+                          <motion.div
+                            key="mobile-products-panel"
+                            initial={{ height: 0, opacity: 0 }}
+                            animate={{ height: 'auto', opacity: 1 }}
+                            exit={{ height: 0, opacity: 0 }}
+                            transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
+                            className="overflow-hidden border-t border-[var(--tc-line-color)] bg-[#F8FAFC]"
+                          >
+                            <div className="divide-y divide-[var(--tc-line-color)]">
+                              {SHOWCASE_PRODUCTS.map((product) => {
+                                const Icon = PRODUCT_ICONS[product.slug] || Globe2;
+                                const isCurrent = pathname === `/products/${product.slug}`;
+                                return (
+                                  <Link
+                                    key={product.slug}
+                                    href={`/products/${product.slug}`}
+                                    onClick={() => setMobileOpen(false)}
+                                    className="grid grid-cols-[52px_1fr_40px] items-stretch transition-colors active:bg-white"
+                                  >
+                                    <span
+                                      className={`flex items-center justify-center border-r border-[var(--tc-line-color)] ${
+                                        isCurrent ? 'text-[#D78B51]' : 'text-[#366684]'
+                                      }`}
+                                    >
+                                      <Icon className="h-4 w-4" />
+                                    </span>
+                                    <span className="min-w-0 px-4 py-3">
+                                      <span
+                                        className={`block truncate text-[13.5px] font-semibold leading-snug ${
+                                          isCurrent ? 'text-accent-gradient' : 'text-[#1D394B]'
+                                        }`}
+                                      >
+                                        {product.name}
+                                      </span>
+                                      <span className="block text-[11px] text-[#64748B]">
+                                        {product.category}
+                                      </span>
+                                    </span>
+                                    <span className="flex items-center justify-center text-[#94A3B8]">
+                                      <ArrowUpRight className="h-3.5 w-3.5" />
+                                    </span>
+                                  </Link>
+                                );
+                              })}
+                            </div>
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
+                    </motion.div>
+
+                    {/* Careers */}
+                    <motion.div
+                      initial={{ opacity: 0, x: 18 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ duration: 0.28, delay: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                    >
+                      <Link
+                        href="/careers"
+                        onClick={() => setMobileOpen(false)}
+                        className={`relative grid h-[58px] grid-cols-[1fr_52px] items-stretch transition-colors ${
+                          pathname === '/careers' ? 'bg-[#F8FAFC]' : 'bg-white/95 active:bg-[#F8FAFC]'
+                        }`}
+                      >
+                        {pathname === '/careers' && (
+                          <span
+                            aria-hidden="true"
+                            className="bg-accent-gradient-v absolute inset-y-0 left-0 w-[2.5px]"
+                          />
+                        )}
+                        <span
+                          className={`flex items-center px-5 text-[15px] font-semibold tracking-[-0.01em] ${
+                            pathname === '/careers' ? 'text-accent-gradient' : 'text-[#1D394B]'
+                          }`}
+                        >
+                          Careers
+                        </span>
+                        <span className="flex items-center justify-center border-l border-[var(--tc-line-color)] text-[#64748B]">
+                          <ArrowRight className="h-4 w-4" />
+                        </span>
+                      </Link>
+                    </motion.div>
+                  </div>
+                </div>
+
+                {/* Pinned Steel-Blue Grid CTA Footer — matching desktop mega-menu card */}
+                <motion.div
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.3, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
+                  className="rail-steel-depth bg-coord-grid-dark tc-rail-dark shrink-0 border-t border-[var(--tc-line-color)] p-5 text-white"
+                >
+                  <div className="text-[11px] font-semibold tracking-[0.08em] text-[#7DD3FC] uppercase">
+                    {SITE_CONFIG.address.city}, {SITE_CONFIG.address.region}
+                  </div>
+                  <Link
+                    href="/contact"
+                    onClick={() => setMobileOpen(false)}
+                    className="group mt-3 flex h-11 w-full items-stretch overflow-hidden border border-white/20 bg-[#10212B]/90 text-sm font-medium text-white transition-colors hover:bg-[#10212B]"
+                  >
+                    <span className="flex flex-1 items-center px-4">Contact us</span>
+                    <span className="flex w-11 items-center justify-center bg-[#F8FAFC] text-[#1D394B] transition-colors group-hover:bg-white">
+                      <ArrowRight className="h-4 w-4" />
+                    </span>
+                  </Link>
+                  <a
+                    href={SITE_CONFIG.phoneHref}
+                    className="mt-3 block text-xs font-medium text-slate-200/85 transition-colors hover:text-[#F8D0A8]"
+                  >
+                    {SITE_CONFIG.phone}
+                  </a>
+                </motion.div>
+              </motion.nav>
+            </>
           )}
         </AnimatePresence>
       </header>

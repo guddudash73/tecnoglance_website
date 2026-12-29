@@ -12,8 +12,6 @@
     "lint": "oxlint src/app src/components src/data src/lib src/services"
   },
   "dependencies": {
-    "@hugeicons/core-free-icons": "^4.5.1",
-    "@hugeicons/react": "^1.1.11",
     "@tailwindcss/postcss": "^4.3.5",
     "d3-geo": "^3.1.2",
     "framer-motion": "^15.0.2",

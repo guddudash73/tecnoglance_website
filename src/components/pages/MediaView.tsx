@@ -149,7 +149,7 @@ export const MediaView: React.FC = () => {
       <section id="media-gallery" className="overflow-x-clip bg-white">
         <SectionHeader
           heading="Inside our workplace."
-          description="Candid snapshots from our workspaces, celebrations, and everyday collaboration in Bhubaneswar. Select any photograph to view full screen."
+          description="Candid snapshots from our workspaces, celebrations, and everyday collaboration. Select any photograph to view full screen."
           rightSlot={
             <span className="shrink-0 text-xs font-medium tracking-[0.06em] text-[#64748B] uppercase tabular-nums">
               {MEDIA_ITEMS.length} photographs
@@ -212,7 +212,7 @@ export const MediaView: React.FC = () => {
 
       <ContactBanner
         heading="Want to build with our team?"
-        subheading="Explore open opportunities in Bhubaneswar or start a conversation with us."
+        subheading="Explore open opportunities or start a conversation with our team."
         buttonText="Get in touch"
       />
 

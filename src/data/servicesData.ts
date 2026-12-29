@@ -60,58 +60,58 @@ export const SERVICES_DATA: ServiceDetail[] = [
     breadcrumb: 'HOME / SERVICES / DATA ANNOTATION',
     title: 'Data Annotation',
     subtitle:
-      'Label and structure images, video, point clouds, and language data for AI and machine learning.',
+      'Label and structure 3D point clouds, LiDAR sequences, aerial imagery, video, and multilingual text for AI/ML training and utility analytics.',
     caption: 'COMPUTER VISION / ANNOTATION',
     discipline: 'Data & AI',
     capabilitiesHeading: 'Annotation for each data type',
     capabilitiesSubheading:
-      'From sensor sequences to multilingual text, Tecnoglance labels and enriches datasets for training and validation.',
+      'Multi-level QA/QC workflows supporting autonomous perception, powerline asset intelligence (8,000+ linear miles), and computer vision datasets.',
     capabilities: [
       {
         index: '01',
-        title: '3D point cloud annotation',
+        title: '3D point cloud annotation for ADAS',
         description:
-          'Classify vehicles, pedestrians, roads, and other objects using cuboids and semantic segmentation.',
+          'Classify vehicles, pedestrians, roads, and roadside objects using 3D cuboids and semantic segmentation.',
       },
       {
         index: '02',
         title: 'LiDAR sequence annotation',
         description:
-          'Track moving and static objects across frames for ADAS and autonomous perception.',
+          'Track moving and static objects across sequential frames for ADAS and autonomous perception.',
       },
       {
         index: '03',
-        title: 'Image and video annotation',
+        title: 'Powerline & utility feature labeling',
         description:
-          'Apply 2D bounding boxes and frame-level labels for object detection and recognition.',
+          'Annotate conductors, towers, poles, span types, phase IDs, and clearance zones across large corridors.',
       },
       {
         index: '04',
-        title: 'Keypoint annotation',
+        title: 'Image, video & 2D bounding boxes',
         description:
-          'Mark landmarks on people, objects, or assets to support pose estimation and tracking.',
+          'Apply precise 2D bounding boxes, keypoint landmarks, and frame-level labels for detection and tracking.',
       },
       {
         index: '05',
-        title: 'Line, polygon, and geo annotation',
+        title: 'Line, polygon & geo annotation',
         description:
-          'Trace shapes, boundaries, and location features for computer vision and spatial datasets.',
+          'Trace shapes, building footprints, roof attributes, and spatial features for computer vision and GIS.',
       },
       {
         index: '06',
-        title: 'Text and language annotation',
+        title: 'Text & multilingual labeling',
         description:
-          'Label text and multilingual datasets for natural language processing.',
+          'Annotate text and multilingual language datasets with multi-pass QA/QC validation.',
       },
     ],
     applications: [
-      { title: 'Autonomous driving', description: 'ADAS and perception datasets.' },
-      { title: 'Computer vision', description: 'Detection, tracking, and segmentation.' },
-      { title: 'Language models', description: 'Text and multilingual training data.' },
+      { title: 'Autonomous driving', description: 'ADAS and 3D perception datasets.' },
+      { title: 'Powerline & utilities', description: '8,000+ linear miles annotated and validated.' },
+      { title: 'Language & vision models', description: 'Images, video, text, and multilingual data.' },
     ],
     related: [
       { slug: 'lidar-services', title: 'LiDAR Services' },
-      { slug: 'ai-product-development', title: 'AI Product Development' },
+      { slug: 'ai-product-development', title: 'AI Automation & Agentic Systems' },
       { slug: 'mapping-and-navigation', title: 'Mapping and Navigation' },
     ],
     ctaPrompt: 'Tell us what you need from data annotation.',
@@ -123,59 +123,59 @@ export const SERVICES_DATA: ServiceDetail[] = [
     breadcrumb: 'HOME / SERVICES / LIDAR SERVICES',
     title: 'LiDAR Services',
     subtitle:
-      'Convert raw point clouds into classified data, elevation models, and reliable maps for infrastructure and environmental projects.',
+      '75+ in-house LiDAR specialists delivering DTM, DSM, DEM, powerline classification, road corridor mapping, and PLS-CADD Method-1 modelling — 20,000+ sq. km / linear km delivered.',
     caption: 'LiDAR / POINT CLOUDS',
     discipline: 'Geospatial & engineering',
-    capabilitiesHeading: 'From point clouds to spatial models',
+    capabilitiesHeading: 'From raw LAS/LAZ to engineering-ready models',
     capabilitiesSubheading:
-      'Process, classify, and extract useful features from 3D data for mapping and analysis.',
+      'Executed on licensed TerraScan, Spatix, Bentley MicroStation, Civil 3D, OpenRoads Designer, and PLS-CADD software.',
     capabilities: [
       {
         index: '01',
-        title: 'LiDAR data processing',
+        title: 'Digital Terrain Model (DTM)',
         description:
-          'Structure point clouds and detect, track, or classify objects across sequential frames.',
+          'Bare-earth surface generation from manually verified ground points for topographic, railway, drainage, and mining projects.',
       },
       {
         index: '02',
-        title: 'Contour generation',
+        title: 'Digital Surface Model (DSM)',
         description:
-          'Extract elevation profiles and terrain contours for planning and engineering.',
+          'Visible top-surface 3D models capturing terrain, buildings, trees, poles, and structures for urban and flood analysis.',
       },
       {
         index: '03',
-        title: 'Terrain and surface modeling',
+        title: 'Powerline & utility classification',
         description:
-          'Create digital terrain models (DTM) and digital surface models (DSM).',
+          'Isolate conductors, towers, poles, insulators, ground, and vegetation classes with clearance and corridor checks.',
       },
       {
         index: '04',
-        title: 'Advanced classification',
+        title: 'Transmission & PLS-CADD modelling',
         description:
-          'Separate ground, buildings, vegetation, and infrastructure into useful classes.',
+          'Method-1 modelling: POA placement, ground TIN, stick structures, conductor stringing, thermal sag, and clearance reports.',
       },
       {
         index: '05',
-        title: 'Power line classification',
+        title: 'LiDAR road survey & corridor mapping',
         description:
-          'Map transmission lines, poles, and surrounding vegetation in utility corridors.',
+          'Extract centrelines, carriageways, shoulders, assets, drainage, longitudinal profiles, cross-sections, and cut-and-fill.',
       },
       {
         index: '06',
-        title: 'Hydro projects',
+        title: 'Advanced classification & hydro',
         description:
-          'Map rivers, reservoirs, and catchments for flood risk and water resource planning.',
+          'Multi-class classification (6,000+ sq. km delivered), contours, and topo-bathymetric river & catchment mapping.',
       },
     ],
     applications: [
-      { title: 'Infrastructure', description: 'Terrain and utility corridor mapping.' },
-      { title: 'Environment', description: 'Flood risk and resource management.' },
-      { title: 'Mobility', description: 'Spatial inputs for autonomous navigation.' },
+      { title: 'Power transmission', description: 'PLS-CADD Method-1, sag & vegetation clearance.' },
+      { title: 'Roads & corridors', description: 'Geometry, profiles, cross-sections & CAD.' },
+      { title: 'Environment & hydro', description: 'DTM/DSM, flood modelling & contours.' },
     ],
     related: [
+      { slug: 'survey', title: 'Survey Services' },
       { slug: 'data-annotation', title: 'Data Annotation' },
       { slug: 'mapping-and-navigation', title: 'Mapping and Navigation' },
-      { slug: 'gis-software-and-automation', title: 'GIS Software and Automation' },
     ],
     ctaPrompt: 'Tell us what you need from LiDAR services.',
     motif: 'lidar',
@@ -183,52 +183,61 @@ export const SERVICES_DATA: ServiceDetail[] = [
   },
   {
     slug: 'ai-product-development',
-    breadcrumb: 'HOME / SERVICES / AI PRODUCT DEVELOPMENT',
-    title: 'AI Product Development',
+    breadcrumb: 'HOME / SERVICES / AI AUTOMATION & AGENTIC SYSTEMS',
+    title: 'AI Automation & Agentic Systems',
     subtitle:
-      'Build custom AI products that combine machine learning, data science, and automation, from concept to deployment.',
-    caption: 'AI / PRODUCT DEVELOPMENT',
+      'Design, build, and deploy AI business automations, custom multi-step agent workflows, and reliable agentic systems tailored to your operations.',
+    caption: 'AI / AUTOMATION & AGENTS',
     discipline: 'Data & AI',
-    capabilitiesHeading: 'Four AI product areas',
+    capabilitiesHeading: 'Agentic systems engineered for real operations',
     capabilitiesSubheading:
-      'Tecnoglance combines predictive analytics, NLP, and computer vision in products tailored to specific workflows.',
+      'From deterministic workflow automation to multi-agent orchestration with human-in-the-loop guardrails, we connect AI directly to the tools your teams run every day.',
     capabilities: [
       {
         index: '01',
-        title: 'AI for agriculture',
+        title: 'Business Process Automation',
         description:
-          'Monitor crop health, forecast yields, and detect threats using satellite and sensor data.',
+          'Automate repetitive back-office tasks across email, documents, ERP, CRM, approvals, and reporting with reliable end-to-end AI pipelines.',
       },
       {
         index: '02',
-        title: 'Forest monitoring',
+        title: 'Custom Agent Workflows',
         description:
-          'Classify vegetation, monitor deforestation, and assess fire risk from imagery.',
+          'Build goal-driven multi-step AI agents that read context, call APIs, query internal databases, and hand off tasks seamlessly across teams.',
       },
       {
         index: '03',
-        title: 'AI-powered HRMS',
+        title: 'Agentic Systems Architecture',
         description:
-          'Support recruitment, workforce planning, and performance workflows with analytics and automation.',
+          'Design production multi-agent systems with tool-calling permissions, memory layers, evaluation harnesses, fallback routing, and audit logs.',
       },
       {
         index: '04',
-        title: 'Geospatial AI',
+        title: 'System Integration & Governance',
         description:
-          'Combine satellite imagery and GIS to classify land use and monitor environmental change.',
+          'Connect LLMs securely to Slack, WhatsApp, CRMs, REST APIs, and databases with role-based access, human approvals, and cost controls.',
       },
     ],
     applications: [
-      { title: 'Predictive analytics', description: 'Forecast outcomes and resource needs.' },
-      { title: 'Computer vision', description: 'Analyze visual signals and change.' },
-      { title: 'Intelligent automation', description: 'Integrate AI into existing workflows.' },
+      {
+        title: 'Sales & Support Ops',
+        description: 'Qualify leads, draft contextual responses, update CRMs, and route tickets automatically.',
+      },
+      {
+        title: 'Document & Finance Ops',
+        description: 'Extract data from invoices, RFQs, PDFs, and contracts straight into downstream systems.',
+      },
+      {
+        title: 'Internal Knowledge Agents',
+        description: 'Answer policy, project, and operations questions grounded in your private company data.',
+      },
     ],
     related: [
       { slug: 'data-annotation', title: 'Data Annotation' },
       { slug: 'gis-software-and-automation', title: 'GIS Software and Automation' },
       { slug: 'software-development', title: 'Software Development' },
     ],
-    ctaPrompt: 'Tell us what you need from AI product development.',
+    ctaPrompt: 'Tell us what you want to automate with AI agents.',
     motif: 'ai',
     imageSrc: '/assets/Service/ai product development.webp',
   },
@@ -237,54 +246,54 @@ export const SERVICES_DATA: ServiceDetail[] = [
     breadcrumb: 'HOME / SERVICES / TELECOMMUNICATIONS',
     title: 'Telecommunications',
     subtitle:
-      'Plan, design, and document fiber, broadband, and wireless networks with geospatial data.',
-    caption: 'NETWORKS / CONNECTED INFRASTRUCTURE',
+      'End-to-end OSP (Outside Plant) telecom engineering — FTTH/FTTx design, construction & permit drawings, pole loading analysis, make-ready engineering, and GIS as-builts.',
+    caption: 'OSP TELECOM / UTILITY ENGINEERING',
     discipline: 'Geospatial & engineering',
-    capabilitiesHeading: 'Design and document network assets',
+    capabilitiesHeading: 'Outside Plant (OSP) engineering & GIS posting',
     capabilitiesSubheading:
-      'Support communications providers with planning, mapping, and engineering documentation for wired and wireless networks.',
+      'Delivered using ArcGIS, QGIS, 3-GIS, ARAMIS, FROGS, AutoCAD, Visio, O-Calc, PoleForeman, IKE, and Katapult.',
     capabilities: [
       {
         index: '01',
-        title: 'Fiber and broadband design',
+        title: 'FTTH, HLD & LLD design',
         description:
-          'Produce FTTx routing, high- and low-level designs, asset inventories, and as-built updates.',
+          'Planning, scoping, pre-fielding, feeder paths, FDH locations, F1/F2/F3, DF/AF/DROP, greenfield & brownfield designs.',
       },
       {
         index: '02',
-        title: 'Permitting and right-of-way',
+        title: 'Construction drawings',
         description:
-          'Prepare permit drawings, layouts, land-base information, and supporting documentation.',
+          'Conduit drawings, fiber drawings, splice sheets, and straight line diagrams (SLD) ready for field crews.',
       },
       {
         index: '03',
-        title: 'Construction packages',
+        title: 'Permit & traffic control plans',
         description:
-          'Compile quantities, construction sheets, splice diagrams, and cross-section details.',
+          'Scaled and non-scaled City, County, Municipal, and DOT permit drawings plus site-specific and typical TCPs.',
       },
       {
         index: '04',
-        title: 'Pole loading and make-ready',
+        title: 'Pole loading analysis (PLA)',
         description:
-          'Review loads, clearances, at-risk assets, and replacement or make-ready designs.',
+          'Line pole and single pole structural analysis using O-Calc and PoleForeman for utility attachments.',
       },
       {
         index: '05',
-        title: 'Wireless networks',
+        title: 'Make-ready engineering',
         description:
-          'Develop site and construction drawings for small cells, wireless sites, and DAS.',
+          'Overhead pole and underground make-ready packages delivered on O-Calc, IKE, and Katapult workflows.',
       },
       {
         index: '06',
-        title: 'Geodata and land base',
+        title: 'GIS posting & as-builts',
         description:
-          'Prepare GIS layers for RF planning, propagation models, and network decisions.',
+          'Pre-posting and final posting in ArcGIS, QGIS, 3-GIS, ARAMIS, and FROGS alongside AutoCAD and Visio drafting.',
       },
     ],
     applications: [
-      { title: 'Fiber rollouts', description: 'Planning, routing, permits, and design.' },
-      { title: 'Wireless upgrades', description: 'Site documentation and radio planning.' },
-      { title: 'Network inventories', description: 'Geospatial assets and as-built records.' },
+      { title: 'Fiber rollouts', description: 'FTTH, F1/F2/F3, HLD/LLD & feeder networks.' },
+      { title: 'Permitting & ROW', description: 'DOT/municipal permits & traffic control plans.' },
+      { title: 'Pole & make-ready', description: 'O-Calc, PoleForeman, IKE & Katapult.' },
     ],
     related: [
       { slug: 'mapping-and-navigation', title: 'Mapping and Navigation' },
@@ -300,54 +309,54 @@ export const SERVICES_DATA: ServiceDetail[] = [
     breadcrumb: 'HOME / SERVICES / MAPPING AND NAVIGATION',
     title: 'Mapping and Navigation',
     subtitle:
-      'Create the maps, road networks, and location datasets that planning teams and navigation systems depend on.',
+      'Small, medium, and large-scale land-base mapping, cadastral & LULC digitization, 360° pano attribution, ortho rectification, and asset intelligence.',
     caption: 'MAPPING / SPATIAL DATA',
     discipline: 'Geospatial & engineering',
-    capabilitiesHeading: 'Maps, survey data, and 3D models',
+    capabilitiesHeading: 'Land-base, corridor, and urban spatial mapping',
     capabilitiesSubheading:
-      'Create spatial data for urban planning, land surveying, real estate, environmental management, and government.',
+      'Proven across 3,000 sq. km of 64-layer Maharashtra municipal LULC, building footprints, and high-res ortho rectification.',
     capabilities: [
       {
         index: '01',
-        title: '2D and 3D mapping',
+        title: 'Land-base & topographical mapping',
         description:
-          'Build geographic representations for planning, construction, and environmental analysis.',
+          'Digitize physiography, hydrography, transportation, agriculture, and vegetation with topology & edge-matching QA.',
       },
       {
         index: '02',
-        title: 'Parcel and cadastral mapping',
+        title: 'LULC & 360° pano attribution',
         description:
-          'Capture land boundaries, survey points, and property attributes.',
+          '3,000 sq. km Maharashtra municipal mapping covering parcels, sub-parcels, water bodies, roads, and 64 layers.',
       },
       {
         index: '03',
-        title: '360° imagery base maps',
+        title: 'Engineering photogrammetry & ortho',
         description:
-          'Use panoramic imagery to map context and update land and infrastructure attributes.',
+          'AT setup, RGBI 7.5 cm ortho rectification, 1000×1000m mosaic tiles, seamline editing, and homogenous balancing.',
       },
       {
         index: '04',
-        title: 'Building footprints',
+        title: 'Building footprints & roof intel',
         description:
-          'Delineate building outlines for site analysis and development planning.',
+          'Extract footprints, roof material/condition (rust, ponding, tarp), solar panels, pools, and AC units for insurance.',
       },
       {
         index: '05',
-        title: 'Road networks and POIs',
+        title: 'Rail, road & hydro corridors',
         description:
-          'Collect and verify street links, attributes, points of interest, and addresses.',
+          'Corridor mapping, forestry, agriculture, and environmental layers supporting planning and master plans.',
       },
       {
         index: '06',
-        title: '3D landmarks and city models',
+        title: 'GIS property tax & urban planning',
         description:
-          'Build georeferenced models and apply textures from photographs and related data.',
+          'Smart cities, regional, zonal, master, urban redevelopment, and municipal property tax GIS datasets.',
       },
     ],
     applications: [
-      { title: 'Planning and development', description: 'Urban planning and construction data.' },
-      { title: 'Navigation', description: 'Road networks, addresses, and POIs.' },
-      { title: 'Public administration', description: 'Land boundaries and municipal mapping.' },
+      { title: 'Municipal & Smart Cities', description: 'LULC, property tax & urban master plans.' },
+      { title: 'Insurance & property risk', description: 'Building footprints, roofs & asset intel.' },
+      { title: 'Corridors & navigation', description: 'Roads, rail, addresses & base maps.' },
     ],
     related: [
       { slug: 'land-information', title: 'Land Information' },
@@ -516,56 +525,71 @@ export const SERVICES_DATA: ServiceDetail[] = [
     breadcrumb: 'HOME / SERVICES / SOFTWARE DEVELOPMENT',
     title: 'Software Development',
     subtitle:
-      'Explore Tecnoglance software for eCommerce, billing, customer relationships, pharmacies, and hospitals.',
-    caption: 'SOFTWARE / BUSINESS APPLICATIONS',
-    discipline: 'Business software',
-    capabilitiesEyebrow: 'SOFTWARE PRODUCTS',
-    capabilitiesHeading: 'Software for daily operations',
+      'Custom web, mobile, geospatial, and enterprise software engineered with reliable APIs, cloud infrastructure, and ongoing production support.',
+    caption: 'SOFTWARE / FULL-STACK & CLOUD',
+    discipline: 'Software engineering',
+    capabilitiesEyebrow: 'CAPABILITIES',
+    capabilitiesHeading: 'Engineering built for real operations',
     capabilitiesSubheading:
-      'Explore dedicated Tecnoglance products for selling online, managing customers, billing, and running healthcare operations.',
+      'From custom web, mobile, and GIS platforms to cloud deployment, DevOps, and long-term maintenance, we design, build, and run software end to end.',
     capabilities: [
       {
         index: '01',
-        title: 'eCommerce Software',
+        title: 'Custom software & enterprise apps',
         description:
-          'Manage product catalogs, shopping carts, inventory, and online checkout.',
+          'Build tailored internal systems, ERPs, client portals, and SaaS platforms engineered around your workflows, permissions, and reporting needs.',
       },
       {
         index: '02',
-        title: 'Billing Software',
+        title: 'Web & mobile development',
         description:
-          'Manage invoices, payments, inventory, and GST billing and returns.',
+          'Ship fast, responsive web applications and cross-platform mobile apps for customer experiences, dashboards, and field data collection.',
       },
       {
         index: '03',
-        title: 'CRM Software',
+        title: 'GIS, LiDAR & spatial software',
         description:
-          'Bring customer interactions and multichannel service requests into one workspace.',
+          'Develop custom WebGIS viewers, spatial databases, automated point-cloud processing tools, and extensions for ArcGIS, QGIS, and CAD workflows.',
       },
       {
         index: '04',
-        title: 'Pharmacy Management Software',
+        title: 'APIs & system integration',
         description:
-          'Track pharmacy billing, customer records, finances, and operational activity.',
+          'Design secure REST and GraphQL APIs connecting existing CRMs, ERPs, HRMS platforms, payment gateways, and third-party data services.',
       },
       {
         index: '05',
-        title: 'Hospital Management Software',
+        title: 'Cloud infrastructure & DevOps',
         description:
-          'Coordinate inpatient and outpatient workflows, scheduling, pharmacy, and diagnostic reporting.',
+          'Architect, deploy, and harden cloud environments across AWS and Cloudflare with CI/CD pipelines, containers, SSL, monitoring, and automated backups.',
+      },
+      {
+        index: '06',
+        title: 'Maintenance, QA & modernization',
+        description:
+          'Keep production systems reliable with automated testing, performance tuning, security patching, legacy upgrades, and ongoing engineering support.',
       },
     ],
     applications: [
-      { title: 'Commerce and finance', description: 'Storefronts, billing, and payments.' },
-      { title: 'Customer operations', description: 'Support and CRM workflows.' },
-      { title: 'Healthcare operations', description: 'Pharmacy and hospital administration.' },
+      {
+        title: 'Enterprise & SaaS',
+        description: 'Custom portals, operational platforms, and multi-tenant web apps.',
+      },
+      {
+        title: 'Geospatial & field tech',
+        description: 'WebGIS dashboards, LiDAR pipelines, and mobile survey tools.',
+      },
+      {
+        title: 'Cloud & modernization',
+        description: 'Infrastructure setup, API integrations, and legacy migrations.',
+      },
     ],
     related: [
-      { slug: 'ai-product-development', title: 'AI Product Development' },
+      { slug: 'ai-product-development', title: 'AI Automation & Agentic Systems' },
       { slug: 'gis-software-and-automation', title: 'GIS Software and Automation' },
       { slug: 'data-annotation', title: 'Data Annotation' },
     ],
-    ctaPrompt: 'Tell us what you need from software development.',
+    ctaPrompt: 'Tell us what software system you need to build or scale.',
     motif: 'software',
     imageSrc: '/assets/Service/software-development.webp',
   },
@@ -574,44 +598,62 @@ export const SERVICES_DATA: ServiceDetail[] = [
     breadcrumb: 'HOME / SERVICES / SURVEY',
     title: 'Survey Services',
     subtitle:
-      'Capture accurate ground and aerial measurements with LiDAR Survey, DGPS Survey, and Drone Survey for engineering and mapping.',
-    caption: 'FIELD SURVEY / LIDAR, DGPS & DRONE',
+      'UAV/Drone Survey (2–5 cm GSD), CORS-enabled DGPS, Electronic Total Station (ETS), 3D Laser Scanning, LiDAR & GPR for mining, powerlines, bridges, solar, forestry, and corridors.',
+    caption: 'FIELD SURVEY / DRONE, DGPS, ETS & LASER',
     discipline: 'Geospatial & engineering',
-    capabilitiesHeading: 'Three integrated survey services',
+    capabilitiesHeading: 'Integrated aerial, ground & asset survey services',
     capabilitiesSubheading:
-      'Combine aerial LiDAR, high-precision DGPS ground control, and drone photogrammetry for survey-grade spatial deliverables.',
+      'Outputs in LAS/LAZ/PLY, GeoTIFF, OBJ, DXF/SHP/GPKG, DTM/DSM, 1m contours, GCP/RMSE reports — processed on Agisoft Metashape, Pix4D, Global Mapper, AutoCAD & ArcGIS.',
     capabilities: [
       {
         index: '01',
-        title: 'LiDAR Survey',
+        title: 'Drone / UAV & photogrammetry',
         description:
-          'High-density aerial and terrestrial laser scanning to capture terrain elevation, vegetation canopy, and corridor geometry.',
+          '2–5 cm GSD nadir & oblique capture, RGB, multispectral, thermal/NIR, and UAV-based magnetometer surveys (1,250+ sq. km delivered).',
       },
       {
         index: '02',
-        title: 'DGPS Survey',
+        title: 'DGPS (CORS) & ETS survey',
         description:
-          'Differential GPS ground control and topographic surveying for millimeter-to-centimeter horizontal and vertical accuracy.',
+          'GCPs, TBMs, RTK control, topographic & contour mapping, road alignment, setting-out, plot demarcation & JSW bulk stock verification.',
       },
       {
         index: '03',
-        title: 'Drone Survey',
+        title: '3D laser scanning & mines survey',
         description:
-          'UAV photogrammetry, orthomosaic generation, volumetric calculations, and rapid site progress monitoring.',
+          'Volumetric stockpile audits, pit & slope stability, haul road analysis, blast optimization, and geological mapping.',
+      },
+      {
+        index: '04',
+        title: 'Powerline, bridge & railway inspection',
+        description:
+          'Thermal hotspot detection, vegetation encroachment, 4–5m offset bridge defect checks, deformation tracking & RoW audits.',
+      },
+      {
+        index: '05',
+        title: 'Forest, solar, pipeline & river mapping',
+        description:
+          'Canopy/biomass inventory, solar pre-con to O&M, thermal pipeline leak checks, flood modelling & topo-bathymetric river mapping.',
+      },
+      {
+        index: '06',
+        title: 'Geo-tagged asset & disaster mapping',
+        description:
+          'GPS/ETS asset tagging with unique IDs & GIS databases, flood risk zones, post-disaster mapping & debris volume audits.',
       },
     ],
     applications: [
       {
-        title: 'Infrastructure & Corridors',
-        description: 'Topographic baselines for highways, railways, and utility routes.',
+        title: 'Mining & Industrial',
+        description: 'Volumetric stockpile audits, JSW stock verification & plant inspections.',
       },
       {
-        title: 'Land & Cadastral',
-        description: 'Georeferenced boundary verification and ground control networks.',
+        title: 'Power, Bridges & Corridors',
+        description: 'Transmission RoW, railway bridge defects, roads & pipelines.',
       },
       {
-        title: 'Solar & Construction',
-        description: 'Site grading, volumetric tracking, and progress surveys.',
+        title: 'Solar, Forest & Rivers',
+        description: 'Site grading, thermal checks, canopy & flood modelling.',
       },
     ],
     related: [
@@ -628,44 +670,62 @@ export const SERVICES_DATA: ServiceDetail[] = [
     breadcrumb: 'HOME / SERVICES / BIM',
     title: 'BIM Services',
     subtitle:
-      'Build intelligent 3D Building Information Models for architecture, structure, MEP coordination, and construction lifecycle management.',
+      'End-to-end Building Information Modelling (LOD 200–400), Scan-to-BIM, Architectural, Structural & MEP coordination, 4D/5D BIM, and urban infrastructure engineering.',
     caption: 'BIM / BUILDING INFORMATION MODELING',
     discipline: 'Geospatial & engineering',
-    capabilitiesHeading: 'Digital twins for the built environment',
+    capabilitiesHeading: '12-stage BIM workflow from initiation to digital twin',
     capabilitiesSubheading:
-      'From Scan-to-BIM point cloud conversion to coordinated clash detection and as-built documentation.',
+      'Supporting AEC consultants, infrastructure developers, and government agencies with clash-free coordinated models, BOQ/QTO, and as-built handover.',
     capabilities: [
       {
         index: '01',
-        title: 'Architectural & Structural BIM',
+        title: 'LOD 200 / 300 / 400 modelling',
         description:
-          'Create detailed LOD 100–500 Revit models for buildings, facades, structural frames, and site layouts.',
+          'Design development (LOD 200), detailed design (LOD 300), and fabrication/construction-level (LOD 400) Revit models.',
       },
       {
         index: '02',
-        title: 'MEP Modeling & Coordination',
+        title: 'Arch, Structural & MEP BIM',
         description:
-          'Model mechanical, electrical, and plumbing systems with automated clash detection prior to construction.',
+          'Architectural, structural (load calc, reinforcement & BBS), mechanical, electrical, plumbing & fire protection models.',
       },
       {
         index: '03',
-        title: 'Scan-to-BIM & As-Built',
+        title: 'Scan-to-BIM & reality capture',
         description:
-          'Convert LiDAR laser scans and point clouds into accurate as-built BIM models for renovation and asset management.',
+          'Convert 3D laser scans and point clouds into accurate existing-condition and as-built BIM models.',
+      },
+      {
+        index: '04',
+        title: 'Clash detection & 4D/5D BIM',
+        description:
+          'Multi-disciplinary coordination, conflict resolution, 4D time scheduling, and 5D quantity take-off / cost estimation.',
+      },
+      {
+        index: '05',
+        title: 'Infrastructure engineering',
+        description:
+          'Water supply, sewerage, storm water drainage, treated wastewater reuse, MSW, fire fighting, roads & junctions.',
+      },
+      {
+        index: '06',
+        title: 'Urban planning & digital twins',
+        description:
+          'Smart cities, regional, zonal & master plans, sanitation plans, O&M data handover & lifecycle digital twins.',
       },
     ],
     applications: [
       {
-        title: 'Architecture & Design',
-        description: 'Coordinated 3D models and construction documentation.',
+        title: 'Buildings & AEC Design',
+        description: 'LOD 200–400 Arch, STR, MEP & CAD conversion.',
       },
       {
         title: 'Construction Delivery',
-        description: 'Clash resolution, quantity takeoffs, and phased scheduling.',
+        description: 'Clash detection, BOQ, shop drawings, 4D/5D & procurement.',
       },
       {
-        title: 'Facility Management',
-        description: 'As-built digital twins for long-term operations.',
+        title: 'Urban & Civic Infra',
+        description: 'Water, sewerage, drainage, smart cities & digital twins.',
       },
     ],
     related: [

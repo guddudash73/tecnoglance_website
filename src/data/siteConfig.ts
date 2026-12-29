@@ -38,7 +38,7 @@ export const SITE_CONFIG: SiteConfigData = {
   name: 'Tecnoglance',
   legalName: 'Tecnoglance Consulting Pvt. Ltd.',
   shortDescription:
-    'End-to-end data annotation, geospatial, LiDAR, AI, and software engineering services from Bhubaneswar, India.',
+    'ISO-certified and NSIC-registered provider of Geospatial, Drone & LiDAR Survey, BIM, Telecom Engineering, Data Annotation, and Software services.',
   url: 'https://www.tecnoglance.com',
   cin: 'U72900OR2016PTC025872',
   foundedYear: 2016,
@@ -54,12 +54,12 @@ export const SITE_CONFIG: SiteConfigData = {
   logoLight: '/assets/logo-light.png',
   logoDark: '/assets/logo-dark.png',
   address: {
-    street: 'E-51 Infocity, Patia',
+    street: 'E-51, 2nd Floor, Infocity, Patia',
     city: 'Bhubaneswar',
     region: 'Odisha',
     postalCode: '751024',
     country: 'IN',
-    full: 'E-51 Infocity, Patia, Bhubaneswar, Odisha 751024',
+    full: 'E-51, 2nd Floor, Infocity, Patia, Bhubaneswar, Odisha 751024',
   },
   socialLinks: [
     {

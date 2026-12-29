@@ -2,7 +2,12 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { BlogDetailView } from '../../../components/pages/BlogDetailView';
 import { getBlogPosts } from '../../../lib/cms';
-import { createPageMetadata } from '../../../lib/seo';
+import {
+  createPageMetadata,
+  getArticleJsonLd,
+  getBreadcrumbJsonLd,
+  safeJsonLd,
+} from '../../../lib/seo';
 
 export function generateStaticParams() {
   return getBlogPosts().map((post) => ({
@@ -39,5 +44,23 @@ export default async function BlogDetailPage({
   const post = allPosts.find((item) => item.slug === slug);
   if (!post) notFound();
   const relatedPosts = allPosts.filter((item) => item.slug !== post.slug).slice(0, 3);
-  return <BlogDetailView post={post} relatedPosts={relatedPosts} />;
+  const articleJsonLd = getArticleJsonLd(post);
+  const breadcrumbJsonLd = getBreadcrumbJsonLd([
+    { name: 'Home', path: '/' },
+    { name: 'Blog', path: '/blog' },
+    { name: post.title, path: `/blog/${post.slug}` },
+  ]);
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(articleJsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(breadcrumbJsonLd) }}
+      />
+      <BlogDetailView post={post} relatedPosts={relatedPosts} />
+    </>
+  );
 }

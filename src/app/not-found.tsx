@@ -17,7 +17,7 @@ export default function NotFound() {
         </p>
         <div className="mt-7 flex flex-wrap items-center gap-3">
           <SplitButton href="/" label="Back to home" arrow="right" />
-          <OutlineButton href="/services" label="Browse services" arrow="right" />
+          <OutlineButton href="/#services" label="Explore services" arrow="right" />
         </div>
       </div>
     </section>

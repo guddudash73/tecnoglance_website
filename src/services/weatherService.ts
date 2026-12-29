@@ -4,7 +4,15 @@
  * No fallback city is used — if location access is not granted or is denied, no weather renders.
  */
 
-export type WeatherCondition = 'clear' | 'cloudy' | 'fog' | 'rain' | 'storm' | 'snow';
+export type WeatherCondition =
+  | 'clear'
+  | 'cloudy'
+  | 'fog'
+  | 'drizzle'
+  | 'rain'
+  | 'heavy_rain'
+  | 'storm'
+  | 'snow';
 
 export interface SavedLocation {
   lat: number;
@@ -25,21 +33,51 @@ export interface WeatherSnapshot {
   location: SavedLocation;
 }
 
-const STORAGE_KEY_CACHE = 'tc-weather-cache-v1';
+const STORAGE_KEY_CACHE = 'tc-weather-cache-v2';
 const STORAGE_KEY_LOCATION = 'tc-weather-location-v1';
 const STORAGE_KEY_PERMISSION = 'tc-weather-permission-v1';
 const CACHE_TTL_MS = 30 * 60 * 1000; // 30 minutes
 
-export function mapWmoToCondition(code: number): { condition: WeatherCondition; label: string } {
+export function mapWmoToCondition(
+  code: number,
+  precipitationMm?: number
+): { condition: WeatherCondition; label: string } {
+  const precip = typeof precipitationMm === 'number' && Number.isFinite(precipitationMm) ? precipitationMm : null;
+
   if (code === 0) return { condition: 'clear', label: 'Clear sky' };
   if (code === 1) return { condition: 'clear', label: 'Mostly clear' };
   if (code === 2) return { condition: 'cloudy', label: 'Partly cloudy' };
   if (code === 3) return { condition: 'cloudy', label: 'Overcast' };
   if (code === 45 || code === 48) return { condition: 'fog', label: 'Foggy' };
-  if (code >= 51 && code <= 57) return { condition: 'rain', label: 'Drizzle' };
-  if (code >= 61 && code <= 67) return { condition: 'rain', label: 'Rain' };
+
+  // Drizzle family (51 light, 53 moderate, 55 dense, 56/57 freezing drizzle)
+  if (code >= 51 && code <= 57) {
+    if ((code === 55 || code === 57) && precip !== null && precip >= 1.5) {
+      return { condition: 'rain', label: 'Light rain' };
+    }
+    if (code === 51) return { condition: 'drizzle', label: 'Light drizzle' };
+    if (code === 55 || code === 57) return { condition: 'drizzle', label: 'Dense drizzle' };
+    return { condition: 'drizzle', label: 'Drizzle' };
+  }
+
+  // Rain family (61/80 light, 63/81 moderate, 65/67/82 heavy/violent)
+  if (code === 61 || code === 80) {
+    if (precip !== null && precip > 0 && precip < 0.25) {
+      return { condition: 'drizzle', label: 'Light drizzle' };
+    }
+    return { condition: 'rain', label: code === 80 ? 'Light showers' : 'Light rain' };
+  }
+  if (code === 63 || code === 81) {
+    if (precip !== null && precip >= 4.0) {
+      return { condition: 'heavy_rain', label: 'Heavy rain' };
+    }
+    return { condition: 'rain', label: code === 81 ? 'Moderate showers' : 'Moderate rain' };
+  }
+  if (code === 65 || code === 66 || code === 67 || code === 82) {
+    return { condition: 'heavy_rain', label: code === 82 ? 'Heavy showers' : 'Heavy rain' };
+  }
+
   if (code >= 71 && code <= 77) return { condition: 'snow', label: 'Snow' };
-  if (code >= 80 && code <= 82) return { condition: 'rain', label: 'Rain showers' };
   if (code >= 85 && code <= 86) return { condition: 'snow', label: 'Snow showers' };
   if (code >= 95) return { condition: 'storm', label: 'Thunderstorm' };
   return { condition: 'clear', label: 'Clear' };
@@ -150,7 +188,8 @@ export async function fetchLiveWeather(location: SavedLocation): Promise<Weather
 
   const c = data.current ?? {};
   const code = Number(c.weather_code ?? 0);
-  const { condition, label } = mapWmoToCondition(code);
+  const precipitationMm = Number(c.precipitation ?? 0);
+  const { condition, label } = mapWmoToCondition(code, precipitationMm);
 
   const snapshot: WeatherSnapshot = {
     condition,
@@ -159,7 +198,7 @@ export async function fetchLiveWeather(location: SavedLocation): Promise<Weather
     windKmh: Math.round(Number(c.wind_speed_10m ?? 6)),
     isDay: (c.is_day ?? 1) === 1,
     cloudCover: Number(c.cloud_cover ?? 10),
-    precipitationMm: Number(c.precipitation ?? 0),
+    precipitationMm,
     weatherCode: code,
     fetchedAt: Date.now(),
     location,

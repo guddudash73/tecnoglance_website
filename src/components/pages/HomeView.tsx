@@ -24,7 +24,7 @@ const CapabilitiesScrollShowcase = dynamic(() => import('../CapabilitiesScrollSh
 const ProductsScrollShowcase = dynamic(() => import('../ProductsScrollShowcase').then(m => m.ProductsScrollShowcase));
 import { ContactBanner } from '../ContactBanner';
 import { RotatingHighlightWord } from '../ui';
-import { getCmsMeta, getHomeData, getServices } from '../../lib/cms';
+import { getBlogPosts, getCmsMeta, getHomeData, getServices, getWorkProjects } from '../../lib/cms';
 
 const PILLAR_ICONS = {
   layers: Layers,
@@ -86,9 +86,9 @@ const DEFAULT_HOME_SERVICES: {
       imageSrc: '/assets/Service/gis-software-and-automation.webp',
     },
     {
-      title: 'AI & software development',
-      description: 'Custom AI products and business software.',
-      to: '/services/ai-product-development',
+      title: 'Software development',
+      description: 'Web, mobile, enterprise, and GIS-based software applications built for operations.',
+      to: '/services/software-development',
       imageSrc: '/assets/Service/software-development.webp',
     },
   ];
@@ -107,7 +107,26 @@ const HOME_SERVICES =
     ? CMS_HOME_SERVICES
     : DEFAULT_HOME_SERVICES;
 
-const SELECTED_PROJECTS = HOME_DATA.selectedProjects;
+const WORK_HOME_PROJECTS = getWorkProjects()
+  .filter((p) => p.showOnHome === true)
+  .map((p) => ({
+    location: p.location,
+    title: p.title,
+    description: p.summary,
+    motif: 'lidar' as const,
+    imageSrc: p.imageSrc,
+    to: `/work/${p.slug}`,
+  }));
+
+const SELECTED_PROJECTS =
+  WORK_HOME_PROJECTS.length > 0 ? WORK_HOME_PROJECTS : HOME_DATA.selectedProjects;
+const HOME_BLOG_POSTS = getBlogPosts().filter((p) => p.showOnHome === true);
+const BLOG_GRID_COLS =
+  HOME_BLOG_POSTS.length === 1
+    ? 'grid-cols-1 max-w-md'
+    : HOME_BLOG_POSTS.length === 2
+      ? 'grid-cols-1 md:grid-cols-2'
+      : 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3';
 const CLIENT_LOGOS = HOME_DATA.clientLogos;
 const TESTIMONIALS = HOME_DATA.testimonials;
 const HERO_SLIDES = HOME_DATA.heroSlides;
@@ -327,22 +346,26 @@ export const HomeView: React.FC = () => {
             </h1>
 
             <p className="mt-5 max-w-[440px] text-base leading-relaxed text-[#475569] sm:mt-6 md:text-[17px]">
-              Precise <strong className="font-semibold text-[#1D394B]">geospatial data</strong>,{' '}
-              <strong className="font-semibold text-[#1D394B]">AI-ready annotation</strong>, and{' '}
-              <strong className="font-semibold text-[#1D394B]">custom software</strong> built by
-              our team in Odisha for partners worldwide.
+              Precision{' '}
+              <strong className="font-semibold text-[#1D394B]">geospatial</strong>,{' '}
+              <strong className="font-semibold text-[#1D394B]">LiDAR</strong>,{' '}
+              <strong className="font-semibold text-[#1D394B]">survey</strong>,{' '}
+              <strong className="font-semibold text-[#1D394B]">BIM</strong>,{' '}
+              <strong className="font-semibold text-[#1D394B]">telecom engineering</strong>, and{' '}
+              <strong className="font-semibold text-[#1D394B]">software development</strong>,
+              built to power modern infrastructure.
             </p>
 
             <div className="mt-6 flex flex-wrap items-center gap-3 sm:mt-8">
               <Link
-                href="/services"
+                href="/#services"
                 className="inline-flex items-center gap-1.5 rounded-none bg-[#34637D] px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#1D394B]"
               >
                 <span>Explore services</span>
                 <ChevronRight className="h-4 w-4" />
               </Link>
               <Link
-                href="/products"
+                href="/#products"
                 className="inline-flex items-center gap-2 rounded-none border border-[#1D394B]/30 bg-white px-5 py-2.5 text-sm font-medium text-[#1D394B] transition-colors hover:border-[#1D394B] hover:bg-[#1D394B] hover:text-white"
               >
                 <span>Explore products</span>
@@ -410,25 +433,25 @@ export const HomeView: React.FC = () => {
             <div>
               <h2 className="font-display text-[#1D394B]">Built on experience.</h2>
               <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs font-medium text-[#64748B]">
-                <span>Cost-effective</span>
-                <span>QA tested</span>
-                <span>Data security</span>
+                <span>ISO 9001:2015</span>
+                <span>ISO/IEC 27001:2022</span>
+                <span>MSME &amp; NSIC</span>
               </div>
             </div>
 
             <div className="border-l border-[#E2E8F0] pl-6">
               <div className="font-display text-4xl font-semibold text-[#366684]">10+</div>
-              <div className="mt-1.5 text-sm text-[#475569]">Years of spatial &amp; software delivery</div>
+              <div className="mt-1.5 text-sm text-[#475569]">Years of engineering &amp; spatial delivery</div>
             </div>
 
             <div className="border-l border-[#E2E8F0] pl-6">
-              <div className="font-display text-4xl font-semibold text-[#366684]">100+</div>
-              <div className="mt-1.5 text-sm text-[#475569]">Global clients &amp; public partners</div>
+              <div className="font-display text-4xl font-semibold text-[#366684]">200+</div>
+              <div className="mt-1.5 text-sm text-[#475569]">Specialists across engineering &amp; spatial teams</div>
             </div>
 
             <div className="border-l border-[#E2E8F0] pl-6">
-              <div className="font-display text-4xl font-semibold text-[#366684]">99.5%</div>
-              <div className="mt-1.5 text-sm text-[#475569]">Peer-reviewed QA accuracy benchmark</div>
+              <div className="font-display text-4xl font-semibold text-[#366684]">50+</div>
+              <div className="mt-1.5 text-sm text-[#475569]">Active government, PSU &amp; global clients</div>
             </div>
           </Reveal>
         </div>
@@ -445,13 +468,14 @@ export const HomeView: React.FC = () => {
                   One team from capture to delivery.
                 </h2>
                 <p className="mt-4 max-w-md text-sm leading-relaxed text-[#475569] md:text-[15px]">
-                  Headquartered in Bhubaneswar, Odisha, Tecnoglance Consulting brings GIS, LiDAR,
-                  survey, AI annotation, and software engineers together under one roof — so your
-                  team works with a single accountable delivery partner.
+                  Established in 2016, Tecnoglance brings 200+ GIS, LiDAR, drone survey, BIM,
+                  telecom engineering, software development, and AI automation specialists together
+                  under one roof.
                 </p>
                 <p className="mt-3 max-w-md text-sm leading-relaxed text-[#475569] md:text-[15px]">
-                  From raw drone orthophotos and dense point clouds to verified cadastral layers
-                  and custom web platforms, we handle the full production lifecycle end to end.
+                  Backed by ISO 9001, 27001, 20000-1 &amp; 14001 certifications plus MSME and NSIC
+                  registration, we deliver from raw field capture to classified models, engineering
+                  drawings, and custom software platforms.
                 </p>
               </div>
 
@@ -540,8 +564,8 @@ export const HomeView: React.FC = () => {
           <Reveal className="grid grid-cols-1 items-center gap-4 lg:grid-cols-12 lg:gap-6">
             <div className="lg:col-span-5">
               <p className="text-sm font-semibold leading-snug text-[#1D394B] md:text-[15px]">
-                Join <span className="text-[#366684]">100+</span> engineering, infrastructure, and
-                spatial teams worldwide.
+                Trusted by <span className="text-[#366684]">50+</span> active government, PSU,
+                enterprise, and international teams.
               </p>
             </div>
 
@@ -609,14 +633,14 @@ export const HomeView: React.FC = () => {
                 Precision in practice.
               </h2>
               <p className="mt-2.5 text-sm leading-relaxed text-[#475569] md:text-[15px]">
-                Three examples of how our teams turn complex spatial data into useful information.
+                Delivered projects across powerline LiDAR, municipal LULC, and aerial photogrammetry.
               </p>
             </div>
             <Link
-              href="/products"
+              href="/work"
               className="inline-flex items-center gap-2 rounded-[4px] border border-[#1D394B]/30 bg-white px-5 py-3 text-sm font-medium text-[#1D394B] transition-colors hover:border-[#1D394B] hover:bg-[#1D394B] hover:text-white"
             >
-              <span>View products &amp; work</span>
+              <span>View all work</span>
               <ArrowUpRight className="h-4 w-4" />
             </Link>
           </Reveal>
@@ -646,7 +670,7 @@ export const HomeView: React.FC = () => {
                     <div className="mt-5 flex items-center justify-between border-t border-[#E2E8F0] pt-4 text-xs font-medium text-[#64748B]">
                       <span>{project.location}</span>
                       <span className="inline-flex items-center gap-1 text-sm font-semibold text-[#366684] group-hover:text-[#DB8D53]">
-                        Read more <ArrowUpRight className="h-4 w-4" />
+                        View project <ArrowUpRight className="h-4 w-4" />
                       </span>
                     </div>
                   </div>
@@ -699,6 +723,83 @@ export const HomeView: React.FC = () => {
                 </div>
               ))}
             </div>
+          </div>
+        </div>
+      </section>
+      )}
+
+      {/* LATEST INSIGHTS & BLOG */}
+      {HOME_BLOG_POSTS.length > 0 && (
+      <section
+        id="latest-insights"
+        aria-label="Insights and updates"
+        className="overflow-x-clip border-t border-[#E2E8F0] bg-white"
+      >
+        <div
+          data-rail="all"
+          data-line="inset"
+          className="tc-band tc-section-header"
+        >
+          <Reveal className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-end">
+            <div>
+              <h2 className="tc-hash-heading font-display text-[#1D394B]">
+                Insights &amp; updates.
+              </h2>
+              <p className="mt-2.5 text-sm leading-relaxed text-[#475569] md:text-[15px]">
+                Technical articles, field notes, and engineering highlights from our teams.
+              </p>
+            </div>
+            <Link
+              href="/blog"
+              className="inline-flex items-center gap-2 rounded-[4px] border border-[#1D394B]/30 bg-white px-5 py-3 text-sm font-medium text-[#1D394B] transition-colors hover:border-[#1D394B] hover:bg-[#1D394B] hover:text-white"
+            >
+              <span>View all articles</span>
+              <ArrowUpRight className="h-4 w-4" />
+            </Link>
+          </Reveal>
+        </div>
+
+        <div data-rail="all" className="tc-band px-5 py-10 md:px-7 md:py-12 lg:px-9">
+          <div className={`grid gap-7 ${BLOG_GRID_COLS}`}>
+            {HOME_BLOG_POSTS.map((post, idx) => (
+              <Reveal key={post.slug} delay={idx * 0.08} className="h-full">
+                <article className="h-full">
+                  <Link
+                    href={`/blog/${post.slug}`}
+                    className="card-tactile group flex h-full flex-col overflow-hidden"
+                  >
+                    <AbstractVisual
+                      motif="lidar"
+                      imageSrc={post.imageSrc}
+                      alt={post.title}
+                      className="aspect-square w-full"
+                    />
+                    <div className="flex flex-1 flex-col p-6">
+                      <div className="flex items-center justify-between gap-2 text-[11px] font-medium text-[#64748B]">
+                        <span className="truncate font-semibold tracking-[0.06em] text-[#D78B51] uppercase">
+                          {post.category}
+                        </span>
+                        <span className="shrink-0 tabular-nums">{post.date}</span>
+                      </div>
+                      <h3 className="mt-2.5 line-clamp-2 font-display text-xl font-bold leading-snug text-[#1D394B] transition-colors group-hover:text-[#366684]">
+                        {post.title}
+                      </h3>
+                      <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-[#475569]">
+                        {post.excerpt}
+                      </p>
+                      <div className="mt-auto pt-5">
+                        <div className="flex items-center justify-between border-t border-[#E2E8F0] pt-4 text-xs font-medium text-[#64748B]">
+                          <span>{post.readTime}</span>
+                          <span className="inline-flex items-center gap-1 text-sm font-semibold text-[#366684] group-hover:text-[#DB8D53]">
+                            Read article <ArrowUpRight className="h-4 w-4" />
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  </Link>
+                </article>
+              </Reveal>
+            ))}
           </div>
         </div>
       </section>

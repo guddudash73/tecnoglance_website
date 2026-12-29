@@ -22,17 +22,6 @@ const ROUTE_SECTION_OVERRIDES: Record<string, { id: string; label: string }[]> =
     { id: 'insights', label: 'INSIGHTS' },
     { id: 'testimonials', label: 'CLIENTS' },
   ],
-  '/products': [
-    { id: 'our-products', label: 'PLATFORMS' },
-    { id: 'india-power-line', label: 'INDIA LIDAR' },
-    { id: 'romania-building-interpretation', label: 'ROMANIA 2D' },
-    { id: 'australia-satellite-mapping', label: 'AUSTRALIA' },
-  ],
-  '/services': [
-    { id: 'data-ai', label: 'DATA & AI' },
-    { id: 'geospatial', label: 'GEOSPATIAL' },
-    { id: 'business-software', label: 'SOFTWARE' },
-  ],
   '/careers': [
     { id: 'working', label: 'CULTURE' },
     { id: 'openings', label: 'OPENINGS' },

@@ -5,7 +5,7 @@ import { createPageMetadata } from '../../lib/seo';
 export const metadata: Metadata = createPageMetadata({
   title: 'About Us',
   description:
-    'Founded in 2016 in Bhubaneswar, Odisha, Tecnoglance Consulting Pvt. Ltd. partners with organizations worldwide on GIS, LiDAR, AI data annotation, and custom software engineering.',
+    'Founded in 2016, Tecnoglance Consulting Pvt. Ltd. partners with organizations worldwide on geospatial, LiDAR, survey, BIM, telecom engineering, and custom software.',
   path: '/about',
   image: '/assets/generated/workplace-odisha.webp',
 });

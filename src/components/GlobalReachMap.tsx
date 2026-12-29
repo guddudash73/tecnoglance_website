@@ -274,7 +274,7 @@ export const GlobalReachMap: React.FC = () => {
         <div className="w-full lg:w-[42%]">
           <div className="reach-stagger mb-5 will-change-transform">
             <h2 className="tc-hash-heading font-display text-[#1D394B]">
-              Based in Odisha, with work across regions.
+              Delivering across global regions.
             </h2>
           </div>
 

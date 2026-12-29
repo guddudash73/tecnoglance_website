@@ -7,6 +7,8 @@ import { MEDIA_ITEMS as DEFAULT_MEDIA_ITEMS, type MediaItem } from '../data/medi
 import { DEFAULT_HOME_DATA, type HomeData } from '../data/homeData';
 import { DEFAULT_ABOUT_DATA, type AboutData } from '../data/aboutData';
 import { DEFAULT_OPEN_ROLES, type CareerRole } from '../data/careersData';
+import { DEFAULT_WORK_PROJECTS, type WorkProject } from '../data/workData';
+import { encodePathOnce } from './utils';
 
 export interface CmsSnapshot {
   schemaVersion: number;
@@ -15,6 +17,7 @@ export interface CmsSnapshot {
   siteConfig?: Partial<SiteConfigData>;
   services?: ServiceDetail[];
   products?: ProductDetail[];
+  workProjects?: WorkProject[];
   blogPosts?: BlogPost[];
   mediaItems?: MediaItem[];
   careers?: CareerRole[];
@@ -59,7 +62,7 @@ export function resolveAssetUrl(src: string | undefined | null, siteUrl?: string
     return sanitizeHref(val, '');
   }
   const safePath = val.startsWith('/') ? val : `/${val}`;
-  const encoded = encodeURI(safePath);
+  const encoded = encodePathOnce(safePath);
   if (siteUrl) {
     return `${siteUrl.replace(/\/+$/, '')}${encoded}`;
   }
@@ -125,6 +128,22 @@ export function getProducts(): ProductDetail[] {
     heroImageSrc: resolveAssetUrl(p.heroImageSrc),
     imageSrc: resolveAssetUrl(p.imageSrc),
   }));
+}
+
+export function getWorkProjects(): WorkProject[] {
+  const list =
+    isCmsActive && Array.isArray(snapshot.workProjects)
+      ? snapshot.workProjects
+      : DEFAULT_WORK_PROJECTS;
+  return visibleSorted(list).map((p) => ({
+    ...p,
+    imageSrc: resolveAssetUrl(p.imageSrc),
+    deliverables: Array.isArray(p.deliverables) ? p.deliverables : [],
+  }));
+}
+
+export function getWorkProjectBySlug(slug: string): WorkProject | undefined {
+  return getWorkProjects().find((p) => p.slug === slug);
 }
 
 export function getBlogPosts(): BlogPost[] {

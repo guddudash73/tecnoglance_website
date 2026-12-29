@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ArrowUpRight, ChevronLeft, ChevronRight } from 'lucide-react';
 import { getBlogPosts } from '../lib/cms';
+import { safeImageSrc } from '../lib/utils';
 
 const BLOG_POSTS = getBlogPosts();
 
@@ -134,7 +135,7 @@ export const BlogFocusCarousel: React.FC = () => {
               >
                 <div className="overflow-hidden border-b border-[#E2E8F0] bg-[#F4F7FA]">
                   <img
-                    src={encodeURI(post.imageSrc)}
+                    src={safeImageSrc(post.imageSrc)}
                     alt={post.title}
                     loading="lazy"
                     className="aspect-square w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"

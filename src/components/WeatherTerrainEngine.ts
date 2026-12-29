@@ -1,6 +1,6 @@
 /**
  * 3D Elevation-Aware Weather Simulation Engine synced 1:1 to Topography's WebGL2 terrain.
- * Supports: clear (day/night), cloudy, fog, rain (shadcn.io/background/rain params), storm, and
+ * Supports: clear (day/night), cloudy, fog, drizzle, rain (medium), heavy_rain, storm, and
  * snow with progressive elevation-based snow accumulation on terrain peaks.
  * Pure Canvas 2D — zero React re-renders, zero extra RAF loops.
  */
@@ -36,17 +36,113 @@ export interface WeatherFrame {
   smoother: (x: number) => number;
 }
 
-// Exact user-specified Rain config matching shadcn.io/background/rain
-const RAIN_CFG = {
-  angle: 3, // degrees
-  density: 1.6,
-  depth: 0.5,
-  gust: 0.2,
-  intensity: 0.15,
-  length: 0.45,
-  lineWidth: 1,
-  mist: 0.9,
-  speed: 0.95,
+type RainTier = 'drizzle' | 'rain' | 'heavy_rain' | 'storm';
+
+interface RainProfile {
+  count: number;
+  speed: number;
+  length: number;
+  lineWidth: number;
+  angleDeg: number;
+  gust: number;
+  sway: number;
+  alphaBase: number;
+  alphaDepth: number;
+  alphaCap: number;
+  lightAlphaScale: number;
+  mistAlpha: number;
+  maxSplashes: number;
+  splashScale: number;
+  splashAlpha: number;
+  splashCrown: boolean;
+  splashChance: number;
+}
+
+const isRainTier = (c: WeatherCondition): c is RainTier =>
+  c === 'drizzle' || c === 'rain' || c === 'heavy_rain' || c === 'storm';
+
+// Distinct precipitation profiles scaled accurately to real weather intensity
+const RAIN_PROFILES: Record<RainTier, RainProfile> = {
+  // Light/moderate drizzle — soft, fine falling mist droplets with gentle breeze & tiny ripples
+  drizzle: {
+    count: 105,
+    speed: 2.35,
+    length: 0.085,
+    lineWidth: 0.72,
+    angleDeg: 2,
+    gust: 0.08,
+    sway: 0.075,
+    alphaBase: 0.16,
+    alphaDepth: 0.14,
+    alphaCap: 0.34,
+    lightAlphaScale: 0.62,
+    mistAlpha: 0.07,
+    maxSplashes: 28,
+    splashScale: 0.52,
+    splashAlpha: 0.28,
+    splashCrown: false,
+    splashChance: 0.45,
+  },
+  // Medium rain — calm steady diagonal streaks with crisp ripples
+  rain: {
+    count: 175,
+    speed: 4.8,
+    length: 0.32,
+    lineWidth: 0.92,
+    angleDeg: 4.5,
+    gust: 0.22,
+    sway: 0,
+    alphaBase: 0.24,
+    alphaDepth: 0.20,
+    alphaCap: 0.56,
+    lightAlphaScale: 0.70,
+    mistAlpha: 0.14,
+    maxSplashes: 58,
+    splashScale: 0.78,
+    splashAlpha: 0.48,
+    splashCrown: true,
+    splashChance: 0.85,
+  },
+  // Heavy rain — dense, fast wind-driven downpour with active splashes and haze
+  heavy_rain: {
+    count: 270,
+    speed: 6.9,
+    length: 0.56,
+    lineWidth: 1.18,
+    angleDeg: 8.5,
+    gust: 0.45,
+    sway: 0,
+    alphaBase: 0.34,
+    alphaDepth: 0.24,
+    alphaCap: 0.74,
+    lightAlphaScale: 0.76,
+    mistAlpha: 0.22,
+    maxSplashes: 90,
+    splashScale: 1.0,
+    splashAlpha: 0.60,
+    splashCrown: true,
+    splashChance: 1.0,
+  },
+  // Thunderstorm — fierce slanted sheets, strong gusts, dense splashes & lightning glow
+  storm: {
+    count: 320,
+    speed: 8.1,
+    length: 0.64,
+    lineWidth: 1.28,
+    angleDeg: 12,
+    gust: 0.70,
+    sway: 0,
+    alphaBase: 0.38,
+    alphaDepth: 0.26,
+    alphaCap: 0.80,
+    lightAlphaScale: 0.80,
+    mistAlpha: 0.26,
+    maxSplashes: 110,
+    splashScale: 1.12,
+    splashAlpha: 0.68,
+    splashCrown: true,
+    splashChance: 1.0,
+  },
 };
 
 interface Drop3D {
@@ -289,8 +385,8 @@ export class WeatherTerrainEngine {
     this.splashes = [];
     this.activeCondition = condition;
 
-    if (condition === 'rain' || condition === 'storm') {
-      const count = condition === 'storm' ? Math.round(165 * RAIN_CFG.density) : Math.round(115 * RAIN_CFG.density);
+    if (isRainTier(condition)) {
+      const count = RAIN_PROFILES[condition].count;
       for (let i = 0; i < count; i++) {
         this.drops.push(this.spawnDrop(condition, true));
       }
@@ -305,17 +401,19 @@ export class WeatherTerrainEngine {
   private spawnDrop(condition: WeatherCondition, randomHeight: boolean): Drop3D {
     const depthFactor = 0.2 + Math.random() * 0.8;
     const isSnow = condition === 'snow';
-    const isStorm = condition === 'storm';
+    const profile = isRainTier(condition) ? RAIN_PROFILES[condition] : null;
     const baseSpeed = isSnow
       ? 0.42 + Math.random() * 0.35
-      : (isStorm ? 7.6 : 5.4) * RAIN_CFG.speed * (0.75 + depthFactor * 0.55);
+      : (profile ? profile.speed : 4.8) * (0.76 + depthFactor * 0.52);
 
     return {
       rx: (Math.random() - 0.5) * WORLD_HALF_X * 2.1,
       rz: WORLD_MIN_Z + Math.random() * (WORLD_MAX_Z - WORLD_MIN_Z),
       y: randomHeight ? Math.random() * SPAWN_CEILING : SPAWN_CEILING * (0.85 + Math.random() * 0.25),
       speed: baseSpeed,
-      len: isSnow ? 1.5 + depthFactor * 2.4 : RAIN_CFG.length * (0.55 + depthFactor * 0.9),
+      len: isSnow
+        ? 1.5 + depthFactor * 2.4
+        : (profile ? profile.length : 0.32) * (0.58 + depthFactor * 0.88),
       depthFactor,
       phase: Math.random() * Math.PI * 2,
       driftX: (Math.random() - 0.5) * 0.22,
@@ -352,8 +450,8 @@ export class WeatherTerrainEngine {
       this.renderMistLayers(f, 0.55);
     } else if (condition === 'fog') {
       this.renderMistLayers(f, 1.0);
-    } else if (condition === 'rain' || condition === 'storm') {
-      this.renderRain(f, safeDt, condition === 'storm');
+    } else if (isRainTier(condition)) {
+      this.renderRain(f, safeDt, condition);
     } else if (condition === 'snow') {
       this.renderSnowFlakes(f, safeDt);
     }
@@ -374,20 +472,22 @@ export class WeatherTerrainEngine {
       }
     }
 
-    // Keep global rain/snow atmosphere ultra-tasteful on light backgrounds
-    if ((condition === 'rain' || condition === 'storm') && lightMode) {
-      // Soft atmospheric mist along lower horizon matching mist={0.9}
-      const mGrad = ctx.createLinearGradient(0, height * 0.45, 0, height);
-      mGrad.addColorStop(0, 'rgba(226, 236, 244, 0)');
-      mGrad.addColorStop(1, `rgba(214, 228, 238, ${0.18 * RAIN_CFG.mist * reveal})`);
-      ctx.fillStyle = mGrad;
-      ctx.fillRect(0, height * 0.45, width, height * 0.55);
-    } else if (condition === 'rain' || condition === 'storm') {
-      const mGrad = ctx.createLinearGradient(0, height * 0.42, 0, height);
-      mGrad.addColorStop(0, 'rgba(30, 48, 62, 0)');
-      mGrad.addColorStop(1, `rgba(42, 68, 88, ${0.22 * RAIN_CFG.mist * reveal})`);
-      ctx.fillStyle = mGrad;
-      ctx.fillRect(0, height * 0.42, width, height * 0.58);
+    // Scale lower horizon atmospheric mist to match precipitation intensity
+    if (isRainTier(condition)) {
+      const mist = RAIN_PROFILES[condition].mistAlpha;
+      if (lightMode) {
+        const mGrad = ctx.createLinearGradient(0, height * 0.45, 0, height);
+        mGrad.addColorStop(0, 'rgba(226, 236, 244, 0)');
+        mGrad.addColorStop(1, `rgba(214, 228, 238, ${mist * reveal})`);
+        ctx.fillStyle = mGrad;
+        ctx.fillRect(0, height * 0.45, width, height * 0.55);
+      } else {
+        const mGrad = ctx.createLinearGradient(0, height * 0.42, 0, height);
+        mGrad.addColorStop(0, 'rgba(30, 48, 62, 0)');
+        mGrad.addColorStop(1, `rgba(42, 68, 88, ${(mist * 1.15) * reveal})`);
+        ctx.fillStyle = mGrad;
+        ctx.fillRect(0, height * 0.42, width, height * 0.58);
+      }
     }
 
     ctx.restore();
@@ -643,11 +743,11 @@ export class WeatherTerrainEngine {
     ctx.restore();
   }
 
-  private renderRain(f: WeatherFrame, dt: number, isStorm: boolean) {
+  private renderRain(f: WeatherFrame, dt: number, tier: RainTier) {
     const { ctx, width, height, time, reveal, lightMode } = f;
-    const angleDeg = isStorm ? 11 : RAIN_CFG.angle;
-    const gustWave = Math.sin(time * 0.9) * Math.sin(time * 0.37) * (isStorm ? 0.65 : RAIN_CFG.gust);
-    const windRad = ((angleDeg + gustWave * 6) * Math.PI) / 180;
+    const prof = RAIN_PROFILES[tier];
+    const gustWave = Math.sin(time * 0.9) * Math.sin(time * 0.37) * prof.gust;
+    const windRad = ((prof.angleDeg + gustWave * 6) * Math.PI) / 180;
     const slopeX = Math.tan(windRad);
     const streakRgb = lightMode ? '52, 99, 125' : '186, 224, 250';
     const splashRgb = lightMode ? '52, 99, 125' : '210, 236, 255';
@@ -658,27 +758,35 @@ export class WeatherTerrainEngine {
       const d = this.drops[i];
       d.y -= d.speed * dt;
       d.rx += slopeX * d.speed * dt;
+      if (prof.sway > 0) {
+        d.rx += Math.sin(time * 1.15 + d.phase) * prof.sway * dt;
+      }
 
       // Exact terrain elevation directly underneath this raindrop
       const g = this.groundAt(f, d.rx, d.rz);
       if (d.y <= g.wy) {
-        // Spawn true terrain-hugging splash ellipse right on top of the elevated surface!
-        if (this.splashes.length < (isStorm ? 95 : 68) && g.depth > 1.2 && g.depth < f.fadeEnd * 1.1) {
+        // Spawn true terrain-hugging splash ellipse right on top of the elevated surface
+        if (
+          this.splashes.length < prof.maxSplashes &&
+          g.depth > 1.2 &&
+          g.depth < f.fadeEnd * 1.1 &&
+          Math.random() <= prof.splashChance
+        ) {
           this.splashes.push({
             wx: f.travelX + d.rx,
             wz: f.travelZ + d.rz,
             age: 0,
-            maxAge: 0.34 + Math.random() * 0.22,
-            scale: 0.65 + d.depthFactor * 0.75,
+            maxAge: (tier === 'drizzle' ? 0.28 : 0.34) + Math.random() * 0.2,
+            scale: prof.splashScale * (0.65 + d.depthFactor * 0.72),
             isSnow: false,
           });
         }
-        this.drops[i] = this.spawnDrop(isStorm ? 'storm' : 'rain', false);
+        this.drops[i] = this.spawnDrop(tier, false);
         continue;
       }
 
       if (Math.abs(d.rx) > WORLD_HALF_X * 1.2) {
-        this.drops[i] = this.spawnDrop(isStorm ? 'storm' : 'rain', false);
+        this.drops[i] = this.spawnDrop(tier, false);
         continue;
       }
 
@@ -694,13 +802,13 @@ export class WeatherTerrainEngine {
       if (p0.sx < -20 || p0.sx > width + 20 || p0.sy > height + 20 || p1.sy < -40) continue;
 
       const alpha =
-        Math.min(0.75, (0.28 + RAIN_CFG.intensity * 1.9 + d.depthFactor * 0.22) * (isStorm ? 1.25 : 1)) *
-        (1 - RAIN_CFG.depth * 0.35 + d.depthFactor * RAIN_CFG.depth * 0.35) *
+        Math.min(prof.alphaCap, prof.alphaBase + d.depthFactor * prof.alphaDepth) *
+        (0.82 + d.depthFactor * 0.18) *
         fogAlpha *
         reveal;
 
-      ctx.strokeStyle = `rgba(${streakRgb}, ${lightMode ? alpha * 0.72 : alpha})`;
-      ctx.lineWidth = RAIN_CFG.lineWidth * (0.7 + d.depthFactor * 0.55);
+      ctx.strokeStyle = `rgba(${streakRgb}, ${lightMode ? alpha * prof.lightAlphaScale : alpha})`;
+      ctx.lineWidth = prof.lineWidth * (0.72 + d.depthFactor * 0.5);
       ctx.beginPath();
       ctx.moveTo(p1.sx, p1.sy);
       ctx.lineTo(p0.sx, p0.sy);
@@ -726,17 +834,17 @@ export class WeatherTerrainEngine {
 
       const t = sp.age / sp.maxAge;
       const r = (2 + t * 14) * sp.scale * Math.min(1.4, 9 / Math.max(p.cw, 2));
-      const a = (1 - t) * (1 - t) * (lightMode ? 0.52 : 0.65) * fogAlpha * reveal;
+      const a = (1 - t) * (1 - t) * (lightMode ? prof.splashAlpha * 0.85 : prof.splashAlpha) * fogAlpha * reveal;
 
       // Perspective ellipse splash ripple
       ctx.strokeStyle = `rgba(${splashRgb}, ${a})`;
-      ctx.lineWidth = 0.85;
+      ctx.lineWidth = tier === 'drizzle' ? 0.65 : 0.85;
       ctx.beginPath();
       ctx.ellipse(p.sx, p.sy, r, r * 0.34, 0, 0, Math.PI * 2);
       ctx.stroke();
 
-      // Tiny splash crown droplet popping slightly upward on early frames
-      if (t < 0.45) {
+      // Tiny splash crown droplets (skipped for gentle drizzle)
+      if (prof.splashCrown && t < 0.45) {
         const hop = Math.sin((t / 0.45) * Math.PI) * 5.5 * sp.scale;
         ctx.fillStyle = `rgba(${splashRgb}, ${a * 0.9})`;
         ctx.beginPath();

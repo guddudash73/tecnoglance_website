@@ -31,11 +31,11 @@ const DEFAULT_CAPABILITY_CHAPTERS: CapabilityChapter[] = [
     slug: 'survey',
     name: 'Survey Services',
     category: 'FIELD SURVEY',
-    metric: 'cm-level',
-    metricLabel: 'Ground-control accuracy',
+    metric: '2–5 cm',
+    metricLabel: 'Drone GSD accuracy',
     summary:
-      'Aerial LiDAR, DGPS ground control, and drone photogrammetry delivering survey-grade elevation models.',
-    deliverables: 'LiDAR · DGPS · Drone Survey',
+      'UAV/Drone Survey, CORS-enabled DGPS, ETS, 3D Laser Scanning, mines, bridges, solar, and corridor surveys.',
+    deliverables: 'Drone · DGPS · ETS · Laser Scan',
     imageSrc: '/assets/generated/hero-survey.webp',
     imageAlt: 'Drone LiDAR and DGPS field surveying across terrain corridor',
     ctaLabel: 'Explore',
@@ -46,11 +46,11 @@ const DEFAULT_CAPABILITY_CHAPTERS: CapabilityChapter[] = [
     slug: 'bim',
     name: 'BIM Services',
     category: 'DIGITAL TWINS',
-    metric: 'LOD 100–500',
-    metricLabel: 'Integrated 3D modeling',
+    metric: 'LOD 200–400',
+    metricLabel: '12-stage BIM workflow',
     summary:
-      'Intelligent 3D Revit models across architecture, structure, MEP coordination, and Scan-to-BIM clouds.',
-    deliverables: 'Arch & Struct · MEP · Scan-to-BIM',
+      'Coordinated Architectural, Structural & MEP Revit models, Scan-to-BIM, clash detection, and 4D/5D digital twins.',
+    deliverables: 'Arch · STR · MEP · Scan-to-BIM',
     imageSrc: '/assets/generated/hero-bim.webp',
     imageAlt: '3D Building Information Modeling structural digital twin',
     ctaLabel: 'Explore',
@@ -61,11 +61,11 @@ const DEFAULT_CAPABILITY_CHAPTERS: CapabilityChapter[] = [
     slug: 'telecommunications',
     name: 'Telecommunications',
     category: 'NETWORK INFRASTRUCTURE',
-    metric: 'FTTx',
-    metricLabel: 'Design through as-built',
+    metric: 'OSP / FTTH',
+    metricLabel: 'Design to GIS as-built',
     summary:
-      'Geospatial planning, FTTx fiber routing, permitting packages, splice diagrams, and construction sheets.',
-    deliverables: 'FTTx Design · ROW · Splice Sheets',
+      'FTTH/HLD/LLD design, conduit & DOT permit drawings, O-Calc/PoleForeman PLA, make-ready, and GIS posting.',
+    deliverables: 'FTTH · PLA · Make-Ready · As-Built',
     imageSrc: '/assets/generated/service-telecom.webp',
     imageAlt: 'Telecommunications fiber and wireless network infrastructure mapping',
     ctaLabel: 'Explore',
@@ -76,11 +76,11 @@ const DEFAULT_CAPABILITY_CHAPTERS: CapabilityChapter[] = [
     slug: 'data-annotation',
     name: 'Data Annotation',
     category: 'AI & COMPUTER VISION',
-    metric: '99.5%',
-    metricLabel: 'QA accuracy benchmark',
+    metric: '8,000+ mi',
+    metricLabel: 'Powerline & LiDAR annotated',
     summary:
-      'High-accuracy labeling across 3D point clouds, LiDAR sequences, imagery, polygons, and text datasets.',
-    deliverables: '3D Clouds · LiDAR · Image & Text',
+      '3D point clouds, LiDAR sequences, ADAS, aerial imagery, video, and multilingual text with multi-stage QA/QC.',
+    deliverables: '3D Clouds · ADAS · Powerline · Text',
     imageSrc: '/assets/generated/industry-mobility.webp',
     imageAlt: 'Autonomous driving street scene with 3D bounding box annotations',
     ctaLabel: 'Explore',
@@ -344,7 +344,7 @@ export const CapabilitiesScrollShowcase: React.FC = () => {
             </p>
           </div>
           <Link
-            href="/services"
+            href="/#services"
             className="group/all inline-flex shrink-0 items-center gap-1.5 pl-[calc(0.82*var(--tc-h2-size))] text-sm font-semibold text-[#366684] transition-colors hover:text-[#D78B51] md:pl-0"
           >
             <span>View all services</span>
@@ -376,7 +376,7 @@ export const CapabilitiesScrollShowcase: React.FC = () => {
               </p>
             </div>
             <Link
-              href="/services"
+              href="/#services"
               className="group/all hidden shrink-0 items-center gap-1.5 text-sm font-semibold text-[#366684] transition-colors hover:text-[#D78B51] md:inline-flex"
             >
               <span>View all services</span>

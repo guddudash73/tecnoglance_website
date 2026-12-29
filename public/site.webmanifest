@@ -1,0 +1,19 @@
+{
+  "name": "Tecnoglance Consulting Pvt. Ltd.",
+  "short_name": "Tecnoglance",
+  "icons": [
+    {
+      "src": "/android-chrome-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/android-chrome-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ],
+  "theme_color": "#1D394B",
+  "background_color": "#ffffff",
+  "display": "standalone"
+}

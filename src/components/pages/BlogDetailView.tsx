@@ -6,6 +6,7 @@ import { ArrowLeft, ArrowUpRight, Calendar, Clock, ExternalLink, User } from 'lu
 import type { BlogPost } from '../../data/blogData';
 import { Reveal } from '../AbstractPageTransition';
 import { ContactBanner } from '../ContactBanner';
+import { safeImageSrc } from '../../lib/utils';
 
 interface BlogDetailViewProps {
   post: BlogPost;
@@ -77,7 +78,7 @@ export const BlogDetailView: React.FC<BlogDetailViewProps> = ({ post, relatedPos
               className="tc-media-frame h-[220px] sm:h-[300px] lg:col-span-6 lg:h-full lg:min-h-[496px]"
             >
               <img
-                src={encodeURI(post.imageSrc)}
+                src={safeImageSrc(post.imageSrc)}
                 alt={post.title}
               />
             </Reveal>
@@ -149,7 +150,7 @@ export const BlogDetailView: React.FC<BlogDetailViewProps> = ({ post, relatedPos
                 <Link href={`/blog/${item.slug}`} className="flex h-full flex-col">
                   <div className="tc-media-frame aspect-square">
                     <img
-                      src={encodeURI(item.imageSrc)}
+                      src={safeImageSrc(item.imageSrc)}
                       alt={item.title}
                       loading="lazy"
                       className="transition-transform duration-500 ease-out group-hover:scale-[1.03]"

@@ -272,11 +272,11 @@ export const ServicesScrollySection: React.FC<ServicesScrollySectionProps> = ({ 
 
         <div ref={headerContentRef} className="max-w-3xl will-change-transform">
           <h2 className="tc-hash-heading font-display text-white">
-            From raw data to real decisions.
+            Services built for real-world scale.
           </h2>
           <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-slate-200/85 md:text-[15px]">
-            Geospatial, survey, AI, and software services for every stage of your project —
-            handled by dedicated analysts and engineers under one roof.
+            Geospatial, survey, BIM, telecom, AI, and software services for every stage of your
+            project, handled by dedicated analysts and engineers under one roof.
           </p>
         </div>
       </div>
@@ -379,7 +379,7 @@ export const ServicesScrollySection: React.FC<ServicesScrollySectionProps> = ({ 
           {/* 9th Balancing CTA Cell (Row 4, Col 3) */}
           <div className="svc-box relative md:col-span-2 lg:col-span-1">
             <Link
-              href="/services"
+              href="/contact"
               className="svc-content group flex h-full min-h-[250px] flex-col justify-between bg-[#34637D]/28 px-5 py-9 transition-colors duration-250 hover:bg-[#34637D]/48 md:px-7 md:py-10 lg:min-h-[270px] lg:px-8"
             >
               <div className="flex items-start">
@@ -390,14 +390,14 @@ export const ServicesScrollySection: React.FC<ServicesScrollySectionProps> = ({ 
 
               <div className="mt-10">
                 <h3 className="font-display !text-[21px] font-semibold tracking-tight text-white">
-                  Explore all 11 services
+                  Need a custom scope?
                 </h3>
                 <p className="mt-2.5 text-sm leading-relaxed text-slate-200/80">
-                  Browse the complete directory of geospatial, survey, BIM, AI, and engineering
-                  capabilities.
+                  Tell us about your dataset, timeline, and QA requirements and we will propose
+                  the right team.
                 </p>
                 <span className="mt-6 inline-flex items-center gap-1.5 border-b border-white/40 pb-0.5 text-xs font-medium text-white transition-colors group-hover:border-[#D78B51] group-hover:text-[#FDBA74]">
-                  <span>View directory</span>
+                  <span>Discuss your project</span>
                   <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                 </span>
               </div>

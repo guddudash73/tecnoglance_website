@@ -50,7 +50,7 @@ export const ServiceDetailView: React.FC<{ service: ServiceDetail }> = ({ servic
               HOME
             </Link>
             <span>/</span>
-            <Link href="/services" className="transition-colors hover:text-[#D78B51]">
+            <Link href="/#services" className="transition-colors hover:text-[#D78B51]">
               SERVICES
             </Link>
             <span>/</span>

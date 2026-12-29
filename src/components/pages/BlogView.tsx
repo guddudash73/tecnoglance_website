@@ -8,6 +8,7 @@ import { Reveal } from '../AbstractPageTransition';
 import { InnerPageHero } from '../InnerPageHero';
 import { ContactBanner } from '../ContactBanner';
 import { getBlogPosts, getSiteConfig } from '../../lib/cms';
+import { safeImageSrc } from '../../lib/utils';
 
 const BLOG_POSTS = getBlogPosts();
 const SITE_CONFIG = getSiteConfig();
@@ -88,7 +89,7 @@ export const BlogView: React.FC = () => {
                 className="tc-media-frame group aspect-square"
               >
                 <img
-                  src={encodeURI(featuredPost.imageSrc)}
+                  src={safeImageSrc(featuredPost.imageSrc)}
                   alt={featuredPost.title}
                   className="transition-transform duration-500 ease-out group-hover:scale-[1.02]"
                 />
@@ -243,7 +244,7 @@ export const BlogView: React.FC = () => {
                     className="tc-media-frame aspect-square"
                   >
                     <img
-                      src={encodeURI(post.imageSrc)}
+                      src={safeImageSrc(post.imageSrc)}
                       alt={post.title}
                       loading="lazy"
                       className="transition-transform duration-500 ease-out group-hover:scale-[1.03]"
@@ -313,7 +314,7 @@ export const BlogView: React.FC = () => {
                 </h3>
                 <p className="mt-3 max-w-md text-sm leading-relaxed text-slate-200">
                   We share weekly LiDAR workflows, drone survey reels, GIS case studies, and
-                  engineering updates from our team in Bhubaneswar.
+                  engineering updates from our team.
                 </p>
               </div>
               <div className="mt-8 inline-flex w-fit items-center gap-2 border-b border-white/40 pb-1 text-sm font-semibold text-white transition-colors group-hover:border-[#D78B51] group-hover:text-[#F8D0A8]">
@@ -327,7 +328,7 @@ export const BlogView: React.FC = () => {
 
       <ContactBanner
         heading="Want to collaborate or feature a project?"
-        subheading="Connect with our team in Bhubaneswar or follow our ongoing updates on LinkedIn."
+        subheading="Connect with our team or follow our ongoing updates on LinkedIn."
       />
     </div>
   );

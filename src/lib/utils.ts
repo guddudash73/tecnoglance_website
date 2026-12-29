@@ -7,12 +7,24 @@ export function cn(...classes: Array<string | false | null | undefined>): string
   return classes.filter(Boolean).join(' ');
 }
 
+/**
+ * Encode a local asset path with encodeURI idempotently so already-encoded
+ * sequences (e.g. %20 from CMS asset resolution) are never double-encoded to %2520.
+ */
+export function encodePathOnce(path: string): string {
+  try {
+    return encodeURI(decodeURI(path));
+  } catch {
+    return encodeURI(path);
+  }
+}
+
 export function safeImageSrc(src: string): string {
   if (!src) return '';
   if (src.startsWith('http://') || src.startsWith('https://') || src.startsWith('data:')) {
     return src;
   }
-  return encodeURI(src);
+  return encodePathOnce(src);
 }
 
 export function debounce<T extends (...args: never[]) => void>(

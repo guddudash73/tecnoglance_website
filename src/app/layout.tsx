@@ -5,7 +5,7 @@ import { PageTransitionShell } from '../components/AbstractPageTransition';
 import { Navbar } from '../components/Navbar';
 import { Footer } from '../components/Footer';
 import { getSiteConfig, resolveAssetUrl } from '../lib/cms';
-import { getOrganizationJsonLd } from '../lib/seo';
+import { getOrganizationJsonLd, getWebSiteJsonLd, safeJsonLd } from '../lib/seo';
 import '../index.css';
 
 const SITE_CONFIG = getSiteConfig();
@@ -43,8 +43,14 @@ export const metadata: Metadata = {
   },
   description: SITE_CONFIG.shortDescription,
   icons: {
-    icon: '/favicon.svg',
+    icon: [
+      { url: '/favicon.ico', sizes: 'any' },
+      { url: '/favicon-32x32.png', type: 'image/png', sizes: '32x32' },
+      { url: '/favicon-16x16.png', type: 'image/png', sizes: '16x16' },
+    ],
+    apple: [{ url: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
   },
+  manifest: '/site.webmanifest',
   openGraph: {
     type: 'website',
     locale: 'en_IN',
@@ -88,6 +94,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   const orgJsonLd = getOrganizationJsonLd();
+  const webSiteJsonLd = getWebSiteJsonLd();
 
   return (
     <html
@@ -99,7 +106,15 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(orgJsonLd) }}
+          dangerouslySetInnerHTML={{
+            __html: safeJsonLd(orgJsonLd),
+          }}
+        />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: safeJsonLd(webSiteJsonLd),
+          }}
         />
       </head>
       <body className="bg-[#F8FAFC] text-[#1D394B] antialiased selection:bg-[#DB8D53]/20 selection:text-[#366684]">

@@ -1,9 +1,10 @@
 import type { MetadataRoute } from 'next';
-import { SITE_CONFIG } from '../data/siteConfig';
+import { getSiteConfig } from '../lib/cms';
 
 export const dynamic = 'force-static';
 
 export default function robots(): MetadataRoute.Robots {
+  const baseUrl = getSiteConfig().url.replace(/\/+$/, '');
   return {
     rules: [
       {
@@ -11,6 +12,6 @@ export default function robots(): MetadataRoute.Robots {
         allow: '/',
       },
     ],
-    sitemap: `${SITE_CONFIG.url}/sitemap.xml`,
+    sitemap: `${baseUrl}/sitemap.xml`,
   };
 }

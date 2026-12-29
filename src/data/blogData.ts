@@ -18,6 +18,7 @@ export interface BlogPost {
   imageSrc: string;
   linkedinUrl: string;
   featured?: boolean;
+  showOnHome?: boolean;
   isVisible?: boolean;
   sortOrder?: number;
 }
@@ -40,6 +41,7 @@ export const BLOG_POSTS: BlogPost[] = [
     imageSrc: '/assets/Post/LiDAR Vegetation Encroachment Analysis.webp',
     linkedinUrl: 'https://www.linkedin.com/company/tecnoglance-consulting-pvt-ltd/',
     featured: true,
+    showOnHome: true,
   },
   {
     id: '2',
@@ -59,6 +61,7 @@ export const BLOG_POSTS: BlogPost[] = [
     author: 'Tecnoglance LiDAR Team',
     imageSrc: '/assets/Post/How LiDAR Technology Works.webp',
     linkedinUrl: 'https://www.linkedin.com/company/tecnoglance-consulting-pvt-ltd/',
+    showOnHome: true,
   },
   {
     id: '3',
@@ -76,6 +79,7 @@ export const BLOG_POSTS: BlogPost[] = [
     author: 'Tecnoglance Drone Practice',
     imageSrc: '/assets/Post/Frame 101.webp',
     linkedinUrl: 'https://www.linkedin.com/company/tecnoglance-consulting-pvt-ltd/',
+    showOnHome: true,
   },
   {
     id: '4',

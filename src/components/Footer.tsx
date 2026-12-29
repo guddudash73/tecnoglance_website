@@ -44,6 +44,7 @@ const SOCIAL_ICONS: Record<'linkedin' | 'facebook' | 'instagram' | 'twitter', Re
 
 const COMPANY_LINKS = [
   { label: 'About us', href: '/about' },
+  { label: 'Our work', href: '/work' },
   { label: 'Products', href: '/#products' },
   { label: 'Blog', href: '/blog' },
   { label: 'Media', href: '/media' },
@@ -52,13 +53,13 @@ const COMPANY_LINKS = [
 ];
 
 const KEY_SERVICE_LINKS = [
-  { label: 'Data annotation', href: '/services/data-annotation' },
-  { label: 'LiDAR services', href: '/services/lidar-services' },
-  { label: 'Mapping & navigation', href: '/services/mapping-and-navigation' },
-  { label: 'Telecommunications', href: '/services/telecommunications' },
   { label: 'Survey services', href: '/services/survey' },
-  { label: 'BIM & CAD', href: '/services/bim' },
-  { label: 'AI product development', href: '/services/ai-product-development' },
+  { label: 'LiDAR services', href: '/services/lidar-services' },
+  { label: 'BIM services', href: '/services/bim' },
+  { label: 'Telecommunications', href: '/services/telecommunications' },
+  { label: 'Data annotation', href: '/services/data-annotation' },
+  { label: 'Software development', href: '/services/software-development' },
+  { label: 'AI automation & agentic systems', href: '/services/ai-product-development' },
 ];
 
 export const Footer: React.FC = () => {
@@ -147,7 +148,7 @@ export const Footer: React.FC = () => {
                 ))}
                 <li className="pt-1">
                   <Link
-                    href="/services"
+                    href="/#services"
                     className="font-mono text-xs font-semibold text-[#366684] transition-colors hover:text-[#DB8D53]"
                   >
                     All services →

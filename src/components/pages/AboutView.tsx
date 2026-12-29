@@ -11,6 +11,7 @@ const GlobalReachMap = dynamic(() => import('../GlobalReachMap').then(m => m.Glo
 import { ContactBanner } from '../ContactBanner';
 import { SteelRail } from '../ui';
 import { getAboutData, getServices } from '../../lib/cms';
+import { safeImageSrc } from '../../lib/utils';
 
 const ABOUT_DATA = getAboutData();
 const EXPERTISE_LINKS = getServices().map((s) => ({
@@ -36,7 +37,7 @@ export const AboutView: React.FC = () => {
           </>
         }
         title="Technical expertise, lasting partnerships."
-        subtitle="Based in Bhubaneswar, Odisha, Tecnoglance Consulting Pvt. Ltd. builds tailored GIS, LiDAR, and software solutions for clients worldwide."
+        subtitle="Established in 2016. An ISO-certified, NSIC-registered engineering, geospatial, and software company with 200+ professionals serving clients worldwide."
         primaryCta={{ label: 'Explore our mission', scrollTo: 'mission' }}
         imageSrc="/assets/generated/industry-urban.webp"
         imageAlt="Urban mapping imagery"
@@ -55,8 +56,8 @@ export const AboutView: React.FC = () => {
               <h2 className="font-display text-[#1D394B]">Built on experience.</h2>
               <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs font-medium text-[#64748B]">
                 <span>Est. 2016</span>
-                <span>Bhubaneswar</span>
-                <span>Global delivery</span>
+                <span>MSME &amp; NSIC</span>
+                <span>4× ISO Certified</span>
               </div>
             </div>
 
@@ -69,16 +70,16 @@ export const AboutView: React.FC = () => {
 
             <div className="border-t border-[var(--tc-line-color)] pt-6 md:border-l md:border-t-0 md:pl-6 md:pt-0">
               <div className="font-display text-4xl font-semibold text-[#366684] tabular-nums">
-                100+
+                200+
               </div>
-              <div className="mt-1.5 text-sm text-[#475569]">Clients served</div>
+              <div className="mt-1.5 text-sm text-[#475569]">In-house professionals</div>
             </div>
 
             <div className="border-t border-[var(--tc-line-color)] pt-6 md:border-l md:border-t-0 md:pl-6 md:pt-0">
               <div className="font-display text-4xl font-semibold text-[#366684] tabular-nums">
-                8+
+                50+
               </div>
-              <div className="mt-1.5 text-sm text-[#475569]">Industry domains</div>
+              <div className="mt-1.5 text-sm text-[#475569]">Active clients worldwide</div>
             </div>
           </Reveal>
         </div>
@@ -103,15 +104,16 @@ export const AboutView: React.FC = () => {
             <Reveal delay={0.08} className="flex flex-col justify-between lg:col-span-5">
               <div className="px-5 py-10 md:px-7 md:py-12 lg:px-9 lg:py-12">
                 <h2 className="tc-hash-heading font-display text-[#1D394B]">
-                  A Bhubaneswar team working worldwide.
+                  One multidisciplinary team, working worldwide.
                 </h2>
                 <p className="mt-4 text-sm leading-relaxed text-[#475569] md:text-[15px]">
-                  Tecnoglance Consulting Pvt. Ltd. is a privately held IT and geospatial services
-                  company based in Bhubaneswar, Odisha.
+                  Tecnoglance Consulting Pvt. Ltd. (TCPL) is an ISO-certified, MSME (Udyam) and
+                  NSIC registered geospatial, engineering, and software company.
                 </p>
                 <p className="mt-3 text-sm leading-relaxed text-[#475569] md:text-[15px]">
-                  Our specialists work across mapping, LiDAR, engineering design, and software
-                  development, tailoring the work to the data and decisions each client needs.
+                  With 200+ specialists across disciplines, we support government agencies, PSUs,
+                  private enterprises, and international clients across Survey, LiDAR, BIM,
+                  Telecom Engineering, GIS Mapping, Data Annotation, and Software.
                 </p>
               </div>
 
@@ -146,12 +148,12 @@ export const AboutView: React.FC = () => {
                 Technology that meets real project needs.
               </h2>
               <p className="mt-2.5 text-sm leading-relaxed text-[#475569] md:text-[15px]">
-                Our IT and geospatial teams help clients put complex data to work across 11 core
-                services.
+                Our engineering and geospatial teams put complex field and spatial data to work
+                across {EXPERTISE_LINKS.length} core services.
               </p>
             </div>
             <Link
-              href="/services"
+              href="/#services"
               className="inline-flex shrink-0 items-center gap-2 bg-[#34637D] px-5 py-3 text-sm font-medium text-white transition-colors hover:bg-[#1D394B]"
             >
               <span>Explore our services</span>
@@ -169,30 +171,30 @@ export const AboutView: React.FC = () => {
                   from first survey capture through automated workflows and final delivery.
                 </p>
                 <p className="mt-4 text-sm leading-relaxed text-[#475569] md:text-[15px]">
-                  From our office in Infocity, Bhubaneswar, civil engineers, GIS analysts, drone
-                  surveyors, and software builders work side-by-side — ensuring clean topology,
-                  clear communication, and dependable handovers.
+                  Our civil engineers, GIS analysts, drone surveyors, and software builders work
+                  side by side, ensuring clean topology, clear communication, and dependable
+                  handovers.
                 </p>
               </div>
 
               <div className="grid grid-cols-3 border-t border-[var(--tc-line-color)]">
                 <div className="px-4 py-5 md:px-6 lg:px-7">
                   <div className="font-display text-2xl font-semibold text-[#366684] tabular-nums">
-                    11
+                    {EXPERTISE_LINKS.length}
                   </div>
                   <div className="mt-1 text-xs text-[#64748B]">Service areas</div>
                 </div>
                 <div className="border-l border-[var(--tc-line-color)] px-4 py-5 md:px-6 lg:px-7">
                   <div className="font-display text-2xl font-semibold text-[#366684] tabular-nums">
-                    24/7
+                    50+
                   </div>
-                  <div className="mt-1 text-xs text-[#64748B]">Client support</div>
+                  <div className="mt-1 text-xs text-[#64748B]">Active clients</div>
                 </div>
                 <div className="border-l border-[var(--tc-line-color)] px-4 py-5 md:px-6 lg:px-7">
                   <div className="font-display text-2xl font-semibold text-[#366684] tabular-nums">
-                    99.5%
+                    4× ISO
                   </div>
-                  <div className="mt-1 text-xs text-[#64748B]">QA benchmark</div>
+                  <div className="mt-1 text-xs text-[#64748B]">Certified QMS/ISMS</div>
                 </div>
               </div>
             </Reveal>
@@ -216,10 +218,14 @@ export const AboutView: React.FC = () => {
                     <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-[#94A3B8] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#D78B51]" />
                   </Link>
                 ))}
-                {/* Balanced 12th cell closing the 2×6 matrix cleanly */}
+                {/* Balanced closing cell spanning full row when service count is even */}
                 <Link
-                  href="/services"
-                  className="group flex items-center justify-between border-t border-[var(--tc-line-color)] bg-[#34637D] px-5 py-4 text-sm font-semibold text-white transition-colors hover:bg-[#1D394B] sm:border-l sm:border-[var(--tc-line-color)] md:px-7 lg:px-8"
+                  href="/#services"
+                  className={`group flex items-center justify-between border-t border-[var(--tc-line-color)] bg-[#34637D] px-5 py-4 text-sm font-semibold text-white transition-colors hover:bg-[#1D394B] md:px-7 lg:px-8 ${
+                    EXPERTISE_LINKS.length % 2 === 0
+                      ? 'sm:col-span-2'
+                      : 'sm:border-l sm:border-[var(--tc-line-color)]'
+                  }`}
                 >
                   <span>View all services</span>
                   <ArrowUpRight className="h-3.5 w-3.5 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -257,7 +263,7 @@ export const AboutView: React.FC = () => {
                   >
                     <div className="tc-media-frame aspect-[16/10]">
                       <img
-                        src={encodeURI(item.imageSrc)}
+                        src={safeImageSrc(item.imageSrc)}
                         alt={item.title}
                         loading="lazy"
                         className="transition-transform duration-500 ease-out group-hover:scale-[1.03]"
@@ -333,7 +339,96 @@ export const AboutView: React.FC = () => {
       {/* 06 / HEAD OFFICE & PROJECT REACH — Pinned Full-Screen Map -> Extreme Left */}
       <GlobalReachMap />
 
-      {/* 07 / COMPANY REGISTRATION — Unified Header + Flush 3-Col Hairline Table */}
+      {/* 07 / CERTIFICATIONS, TOOLS & REGISTRATION */}
+      <section
+        id="certifications"
+        className="overflow-x-clip border-t border-[var(--tc-line-color)] bg-white"
+      >
+        <div data-rail="all" data-line="inset" className="tc-band tc-section-header">
+          <Reveal>
+            <h2 className="tc-hash-heading font-display text-[#1D394B]">
+              Certifications &amp; compliance.
+            </h2>
+            <p className="mt-2.5 text-sm leading-relaxed text-[#475569] md:text-[15px]">
+              Validated through internationally recognized ISO management frameworks and Government
+              of India registrations.
+            </p>
+          </Reveal>
+        </div>
+
+        <div data-rail="all" className="tc-band">
+          <Reveal className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
+            {[
+              { code: 'ISO 9001:2015', title: 'Quality Management System', desc: 'Geospatial, GIS, LiDAR, drone survey, BIM, telecom & software delivery.' },
+              { code: 'ISO/IEC 27001:2022', title: 'Information Security (ISMS)', desc: 'Strict confidentiality, access control & secure data handling.' },
+              { code: 'ISO/IEC 20000-1:2018', title: 'IT Service Management', desc: 'Repeatable IT-enabled delivery, SLA tracking & service governance.' },
+              { code: 'ISO 14001:2015', title: 'Environmental Management', desc: 'Responsible field survey, GIS & infrastructure operations.' },
+              { code: 'MSME / Udyam', title: 'UDYAM-OD-19-0014109', desc: 'Government of India Micro, Small & Medium Enterprise registration.' },
+              { code: 'NSIC Certified', title: 'National Small Industries Corp.', desc: 'Registered enterprise supporting government & PSU engagements.' },
+            ].map((cert, idx) => (
+              <div
+                key={cert.code}
+                className={`px-5 py-7 md:px-7 md:py-8 lg:px-9 ${
+                  idx > 0 ? 'border-t border-[var(--tc-line-color)]' : ''
+                } ${idx >= 2 ? 'sm:border-t' : 'sm:border-t-0'} ${
+                  idx >= 3 ? 'lg:border-t' : 'lg:border-t-0'
+                } ${idx % 2 === 1 ? 'sm:border-l sm:border-[var(--tc-line-color)]' : ''} ${
+                  idx % 3 !== 0 ? 'lg:border-l lg:border-[var(--tc-line-color)]' : 'lg:border-l-0'
+                }`}
+              >
+                <p className="font-mono text-[11px] font-semibold tracking-[0.06em] text-[#D78B51] uppercase">
+                  {cert.code}
+                </p>
+                <p className="mt-2 font-display text-base font-semibold text-[#1D394B]">
+                  {cert.title}
+                </p>
+                <p className="mt-1.5 text-sm leading-relaxed text-[#475569]">{cert.desc}</p>
+              </div>
+            ))}
+          </Reveal>
+        </div>
+
+        <div data-rail="all" className="tc-band border-t border-[var(--tc-line-color)] px-5 py-8 md:px-7 md:py-10 lg:px-9">
+          <Reveal>
+            <p className="text-[11px] font-medium tracking-[0.06em] text-[#64748B] uppercase">
+              Licensed software &amp; engineering toolchain
+            </p>
+            <div className="mt-4 flex flex-wrap gap-2">
+              {[
+                'TerraScan',
+                'Spatix',
+                'Bentley MicroStation',
+                'PLS-CADD',
+                'AutoCAD',
+                'Autodesk Civil 3D',
+                'OpenRoads Designer',
+                'Esri ArcGIS',
+                'QGIS',
+                'Global Mapper',
+                'Agisoft Metashape',
+                'Pix4D',
+                'O-Calc',
+                'PoleForeman',
+                'IKE',
+                'Katapult',
+                '3-GIS',
+                'ARAMIS',
+                'FROGS',
+                'Visio',
+              ].map((tool) => (
+                <span
+                  key={tool}
+                  className="border border-[var(--tc-line-color)] bg-[#F8FAFC] px-3 py-1 font-mono text-xs text-[#1D394B]"
+                >
+                  {tool}
+                </span>
+              ))}
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* 08 / COMPANY REGISTRATION — Unified Header + Flush 3-Col Hairline Table */}
       <section
         id="registration"
         className="overflow-x-clip border-t border-[var(--tc-line-color)] bg-white"

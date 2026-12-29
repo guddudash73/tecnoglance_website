@@ -2,7 +2,12 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { ProductDetailView } from '../../../components/pages/ProductDetailView';
 import { getProducts } from '../../../lib/cms';
-import { createPageMetadata } from '../../../lib/seo';
+import {
+  createPageMetadata,
+  getBreadcrumbJsonLd,
+  getSoftwareAppJsonLd,
+  safeJsonLd,
+} from '../../../lib/seo';
 
 export function generateStaticParams() {
   return getProducts().map((product) => ({
@@ -38,5 +43,22 @@ export default async function ProductDetailPage({
   const product = allProducts.find((item) => item.slug === slug);
   if (!product) notFound();
   const otherProducts = allProducts.filter((item) => item.slug !== product.slug);
-  return <ProductDetailView product={product} otherProducts={otherProducts} />;
+  const appJsonLd = getSoftwareAppJsonLd(product);
+  const breadcrumbJsonLd = getBreadcrumbJsonLd([
+    { name: 'Home', path: '/' },
+    { name: product.name, path: `/products/${product.slug}` },
+  ]);
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(appJsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(breadcrumbJsonLd) }}
+      />
+      <ProductDetailView product={product} otherProducts={otherProducts} />
+    </>
+  );
 }
