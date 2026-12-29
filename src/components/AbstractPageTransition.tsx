@@ -41,19 +41,7 @@ export const PageOpeningCurtain: React.FC = () => {
 
 export const PageTransitionShell: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const pathname = usePathname();
-
-  return (
-    <AnimatePresence initial={false}>
-      <motion.div
-        key={pathname}
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
-      >
-        {children}
-      </motion.div>
-    </AnimatePresence>
-  );
+  return <div key={pathname}>{children}</div>;
 };
 
 interface RevealProps {

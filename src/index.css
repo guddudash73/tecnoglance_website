@@ -326,6 +326,38 @@ button.rounded-\[5px\] {
   --tc-hatch-color: rgba(29, 57, 75, 0.08);
 }
 
+/* Atomic Page-Ready Loading Curtain (Light & Dark Mode) */
+.tc-ready-curtain {
+  background: #ffffff;
+}
+html.dark .tc-ready-curtain {
+  background: #111113;
+}
+.tc-ready-label {
+  color: #475569;
+}
+html.dark .tc-ready-label {
+  color: #cbd5e1;
+}
+.tc-ready-track {
+  background: #e2e8f0;
+}
+html.dark .tc-ready-track {
+  background: rgba(255, 255, 255, 0.14);
+}
+.tc-ready-bar {
+  background: linear-gradient(90deg, #34637d 0%, #d78b51 100%);
+  animation: tc-ready-slide 0.95s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+@keyframes tc-ready-slide {
+  0% {
+    transform: translateX(-110%);
+  }
+  100% {
+    transform: translateX(210%);
+  }
+}
+
 html.dark {
   --tc-line-color: rgba(255, 255, 255, 0.11);
   --tc-rail-color: var(--tc-line-color);

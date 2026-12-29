@@ -112,9 +112,9 @@ export const InnerPageHero: React.FC<InnerPageHeroProps> = ({
             </Reveal>
           </div>
 
-          {/* Right Framed Visual Column — Fixed Uniform Responsive Height */}
+          {/* Right Framed Visual Column — Fixed Uniform Responsive Height (appears together with copy!) */}
           <div className="p-0 lg:col-span-5">
-            <Reveal trigger="mount" delay={0.08} className="h-full">
+            <Reveal trigger="mount" className="h-full">
               <div className="relative h-[220px] w-full overflow-hidden bg-[#1D394B] sm:h-[300px] lg:h-[496px]">
                 <img
                   ref={imgRef}

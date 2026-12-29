@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import { Inter, Geist_Mono } from 'next/font/google';
 import { SmoothScrollProvider } from '../components/SmoothScrollProvider';
 import { PageTransitionShell } from '../components/AbstractPageTransition';
+import { PageReadyLoader } from '../components/PageReadyLoader';
 import { Navbar } from '../components/Navbar';
 import { Footer } from '../components/Footer';
 import { getSiteConfig, resolveAssetUrl } from '../lib/cms';
@@ -137,6 +138,7 @@ export default function RootLayout({
 
           <div className="flex min-h-screen flex-col">
             <Navbar />
+            <PageReadyLoader />
             <main className="flex-1">
               <PageTransitionShell>{children}</PageTransitionShell>
             </main>
