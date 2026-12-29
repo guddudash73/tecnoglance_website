@@ -138,12 +138,14 @@ export const PageReadyLoader: React.FC = () => {
     };
   }, []);
 
-  // Atomic above-the-fold image readiness barrier on cold load & route changes
+  // Atomic above-the-fold image readiness barrier on client-side route changes
+  // (Initial cold load is handled instantaneously from byte 1 by #tc-initial-curtain in layout.tsx.)
   useEffect(() => {
     const id = ++runIdRef.current;
     const cold = firstRunRef.current;
     firstRunRef.current = false;
     setIsInitial(cold);
+    if (cold) return;
 
     let fadeTimer: number | undefined;
     let maxTimer: number | undefined;

@@ -6,6 +6,9 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   trailingSlash: false,
   allowedDevOrigins: ['192.168.0.136'],
+  experimental: {
+    inlineCss: true,
+  },
   images: {
     unoptimized: true,
   },

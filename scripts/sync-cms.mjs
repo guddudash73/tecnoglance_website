@@ -143,7 +143,7 @@ async function downloadTraceImage(remoteUrl, destPath) {
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
 
     const ctype = (res.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
-    if (!ALLOWED_IMG_MIMES.has(ctype)) {
+    if (ctype && !ALLOWED_IMG_MIMES.has(ctype)) {
       throw new Error(`Unexpected content-type "${ctype}"`);
     }
 
@@ -157,6 +157,11 @@ async function downloadTraceImage(remoteUrl, destPath) {
       throw new Error(`Invalid downloaded size (${buf.length} bytes)`);
     }
 
+    // Verify real image magic bytes (safer than trusting HTTP headers alone)
+    if (!isValidImageBytes(buf, path.extname(destPath).toLowerCase())) {
+      throw new Error(`File signature does not match valid image format`);
+    }
+
     fs.mkdirSync(path.dirname(destPath), { recursive: true });
     const tmp = `${destPath}.tmp`;
     fs.writeFileSync(tmp, buf);
@@ -164,6 +169,28 @@ async function downloadTraceImage(remoteUrl, destPath) {
   } finally {
     clearTimeout(timer);
   }
+}
+
+function isValidImageBytes(buf, ext) {
+  if (buf.length < 12) return false;
+  if (ext === '.webp') {
+    return (
+      buf.toString('ascii', 0, 4) === 'RIFF' &&
+      buf.toString('ascii', 8, 12) === 'WEBP'
+    );
+  }
+  if (ext === '.png') {
+    return (
+      buf[0] === 0x89 &&
+      buf[1] === 0x50 &&
+      buf[2] === 0x4e &&
+      buf[3] === 0x47
+    );
+  }
+  if (ext === '.jpg' || ext === '.jpeg') {
+    return buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff;
+  }
+  return false;
 }
 
 function pruneStaleFiles(dir, keepAbsPaths) {
