@@ -195,6 +195,10 @@ export function getHomeData(): HomeData {
       Array.isArray(h.heroHighlightWords) && h.heroHighlightWords.length > 0
         ? h.heroHighlightWords
         : DEFAULT_HOME_DATA.heroHighlightWords,
+    marqueeHeading:
+      typeof h.marqueeHeading === 'string' && h.marqueeHeading.trim()
+        ? h.marqueeHeading.trim()
+        : DEFAULT_HOME_DATA.marqueeHeading,
     servicesHeading:
       typeof h.servicesHeading === 'string' && h.servicesHeading.trim()
         ? h.servicesHeading.trim()

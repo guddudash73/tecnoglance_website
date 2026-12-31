@@ -131,6 +131,10 @@ const BLOG_GRID_COLS =
     : HOME_BLOG_POSTS.length === 2
       ? 'grid-cols-1 md:grid-cols-2'
       : 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3';
+const MARQUEE_HEADING =
+  HOME_DATA.marqueeHeading ||
+  'Trusted by 50+ active government, PSU, enterprise, and international teams.';
+const MARQUEE_PARTS = MARQUEE_HEADING.split(/(\b\d+\+|\b\d+%)/g);
 const CLIENT_LOGOS = HOME_DATA.clientLogos;
 const TESTIMONIALS = HOME_DATA.testimonials;
 const HERO_SLIDES = HOME_DATA.heroSlides;
@@ -603,8 +607,15 @@ export const HomeView: React.FC = () => {
           <Reveal className="grid grid-cols-1 items-center gap-4 lg:grid-cols-12 lg:gap-6">
             <div className="lg:col-span-5">
               <p className="text-sm font-semibold leading-snug text-[#1D394B] md:text-[15px]">
-                Trusted by <span className="text-[#366684]">50+</span> active government, PSU,
-                enterprise, and international teams.
+                {MARQUEE_PARTS.map((part, idx) =>
+                  /^\d+\+$|^\d+%$/.test(part) ? (
+                    <span key={idx} className="text-[#366684]">
+                      {part}
+                    </span>
+                  ) : (
+                    <React.Fragment key={idx}>{part}</React.Fragment>
+                  )
+                )}
               </p>
             </div>
 
@@ -615,25 +626,11 @@ export const HomeView: React.FC = () => {
                     <div
                       key={`${client.name}-${idx}`}
                       aria-hidden={idx >= CLIENT_LOGOS.length}
-                      className="flex shrink-0 items-center gap-2.5 text-[#1D394B]/70 transition-colors hover:text-[#1D394B]"
+                      className="flex shrink-0 items-center text-[#1D394B] opacity-75 transition-opacity hover:opacity-100"
                     >
-                      {client.logoUrl ? (
-                        <img
-                          src={client.logoUrl}
-                          alt={client.name}
-                          className="h-7 w-auto object-contain"
-                          loading="lazy"
-                        />
-                      ) : (
-                        <>
-                          <span className="font-display text-lg font-semibold tracking-tight whitespace-nowrap">
-                            {client.name}
-                          </span>
-                          <span className="rounded-full border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-0.5 font-mono text-[10px] text-[#64748B]">
-                            {client.sector}
-                          </span>
-                        </>
-                      )}
+                      <span className="font-display text-lg font-semibold tracking-tight whitespace-nowrap">
+                        {client.name}
+                      </span>
                     </div>
                   ))}
                 </div>

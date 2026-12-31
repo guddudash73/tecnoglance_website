@@ -23,7 +23,7 @@ export interface SelectedProject {
 export interface ClientLogo {
   id?: string;
   name: string;
-  sector: string;
+  sector?: string;
   logoUrl?: string;
   isVisible?: boolean;
   sortOrder?: number;
@@ -55,6 +55,7 @@ export interface CompanyFact {
 
 export interface HomeData {
   heroHighlightWords: string[];
+  marqueeHeading?: string;
   servicesHeading?: string;
   servicesSubheading?: string;
   heroSlides: HeroSlide[];
@@ -75,6 +76,8 @@ export interface HomeData {
 
 export const DEFAULT_HOME_DATA: HomeData = {
   heroHighlightWords: ['impact.', 'insight.', 'action.', 'results.'],
+  marqueeHeading:
+    'Trusted by 50+ active government, PSU, enterprise, and international teams.',
   servicesHeading: 'Services built for real-world scale.',
   servicesSubheading:
     'Geospatial, survey, BIM, telecom, AI, and software services for every stage of your project, handled by dedicated analysts and engineers under one roof.',
@@ -140,16 +143,16 @@ export const DEFAULT_HOME_DATA: HomeData = {
     },
   ],
   clientLogos: [
-    { name: 'ISO 9001:2015', sector: 'Quality', isVisible: true, sortOrder: 1 },
-    { name: 'ISO/IEC 27001:2022', sector: 'Security', isVisible: true, sortOrder: 2 },
-    { name: 'ISO/IEC 20000-1:2018', sector: 'ITSM', isVisible: true, sortOrder: 3 },
-    { name: 'ISO 14001:2015', sector: 'Environment', isVisible: true, sortOrder: 4 },
-    { name: 'MSME / Udyam', sector: 'Registered', isVisible: true, sortOrder: 5 },
-    { name: 'NSIC', sector: 'Certified', isVisible: true, sortOrder: 6 },
-    { name: 'Telecom & Utilities', sector: 'OSP / FTTx', isVisible: true, sortOrder: 7 },
-    { name: 'Mining & Bulk Stock', sector: 'ETS / UAV', isVisible: true, sortOrder: 8 },
-    { name: 'Railways & Bridges', sector: 'Inspection', isVisible: true, sortOrder: 9 },
-    { name: 'Government & PSUs', sector: 'GIS / Survey', isVisible: true, sortOrder: 10 },
+    { name: 'Government & PSUs', isVisible: true, sortOrder: 1 },
+    { name: 'Power & Grid Utilities', isVisible: true, sortOrder: 2 },
+    { name: 'Telecom Carriers', isVisible: true, sortOrder: 3 },
+    { name: 'Infrastructure & Mobility', isVisible: true, sortOrder: 4 },
+    { name: 'AI & Robotics Teams', isVisible: true, sortOrder: 5 },
+    { name: 'Enterprise SaaS & ERPs', isVisible: true, sortOrder: 6 },
+    { name: 'Healthcare & MedTech', isVisible: true, sortOrder: 7 },
+    { name: 'Retail & FinTech Ops', isVisible: true, sortOrder: 8 },
+    { name: 'AgriTech & Land Systems', isVisible: true, sortOrder: 9 },
+    { name: 'Global Engineering Teams', isVisible: true, sortOrder: 10 },
   ],
   testimonials: [
     {
