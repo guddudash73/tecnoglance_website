@@ -78,9 +78,9 @@ export const NewYearHeroGreeting: React.FC<NewYearHeroGreetingProps> = ({ isDark
   };
 
   return (
-    <div className="relative flex w-full max-w-[540px] flex-col items-end text-right select-none">
+    <div className="relative flex w-full max-w-[540px] flex-col items-start text-left select-none lg:items-end lg:text-right">
       {/* Celebratory firework starburst & sparkler burst on click */}
-      <div className="pointer-events-none fixed inset-0 overflow-visible lg:absolute lg:inset-0">
+      <div className="pointer-events-none absolute inset-0 overflow-visible">
         {sparks.map((s) => (
           <span
             key={s.id}
@@ -143,21 +143,21 @@ export const NewYearHeroGreeting: React.FC<NewYearHeroGreetingProps> = ({ isDark
         data-no-snow="true"
         onClick={triggerFireworkBurst}
         aria-label="Happy New Year 2027 greeting — click for celebratory fireworks"
-        className="group relative flex w-full cursor-pointer flex-col items-end bg-transparent px-0 py-0 text-right focus:outline-none"
+        className="group relative flex w-full cursor-pointer flex-col items-start bg-transparent px-0 py-0 text-left focus:outline-none lg:items-end lg:text-right"
       >
-        <div className="flex flex-wrap items-baseline justify-end gap-x-3 gap-y-0.5">
-          <span className="tc-ny-title-gradient pr-1 text-[34px] font-bold leading-[1.15] tracking-[-0.01em] sm:text-[42px] xl:text-[46px]">
+        <div className="flex flex-wrap items-baseline justify-start gap-x-2.5 gap-y-0.5 lg:justify-end lg:gap-x-3">
+          <span className="tc-ny-title-gradient pr-1 text-[29px] font-bold leading-[1.15] tracking-[-0.01em] sm:text-[40px] xl:text-[46px]">
             Happy New Year
           </span>
           <span
-            className="tc-ny-year-font text-[24px] font-bold tracking-[0.01em] text-[#b45309] sm:text-[28px] xl:text-[31px]"
+            className="tc-ny-year-font text-[21px] font-bold tracking-[0.01em] text-[#b45309] sm:text-[27px] xl:text-[31px]"
             style={{ color: isDark ? '#fbbf24' : '#b45309' }}
           >
             2027
           </span>
         </div>
 
-        <div className="mt-2 min-h-[2.6em] max-w-[500px]">
+        <div className="mt-1.5 min-h-[2.4em] max-w-[500px] sm:mt-2 sm:min-h-[2.6em]">
           <AnimatePresence mode="wait">
             <motion.p
               key={quoteIdx}
@@ -165,7 +165,7 @@ export const NewYearHeroGreeting: React.FC<NewYearHeroGreetingProps> = ({ isDark
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -5 }}
               transition={{ duration: 0.42, ease: 'easeOut' }}
-              className="tc-ny-quote text-[13.5px] font-normal leading-relaxed sm:text-[14.5px]"
+              className="tc-ny-quote text-[12.5px] font-normal leading-relaxed sm:text-[14.5px]"
             >
               <span className="block lg:whitespace-nowrap">{NEW_YEAR_QUOTES[quoteIdx][0]}</span>
               <span className="block lg:whitespace-nowrap">{NEW_YEAR_QUOTES[quoteIdx][1]}</span>

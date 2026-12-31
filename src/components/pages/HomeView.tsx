@@ -372,7 +372,13 @@ export const HomeView: React.FC = () => {
           )}
         </div>
 
-        <div className="tc-container-aligned pointer-events-none relative z-10 flex flex-col pt-32 pb-12 sm:pt-32 sm:pb-12 md:pt-36 md:pb-14 lg:block lg:h-full lg:pb-0 lg:pt-[clamp(112px,17svh,184px)]">
+        <div
+          className={`tc-container-aligned pointer-events-none relative z-10 flex flex-col ${
+            IS_CHRISTMAS_THEME || IS_NEW_YEAR_THEME
+              ? 'pt-24 pb-3 sm:pt-32 sm:pb-6 md:pt-36 md:pb-8'
+              : 'pt-32 pb-12 sm:pt-32 sm:pb-12 md:pt-36 md:pb-14'
+          } lg:block lg:h-full lg:pb-0 lg:pt-[clamp(112px,17svh,184px)]`}
+        >
           <Reveal trigger="mount" className="pointer-events-auto shrink-0 lg:w-[44%] lg:max-w-[500px]">
 
             <h1 className="tc-hero-h1 font-display">
@@ -384,7 +390,7 @@ export const HomeView: React.FC = () => {
               </span>
             </h1>
 
-            <p className="mt-5 max-w-[440px] text-base leading-relaxed text-[#475569] sm:mt-6 md:text-[17px]">
+            <p className="mt-4 max-w-[440px] text-base leading-relaxed text-[#475569] sm:mt-6 md:text-[17px]">
               Precision{' '}
               <strong className="font-semibold text-[#1D394B]">geospatial</strong>,{' '}
               <strong className="font-semibold text-[#1D394B]">LiDAR</strong>,{' '}
@@ -413,10 +419,15 @@ export const HomeView: React.FC = () => {
           </Reveal>
         </div>
 
-        {/* Mobile & Tablet Christmas greeting cleanly placed above hero card */}
+        {/* Mobile & Tablet Seasonal greeting cleanly placed above hero card */}
         {IS_CHRISTMAS_THEME && (
-          <div className="relative z-20 px-5 pb-5 pt-2 sm:px-8 lg:hidden">
+          <div className="tc-container-aligned relative z-20 pb-4 pt-1 sm:pb-5 sm:pt-2 lg:hidden">
             <ChristmasHeroGreeting isDark={isDark} />
+          </div>
+        )}
+        {IS_NEW_YEAR_THEME && (
+          <div className="tc-container-aligned relative z-20 pb-4 pt-1 sm:pb-5 sm:pt-2 lg:hidden">
+            <NewYearHeroGreeting isDark={isDark} />
           </div>
         )}
 
