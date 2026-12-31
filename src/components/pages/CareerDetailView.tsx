@@ -78,7 +78,6 @@ export const CareerDetailView: React.FC = () => {
 
   const specRows: { label: string; value: string }[] = job
     ? [
-        ...(job.team ? [{ label: 'Department', value: job.team }] : []),
         ...(job.designation ? [{ label: 'Designation', value: job.designation }] : []),
         ...(job.jobType ? [{ label: 'Employment type', value: job.jobType }] : []),
         ...(job.location ? [{ label: 'Location', value: job.location }] : []),
@@ -143,19 +142,13 @@ export const CareerDetailView: React.FC = () => {
             <div className="mt-6 flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
               <div className="max-w-3xl">
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-medium text-[#64748B]">
-                  <span className="font-semibold tracking-[0.08em] text-[#D78B51] uppercase">
-                    {job.team}
-                  </span>
                   {job.jobType && (
-                    <>
-                      <span aria-hidden="true">·</span>
-                      <span className="inline-flex items-center gap-1">
-                        <Briefcase className="h-3.5 w-3.5" />
-                        {job.jobType}
-                      </span>
-                    </>
+                    <span className="inline-flex items-center gap-1">
+                      <Briefcase className="h-3.5 w-3.5" />
+                      {job.jobType}
+                    </span>
                   )}
-                  <span aria-hidden="true">·</span>
+                  {job.jobType && <span aria-hidden="true">·</span>}
                   <span className="inline-flex items-center gap-1">
                     <MapPin className="h-3.5 w-3.5" />
                     {job.location}

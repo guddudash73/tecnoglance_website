@@ -75,6 +75,8 @@ const ALLOWED_HTML_TAGS = new Set([
   'em',
   'i',
   'u',
+  's',
+  'del',
   'h1',
   'h2',
   'h3',
@@ -110,6 +112,15 @@ function serializeCleanNode(node: Node): string {
   el.childNodes.forEach((child) => {
     inner += serializeCleanNode(child);
   });
+  if (tag === 'span') {
+    const style = (el.getAttribute('style') ?? '').toLowerCase();
+    let wrapped = inner;
+    if (/font-weight\s*:\s*(bold|bolder|[6-9]00)/.test(style)) wrapped = `<strong>${wrapped}</strong>`;
+    if (/font-style\s*:\s*italic/.test(style)) wrapped = `<em>${wrapped}</em>`;
+    if (/text-decoration(?:-line)?\s*:[^;]*underline/.test(style)) wrapped = `<u>${wrapped}</u>`;
+    if (/text-decoration(?:-line)?\s*:[^;]*line-through/.test(style)) wrapped = `<s>${wrapped}</s>`;
+    return wrapped;
+  }
   if (!ALLOWED_HTML_TAGS.has(tag)) {
     return inner;
   }

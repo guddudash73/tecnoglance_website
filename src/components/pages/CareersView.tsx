@@ -127,19 +127,13 @@ export const CareersView: React.FC = () => {
                   >
                     <div className="max-w-xl">
                       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-medium text-[#64748B]">
-                        <span className="font-semibold tracking-[0.06em] text-[#D78B51] uppercase">
-                          {item.team}
-                        </span>
                         {item.jobType && (
-                          <>
-                            <span aria-hidden="true">·</span>
-                            <span className="inline-flex items-center gap-1">
-                              <Briefcase className="h-3.5 w-3.5" />
-                              {item.jobType}
-                            </span>
-                          </>
+                          <span className="inline-flex items-center gap-1">
+                            <Briefcase className="h-3.5 w-3.5" />
+                            {item.jobType}
+                          </span>
                         )}
-                        <span aria-hidden="true">·</span>
+                        {item.jobType && <span aria-hidden="true">·</span>}
                         <span className="inline-flex items-center gap-1">
                           <MapPin className="h-3.5 w-3.5" />
                           {item.location}
