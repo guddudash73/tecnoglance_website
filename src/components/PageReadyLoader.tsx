@@ -106,6 +106,7 @@ function waitForImageReady(img: HTMLImageElement): Promise<void> {
 export const PageReadyLoader: React.FC = () => {
   const pathname = usePathname() || '/';
   const [visible, setVisible] = useState(false);
+  const [animKey, setAnimKey] = useState(0);
   const [isSubRoute, setIsSubRoute] = useState(false);
   const runIdRef = useRef(0);
   const firstRunRef = useRef(true);
@@ -164,6 +165,7 @@ export const PageReadyLoader: React.FC = () => {
       }
 
       if (!isCold) {
+        setAnimKey((k) => k + 1);
         setVisible(true);
       }
 
@@ -187,14 +189,77 @@ export const PageReadyLoader: React.FC = () => {
 
   return (
     <div id="tc-page-loader" aria-hidden="true" className={cls || undefined}>
-      <div className="tc-pl-inner">
-        <div className="tc-pl-row">
-          <span className="tc-pl-dot" />
-          <span className="tc-pl-label">Loading</span>
+      <div key={animKey} className="tc-pl-inner">
+        <div className="tc-pl-mark">
+          {/* Top-left yellow-to-coral triangle */}
+          <svg
+            viewBox="0 0 170 215"
+            className="tc-pl-svg tc-pl-shard-top"
+            aria-hidden="true"
+          >
+            <defs>
+              <linearGradient id="tc-pl-grad-top" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stopColor="#c7ad2f" />
+                <stop offset="52%" stopColor="#d88e46" />
+                <stop offset="100%" stopColor="#ed607d" />
+              </linearGradient>
+            </defs>
+            <polygon points="0.2,0.1 168.4,0.1 82.3,45.9" fill="url(#tc-pl-grad-top)" />
+          </svg>
+
+          {/* Bottom-right slate-blue triangle */}
+          <svg
+            viewBox="0 0 170 215"
+            className="tc-pl-svg tc-pl-shard-bot"
+            aria-hidden="true"
+          >
+            <defs>
+              <linearGradient id="tc-pl-grad-bot" x1="20%" y1="100%" x2="100%" y2="0%">
+                <stop offset="0%" stopColor="#254d66" />
+                <stop offset="52%" stopColor="#38729c" />
+                <stop offset="100%" stopColor="#5593cf" />
+              </linearGradient>
+            </defs>
+            <polygon points="83.6,49.7 169.8,3.8 84.6,214.5" fill="url(#tc-pl-grad-bot)" />
+          </svg>
+
+          {/* Clipped specular light sweep running across formed logo if load continues */}
+          <svg
+            viewBox="0 0 170 215"
+            className="tc-pl-svg tc-pl-shine-layer"
+            aria-hidden="true"
+          >
+            <defs>
+              <clipPath id="tc-pl-logo-clip">
+                <polygon points="0.2,0.1 168.4,0.1 82.3,45.9" />
+                <polygon points="83.6,49.7 169.8,3.8 84.6,214.5" />
+              </clipPath>
+              <linearGradient id="tc-pl-shine-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stopColor="#ffffff" stopOpacity="0" />
+                <stop offset="28%" stopColor="#ffffff" stopOpacity="0" />
+                <stop offset="46%" stopColor="#ffffff" stopOpacity="0.62" />
+                <stop offset="50%" stopColor="#ffffff" stopOpacity="0.92" />
+                <stop offset="54%" stopColor="#ffffff" stopOpacity="0.62" />
+                <stop offset="72%" stopColor="#ffffff" stopOpacity="0" />
+                <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
+              </linearGradient>
+            </defs>
+            <g clipPath="url(#tc-pl-logo-clip)">
+              <g className="tc-pl-shine-sweep">
+                <rect
+                  x="-55"
+                  y="-60"
+                  width="120"
+                  height="340"
+                  transform="rotate(-24 5 110)"
+                  fill="url(#tc-pl-shine-grad)"
+                />
+              </g>
+            </g>
+          </svg>
         </div>
-        <div className="tc-pl-track">
-          <div className="tc-pl-bar" />
-        </div>
+
+        <span className="tc-pl-label">Loading</span>
       </div>
     </div>
   );
