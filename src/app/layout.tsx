@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Inter, Geist_Mono } from 'next/font/google';
+import { Inter, Geist_Mono, Dancing_Script, Playfair_Display } from 'next/font/google';
 import { SmoothScrollProvider } from '../components/SmoothScrollProvider';
 import { PageTransitionShell } from '../components/AbstractPageTransition';
 import { PageReadyLoader } from '../components/PageReadyLoader';
@@ -24,6 +24,20 @@ const geistMono = Geist_Mono({
   subsets: ['latin'],
   weight: ['400', '500', '600'],
   variable: '--font-geist-mono',
+  display: 'swap',
+});
+
+const dancingScript = Dancing_Script({
+  subsets: ['latin'],
+  weight: ['600', '700'],
+  variable: '--font-celebration',
+  display: 'swap',
+});
+
+const playfairDisplay = Playfair_Display({
+  subsets: ['latin'],
+  weight: ['600', '700'],
+  variable: '--font-celebration-num',
   display: 'swap',
 });
 
@@ -125,11 +139,17 @@ export default function RootLayout({
   const orgJsonLd = getOrganizationJsonLd();
   const webSiteJsonLd = getWebSiteJsonLd();
   const isChristmasTheme = SITE_CONFIG.seasonalTheme === 'christmas';
+  const isNewYearTheme = SITE_CONFIG.seasonalTheme === 'new_year';
+  const seasonalClass = isChristmasTheme
+    ? ' tc-theme-christmas'
+    : isNewYearTheme
+      ? ' tc-theme-new-year'
+      : '';
 
   return (
     <html
       lang="en"
-      className={`${inter.variable} ${geistMono.variable}${isChristmasTheme ? ' tc-theme-christmas' : ''}`}
+      className={`${inter.variable} ${geistMono.variable} ${dancingScript.variable} ${playfairDisplay.variable}${seasonalClass}`}
       suppressHydrationWarning
     >
       <head>

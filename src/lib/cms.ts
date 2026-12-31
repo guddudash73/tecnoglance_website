@@ -78,12 +78,10 @@ function visibleSorted<T extends { isVisible?: boolean; sortOrder?: number }>(it
 
 export function getSiteConfig(): SiteConfigData {
   const envTheme = process.env.NEXT_PUBLIC_SEASONAL_THEME;
-  const resolveTheme = (raw?: string): 'default' | 'christmas' =>
-    envTheme === 'christmas' || envTheme === 'default'
-      ? envTheme
-      : raw === 'christmas'
-        ? 'christmas'
-        : 'default';
+  const isValidTheme = (v?: string): v is SiteConfigData['seasonalTheme'] & string =>
+    v === 'default' || v === 'christmas' || v === 'new_year';
+  const resolveTheme = (raw?: string): 'default' | 'christmas' | 'new_year' =>
+    isValidTheme(envTheme) ? envTheme : isValidTheme(raw) ? raw : 'default';
 
   if (!isCmsActive || !snapshot.siteConfig) {
     return {

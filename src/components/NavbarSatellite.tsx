@@ -12,6 +12,66 @@ const ORBIT_DURATION_MS = 52000;
 const SPRAY_CANVAS_H = 88;
 const SPRAY_BASELINE_Y = 66; // Exact y of top-bar bottom hairline inside overlay canvas
 const MAX_DUST = 160;
+const NY_CANVAS_H = 56;
+const NY_BASELINE_Y = 38; // Exact y of bottom hairline when canvas sits at bottom-[-18px]
+const NY_CAR_H = 22;
+const NY_CAR_W = 73;
+const NY_BANNER_LEN = 66;
+const NY_BANNER_H = 16;
+const NY_WARP_PAD_Y = 7;
+
+const createNewYearBannerBuffer = (logicalW: number, logicalH: number): HTMLCanvasElement => {
+  const s = 2;
+  const buf = document.createElement('canvas');
+  buf.width = logicalW * s;
+  buf.height = logicalH * s;
+  const bctx = buf.getContext('2d');
+  if (!bctx) return buf;
+  bctx.scale(s, s);
+
+  const xTailTip = 5;
+  bctx.beginPath();
+  bctx.moveTo(xTailTip, 1.2);
+  bctx.lineTo(logicalW - 1.2, 1.2);
+  bctx.lineTo(logicalW - 1.2, logicalH - 1.2);
+  bctx.lineTo(xTailTip, logicalH - 1.2);
+  bctx.lineTo(xTailTip + 5.5, logicalH * 0.5);
+  bctx.closePath();
+
+  const fill = bctx.createLinearGradient(0, 0, 0, logicalH);
+  fill.addColorStop(0, '#fffdf7');
+  fill.addColorStop(0.5, '#fef3c7');
+  fill.addColorStop(1, '#fde68a');
+  bctx.fillStyle = fill;
+  bctx.fill();
+
+  bctx.lineWidth = 1.1;
+  bctx.strokeStyle = '#d97706';
+  bctx.stroke();
+
+  bctx.strokeStyle = 'rgba(180, 83, 9, 0.35)';
+  bctx.lineWidth = 0.65;
+  bctx.beginPath();
+  bctx.moveTo(xTailTip + 3.5, 3);
+  bctx.lineTo(logicalW - 3, 3);
+  bctx.moveTo(xTailTip + 3.5, logicalH - 3);
+  bctx.lineTo(logicalW - 3, logicalH - 3);
+  bctx.stroke();
+
+  bctx.fillStyle = '#b45309';
+  bctx.beginPath();
+  bctx.arc(logicalW - 3.6, 3.8, 0.9, 0, Math.PI * 2);
+  bctx.arc(logicalW - 3.6, logicalH - 3.8, 0.9, 0, Math.PI * 2);
+  bctx.fill();
+
+  bctx.fillStyle = '#92400e';
+  bctx.font = "700 10.5px Georgia, 'Times New Roman', serif";
+  bctx.textAlign = 'center';
+  bctx.textBaseline = 'middle';
+  bctx.fillText('2027', (logicalW + xTailTip + 2) * 0.5, logicalH * 0.5 + 0.5);
+
+  return buf;
+};
 
 interface SnowDustParticle {
   x: number;
@@ -100,6 +160,7 @@ export const NavbarSatellite: React.FC<NavbarSatelliteProps> = ({
   seasonalTheme = 'default',
 }) => {
   const isChristmas = seasonalTheme === 'christmas';
+  const isNewYear = seasonalTheme === 'new_year';
   const trackRef = useRef<HTMLDivElement>(null);
   const btnRef = useRef<HTMLButtonElement>(null);
   const sprayCanvasRef = useRef<HTMLCanvasElement>(null);
@@ -124,9 +185,30 @@ export const NavbarSatellite: React.FC<NavbarSatelliteProps> = ({
 
   useEffect(() => {
     const o = orbitRef.current;
-    const padX = isChristmas ? 72 : 42;
+    const padX = isChristmas ? 72 : isNewYear ? 92 : 42;
     const canvas = sprayCanvasRef.current;
     let dpr = 1;
+    let nyImg: HTMLImageElement | null = null;
+    let nyImgLoaded = false;
+    let nySpriteW = NY_CAR_W;
+    let nyBannerBuf: HTMLCanvasElement | null = null;
+    let nyWarpCanvas: HTMLCanvasElement | null = null;
+
+    if (isNewYear && canvas) {
+      nyBannerBuf = createNewYearBannerBuffer(NY_BANNER_LEN, NY_BANNER_H);
+      nyWarpCanvas = document.createElement('canvas');
+      nyWarpCanvas.width = (NY_BANNER_LEN + 2) * 2;
+      nyWarpCanvas.height = (NY_BANNER_H + NY_WARP_PAD_Y * 2) * 2;
+      nyImg = new window.Image();
+      nyImg.decoding = 'async';
+      nyImg.src = '/assets/seasonal/new-year-convertible.webp';
+      nyImg.onload = () => {
+        nyImgLoaded = true;
+        if (nyImg && nyImg.naturalHeight > 0) {
+          nySpriteW = Math.round(NY_CAR_H * (nyImg.naturalWidth / nyImg.naturalHeight));
+        }
+      };
+    }
 
     const rebuildDriftCache = (w: number) => {
       const stepDx = 4;
@@ -148,6 +230,10 @@ export const NavbarSatellite: React.FC<NavbarSatelliteProps> = ({
         canvas.width = Math.max(1, Math.round(o.trackWidth * dpr));
         canvas.height = Math.round(SPRAY_CANVAS_H * dpr);
         rebuildDriftCache(o.trackWidth);
+      } else if (isNewYear && canvas) {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.max(1, Math.round(o.trackWidth * dpr));
+        canvas.height = Math.round(NY_CANVAS_H * dpr);
       }
     };
     updateWidth();
@@ -166,11 +252,123 @@ export const NavbarSatellite: React.FC<NavbarSatelliteProps> = ({
       if (isChristmas) {
         const surfLift = Math.min(4.5, snowHeightAt(x) * 0.48);
         btn.style.transform = `translate3d(${x}px, ${1 - surfLift}px, 0) translate(-50%, 0%)`;
+      } else if (isNewYear) {
+        btn.style.transform = `translate3d(${x}px, 0px, 0) translate(-50%, 0%)`;
       } else {
         btn.style.transform = `translate3d(${x}px, 0px, 0) translate(-50%, 50%)`;
       }
     };
     applyTransform(o.startX);
+
+    const drawNewYearCarAndCloth = (x: number, ts: number) => {
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      const dark = isDarkRef.current;
+      const w = o.trackWidth;
+      ctx.save();
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, NY_CANVAS_H);
+
+      if (nyImgLoaded && nyImg && nyBannerBuf && nyWarpCanvas) {
+        const carLeft = x - nySpriteW * 0.5;
+        const spriteTop = NY_BASELINE_Y - NY_CAR_H;
+
+        // Subtle headlight cone in Dark Mode
+        if (dark) {
+          const noseX = carLeft + nySpriteW - 2;
+          const beamY = spriteTop + NY_CAR_H * 0.56;
+          const grad = ctx.createLinearGradient(noseX, beamY, noseX + 46, beamY + 4);
+          grad.addColorStop(0, 'rgba(254, 243, 199, 0.36)');
+          grad.addColorStop(1, 'rgba(254, 243, 199, 0)');
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.moveTo(noseX, beamY);
+          ctx.lineTo(noseX + 46, beamY - 6);
+          ctx.lineTo(noseX + 46, beamY + 9);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        // Photorealistic convertible resting tires cleanly on navbar hairline
+        ctx.drawImage(nyImg, carLeft, spriteTop, nySpriteW, NY_CAR_H);
+
+        // Two taut bridle cords to cloth leading edge
+        const mastX = carLeft - 9;
+        const mastYMid = spriteTop + NY_CAR_H * 0.44;
+        const rearX = carLeft + 2.5;
+        ctx.strokeStyle = dark ? 'rgba(203, 213, 225, 0.72)' : 'rgba(100, 116, 139, 0.78)';
+        ctx.lineWidth = 0.75;
+        ctx.beginPath();
+        ctx.moveTo(rearX, mastYMid + 0.5);
+        ctx.lineTo(mastX, mastYMid - NY_BANNER_H * 0.32);
+        ctx.moveTo(rearX, mastYMid + 2);
+        ctx.lineTo(mastX, mastYMid + NY_BANNER_H * 0.32);
+        ctx.stroke();
+
+        // Pixel-synced cloth wave + source-atop fold lighting inside offscreen warpCanvas
+        // (Guarantees ZERO grayish tint inside the transparent swallowtail tail notch!)
+        const wctx = nyWarpCanvas.getContext('2d');
+        if (wctx) {
+          const s = 2;
+          const warpW = NY_BANNER_LEN + 2;
+          const warpH = NY_BANNER_H + NY_WARP_PAD_Y * 2;
+          wctx.save();
+          wctx.setTransform(s, 0, 0, s, 0, 0);
+          wctx.globalCompositeOperation = 'source-over';
+          wctx.clearRect(0, 0, warpW, warpH);
+
+          const phase = (ts / 1000) * 6.4;
+          const stepPx = 0.5;
+          for (let px = 0; px < NY_BANNER_LEN; px += stepPx) {
+            const u = (NY_BANNER_LEN - 1 - px) / (NY_BANNER_LEN - 1);
+            const env = Math.pow(u, 0.88);
+            const dy =
+              Math.sin(u * 4.8 - phase) * (0.3 + env * 3.1) +
+              Math.sin(u * 9.5 - phase * 1.4) * (0.42 * env);
+
+            wctx.drawImage(
+              nyBannerBuf,
+              px * s,
+              0,
+              stepPx * s,
+              NY_BANNER_H * s,
+              1 + px,
+              NY_WARP_PAD_Y + dy,
+              stepPx + 0.35,
+              NY_BANNER_H,
+            );
+          }
+
+          // Clip highlights/fold creases strictly onto opaque cloth silhouette
+          wctx.globalCompositeOperation = 'source-atop';
+          for (let px = 0; px < NY_BANNER_LEN; px += 1) {
+            const u = (NY_BANNER_LEN - 1 - px) / (NY_BANNER_LEN - 1);
+            const env = Math.pow(u, 0.88);
+            const slope = Math.cos(u * 4.8 - phase) * env;
+            if (slope > 0.08) {
+              wctx.fillStyle = `rgba(255, 255, 255, ${(slope * 0.22).toFixed(3)})`;
+              wctx.fillRect(1 + px, 0, 1, warpH);
+            } else if (slope < -0.08) {
+              wctx.fillStyle = `rgba(120, 53, 15, ${(Math.abs(slope) * 0.1).toFixed(3)})`;
+              wctx.fillRect(1 + px, 0, 1, warpH);
+            }
+          }
+          wctx.restore();
+
+          ctx.drawImage(
+            nyWarpCanvas,
+            mastX - NY_BANNER_LEN - 1,
+            mastYMid - NY_BANNER_H * 0.5 - NY_WARP_PAD_Y,
+            warpW,
+            warpH,
+          );
+        }
+      }
+
+      ctx.restore();
+    };
 
     const drawSnowBankAndSpray = (x: number, dtSec: number) => {
       if (!canvas) return;
@@ -386,6 +584,8 @@ export const NavbarSatellite: React.FC<NavbarSatelliteProps> = ({
 
       if (isChristmas) {
         drawSnowBankAndSpray(x, dtSec);
+      } else if (isNewYear) {
+        drawNewYearCarAndCloth(x, ts);
       }
 
       o.rafId = window.requestAnimationFrame(step);
@@ -397,8 +597,9 @@ export const NavbarSatellite: React.FC<NavbarSatelliteProps> = ({
       window.cancelAnimationFrame(o.rafId);
       window.removeEventListener('resize', updateWidth);
       dustRef.current = [];
+      nyImg = null;
     };
-  }, [isChristmas]);
+  }, [isChristmas, isNewYear]);
 
   const handleClick = () => {
     setPulseCount((c) => c + 1);
@@ -637,6 +838,48 @@ export const NavbarSatellite: React.FC<NavbarSatelliteProps> = ({
               </g>
             </g>
           </svg>
+        </button>
+      </div>
+    );
+  }
+
+  if (isNewYear) {
+    const nyRippleColor = isDark ? '#fbbf24' : '#d97706';
+
+    return (
+      <div
+        ref={trackRef}
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-[60] h-0 overflow-x-clip overflow-y-visible"
+        aria-hidden="true"
+      >
+        <canvas
+          ref={sprayCanvasRef}
+          className="pointer-events-none absolute inset-x-0 bottom-[-18px] h-[56px] w-full"
+        />
+
+        <button
+          ref={btnRef}
+          type="button"
+          data-no-snow="true"
+          onClick={handleClick}
+          onMouseEnter={() => setHovered(true)}
+          onMouseLeave={() => setHovered(false)}
+          aria-label="New Year 2027 vintage convertible pulse"
+          title="Happy New Year 2027 · click to send celebratory ping"
+          style={{
+            left: 0,
+            bottom: 0,
+            willChange: 'transform',
+            transform: 'translate3d(192px, 0px, 0) translate(-50%, 0%)',
+          }}
+          className="pointer-events-auto group absolute flex h-[24px] w-[76px] cursor-pointer items-center justify-center bg-transparent focus:outline-none"
+        >
+          <NavCircleRipple
+            pulseCount={pulseCount}
+            color={nyRippleColor}
+            sizePx={76}
+            durationMs={820}
+          />
         </button>
       </div>
     );

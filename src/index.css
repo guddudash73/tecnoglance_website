@@ -1034,3 +1034,72 @@ html.dark .tc-xmas-title-gradient {
   background-clip: text;
   color: transparent;
 }
+
+/* New Year (2027) Hero Greeting Typography & Shuttle Thruster Animations */
+.tc-ny-title-gradient {
+  font-family: var(--font-celebration), 'Brush Script MT', Georgia, serif;
+  background-image: linear-gradient(
+    115deg,
+    #92400e 0%,
+    #d97706 28%,
+    #c2410c 54%,
+    #1d394b 78%,
+    #b45309 100%
+  );
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: tc-festive-sheen 7s ease-in-out infinite;
+}
+
+.tc-ny-year-font {
+  font-family: var(--font-celebration-num), Georgia, serif;
+  font-variant-numeric: lining-nums;
+}
+
+.tc-ny-quote {
+  color: #334155;
+}
+
+html.dark .tc-ny-quote {
+  color: #f1f5f9;
+}
+
+html.dark .tc-ny-title-gradient {
+  background-image: linear-gradient(
+    115deg,
+    #fef3c7 0%,
+    #fbbf24 26%,
+    #38bdf8 52%,
+    #fb923c 78%,
+    #fde68a 100%
+  );
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@keyframes tc-ny-shuttle-bob {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-0.9px); }
+}
+
+@keyframes tc-ny-flame-pulse {
+  0%, 100% { opacity: 0.72; transform: scaleX(0.92); }
+  50% { opacity: 1; transform: scaleX(1.12); }
+}
+
+.tc-ny-shuttle-bob {
+  animation: tc-ny-shuttle-bob 1.15s ease-in-out infinite;
+}
+
+.tc-ny-flame-pulse {
+  animation: tc-ny-flame-pulse 0.36s ease-in-out infinite;
+}
+
+.group:hover .tc-ny-shuttle-bob,
+.group:hover .tc-ny-flame-pulse {
+  animation-play-state: paused;
+}

@@ -10,8 +10,10 @@ const SITE_CONFIG = getSiteConfig();
 import { Modal } from './ui/Modal';
 import { useSmoothScroll } from './SmoothScrollProvider';
 import { FooterWordmarkSnowFront } from './FooterWordmarkSnow';
+import { FireworksCanvas } from './FireworksCanvas';
 
 const IS_CHRISTMAS_THEME = SITE_CONFIG.seasonalTheme === 'christmas';
+const IS_NEW_YEAR_THEME = SITE_CONFIG.seasonalTheme === 'new_year';
 
 const TechText = dynamic(() => import('./TechText'), {
   ssr: false,
@@ -210,6 +212,12 @@ export const Footer: React.FC = () => {
 
         {/* Full-Width Interactive Footer Wordmark (uniform reduced height across all themes) */}
         <div className="footer-wordmark-shell relative w-full overflow-hidden border-t border-[var(--tc-line-color)] px-4 pb-0 pt-2 md:px-10">
+          {IS_NEW_YEAR_THEME && (
+            <FireworksCanvas
+              variant="footer"
+              className="pointer-events-none absolute inset-0 z-[1] h-full w-full"
+            />
+          )}
           <div
             className={`relative z-10 mx-auto h-[84px] max-w-[1088px] sm:h-[112px] md:h-[138px] lg:h-[156px] ${
               IS_CHRISTMAS_THEME ? 'pb-1 sm:pb-1.5 md:pb-2' : ''

@@ -26,6 +26,8 @@ import { ContactBanner } from '../ContactBanner';
 import { RotatingHighlightWord } from '../ui';
 import { getBlogPosts, getCmsMeta, getHomeData, getServices, getSiteConfig, getWorkProjects } from '../../lib/cms';
 import { ChristmasHeroGreeting } from '../ChristmasHeroGreeting';
+import { FireworksCanvas } from '../FireworksCanvas';
+import { NewYearHeroGreeting } from '../NewYearHeroGreeting';
 
 const PILLAR_ICONS = {
   layers: Layers,
@@ -37,8 +39,14 @@ const PILLAR_ICONS = {
 const HOME_DATA = getHomeData();
 const CMS_META = getCmsMeta();
 const SITE_CONFIG = getSiteConfig();
-const SEASONAL_THEME = SITE_CONFIG.seasonalTheme === 'christmas' ? 'christmas' : 'default';
+const SEASONAL_THEME =
+  SITE_CONFIG.seasonalTheme === 'christmas'
+    ? 'christmas'
+    : SITE_CONFIG.seasonalTheme === 'new_year'
+      ? 'new_year'
+      : 'default';
 const IS_CHRISTMAS_THEME = SEASONAL_THEME === 'christmas';
+const IS_NEW_YEAR_THEME = SEASONAL_THEME === 'new_year';
 const HERO_HIGHLIGHT_WORDS = HOME_DATA.heroHighlightWords;
 
 const DEFAULT_HOME_SERVICES: {
@@ -354,6 +362,14 @@ export const HomeView: React.FC = () => {
               weather={weatherProp}
             />
           )}
+
+          {IS_NEW_YEAR_THEME && (
+            <FireworksCanvas
+              variant="hero"
+              isDark={isDark}
+              className="pointer-events-none absolute inset-0 z-[2] h-full w-full"
+            />
+          )}
         </div>
 
         <div className="tc-container-aligned pointer-events-none relative z-10 flex flex-col pt-32 pb-12 sm:pt-32 sm:pb-12 md:pt-36 md:pb-14 lg:block lg:h-full lg:pb-0 lg:pt-[clamp(112px,17svh,184px)]">
@@ -428,10 +444,15 @@ export const HomeView: React.FC = () => {
           </div>
         </div>
 
-        {/* Desktop Right-Side Blank Space Above Hero Photo — Christmas Greeting & Interactive Gifts */}
+        {/* Desktop Right-Side Blank Space Above Hero Photo — Seasonal Greeting */}
         {IS_CHRISTMAS_THEME && (
           <div className="pointer-events-auto absolute top-[68px] bottom-[calc(62%+30px)] right-0 z-[22] hidden w-[50%] items-center justify-end pl-8 pr-[max(24px,calc((100vw-80rem)/2+24px))] lg:flex xl:w-[51%]">
             <ChristmasHeroGreeting isDark={isDark} />
+          </div>
+        )}
+        {IS_NEW_YEAR_THEME && (
+          <div className="pointer-events-auto absolute top-[68px] bottom-[calc(62%+30px)] right-0 z-[22] hidden w-[50%] items-center justify-end pl-8 pr-[max(24px,calc((100vw-80rem)/2+24px))] lg:flex xl:w-[51%]">
+            <NewYearHeroGreeting isDark={isDark} />
           </div>
         )}
 

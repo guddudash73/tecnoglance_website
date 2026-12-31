@@ -4,7 +4,7 @@ export interface SocialLinkItem {
   id: 'linkedin' | 'facebook' | 'instagram' | 'twitter';
 }
 
-export type SeasonalTheme = 'default' | 'christmas';
+export type SeasonalTheme = 'default' | 'christmas' | 'new_year';
 
 export interface SiteConfigData {
   name: string;
