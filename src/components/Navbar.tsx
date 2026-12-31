@@ -36,7 +36,13 @@ const SHOWCASE_PRODUCTS = getProducts();
 const CMS_SITE_CONFIG = getSiteConfig();
 const LOGO_LIGHT_SRC = safeImageSrc(CMS_SITE_CONFIG.logoLight || '') || '/assets/logo-light.png';
 const LOGO_DARK_SRC = safeImageSrc(CMS_SITE_CONFIG.logoDark || '') || '/assets/logo-dark.png';
-import { A11Y_SYNC_EVENT, loadA11yState, toggleThemeMode } from '../lib/a11y';
+import {
+  A11Y_SYNC_EVENT,
+  hasExplicitThemePreference,
+  loadA11yState,
+  resolveSystemPrefersDark,
+  toggleThemeMode,
+} from '../lib/a11y';
 import { useSmoothScroll } from './SmoothScrollProvider';
 import { SITE_CONFIG } from '../data/siteConfig';
 
@@ -145,7 +151,34 @@ export const Navbar: React.FC = () => {
   };
 
   useEffect(() => {
-    setIsDark(loadA11yState().dark);
+    const syncResolvedTheme = () => {
+      const resolved = loadA11yState().dark;
+      document.documentElement.classList.toggle('dark', resolved);
+      setIsDark(resolved);
+    };
+    syncResolvedTheme();
+
+    const onSystemSchemeChange = () => {
+      if (!hasExplicitThemePreference()) {
+        const nextDark = resolveSystemPrefersDark();
+        document.documentElement.classList.toggle('dark', nextDark);
+        setIsDark(nextDark);
+      }
+    };
+    const darkMq = window.matchMedia?.('(prefers-color-scheme: dark)');
+    const lightMq = window.matchMedia?.('(prefers-color-scheme: light)');
+    darkMq?.addEventListener?.('change', onSystemSchemeChange);
+    lightMq?.addEventListener?.('change', onSystemSchemeChange);
+
+    const onA11ySync = (ev: Event) => {
+      const detail = (ev as CustomEvent<{ dark?: boolean }>).detail;
+      if (detail && typeof detail.dark === 'boolean') {
+        setIsDark(detail.dark);
+      } else {
+        syncResolvedTheme();
+      }
+    };
+    window.addEventListener(A11Y_SYNC_EVENT, onA11ySync);
 
     const onScroll = throttleRaf(() => {
       const y = window.scrollY;
@@ -156,6 +189,9 @@ export const Navbar: React.FC = () => {
     return () => {
       onScroll.cancel();
       window.removeEventListener('scroll', onScroll);
+      window.removeEventListener(A11Y_SYNC_EVENT, onA11ySync);
+      darkMq?.removeEventListener?.('change', onSystemSchemeChange);
+      lightMq?.removeEventListener?.('change', onSystemSchemeChange);
     };
   }, []);
 

@@ -140,8 +140,7 @@ const BLOG_GRID_COLS =
       ? 'grid-cols-1 md:grid-cols-2'
       : 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3';
 const MARQUEE_HEADING =
-  HOME_DATA.marqueeHeading ||
-  'Trusted by 50+ active government, PSU, enterprise, and international teams.';
+  HOME_DATA.marqueeHeading || 'Trusted by 50+ organizations';
 const MARQUEE_PARTS = MARQUEE_HEADING.split(/(\b\d+\+|\b\d+%)/g);
 const CLIENT_LOGOS = HOME_DATA.clientLogos;
 const TESTIMONIALS = HOME_DATA.testimonials;
@@ -630,15 +629,15 @@ export const HomeView: React.FC = () => {
         </div>
       </section>
 
-      {/* SINGLE CLIENT MARQUEE — Rail-free strip between Who We Are and Services */}
+      {/* SINGLE CLIENT MARQUEE — Rail-free single-line strip across Mobile & Desktop */}
       <section className="overflow-x-clip border-t border-[var(--tc-line-color)] bg-white">
         <div
           data-rail="none"
-          className="tc-band px-5 py-3.5 md:px-7 md:py-4 lg:px-9"
+          className="tc-band px-4 py-3.5 sm:px-6 md:px-7 lg:px-9 lg:py-4"
         >
-          <Reveal className="grid grid-cols-1 items-center gap-4 lg:grid-cols-12 lg:gap-6">
-            <div className="lg:col-span-5">
-              <p className="text-sm font-semibold leading-snug text-[#1D394B] md:text-[15px]">
+          <Reveal className="flex items-center gap-3 sm:gap-5 lg:grid lg:grid-cols-12 lg:gap-6">
+            <div className="shrink-0 border-r border-[var(--tc-line-color)] pr-3 sm:pr-5 lg:col-span-4 lg:border-r-0 lg:pr-0 xl:col-span-3">
+              <p className="max-w-[108px] text-[12.5px] font-semibold leading-[1.3] text-[#1D394B] sm:max-w-none sm:text-sm sm:whitespace-nowrap md:text-[15px]">
                 {MARQUEE_PARTS.map((part, idx) =>
                   /^\d+\+$|^\d+%$/.test(part) ? (
                     <span key={idx} className="text-[#366684]">
@@ -651,16 +650,16 @@ export const HomeView: React.FC = () => {
               </p>
             </div>
 
-            <div className="overflow-hidden lg:col-span-7">
-              <div className="overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_14%,black_86%,transparent)]">
-                <div className="animate-tc-marquee flex w-max items-center gap-12 py-0.5">
+            <div className="min-w-0 flex-1 overflow-hidden lg:col-span-8 xl:col-span-9">
+              <div className="overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_7%,black_93%,transparent)] lg:[mask-image:linear-gradient(to_right,transparent,black_12%,black_88%,transparent)]">
+                <div className="animate-tc-marquee flex w-max items-center gap-7 py-0.5 sm:gap-9 lg:gap-12">
                   {[...CLIENT_LOGOS, ...CLIENT_LOGOS].map((client, idx) => (
                     <div
                       key={`${client.name}-${idx}`}
                       aria-hidden={idx >= CLIENT_LOGOS.length}
-                      className="flex shrink-0 items-center text-[#1D394B] opacity-75 transition-opacity hover:opacity-100"
+                      className="flex shrink-0 items-center text-[#1D394B] opacity-80 transition-opacity hover:opacity-100"
                     >
-                      <span className="font-display text-lg font-semibold tracking-tight whitespace-nowrap">
+                      <span className="font-display text-[14px] font-semibold tracking-tight whitespace-nowrap sm:text-base lg:text-lg">
                         {client.name}
                       </span>
                     </div>

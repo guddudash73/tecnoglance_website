@@ -11,7 +11,7 @@ export const A11Y_STORAGE_KEY = 'tc_a11y_prefs_v1';
 export const A11Y_SYNC_EVENT = 'tc-a11y-sync';
 
 export const DEFAULT_A11Y_STATE: A11yState = {
-  dark: false,
+  dark: true,
   textSize: 'default',
   highContrast: false,
   readableSpacing: false,
@@ -19,14 +19,52 @@ export const DEFAULT_A11Y_STATE: A11yState = {
   reduceMotion: false,
 };
 
-export function loadA11yState(): A11yState {
-  if (typeof window === 'undefined') return DEFAULT_A11Y_STATE;
+/**
+ * Resolves the visitor's OS/browser color scheme when available.
+ * Falls back to dark mode whenever the system preference cannot be fetched
+ * or reports neither light nor dark (`no-preference`).
+ */
+export function resolveSystemPrefersDark(): boolean {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+    return true;
+  }
+  try {
+    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const prefersLight = window.matchMedia('(prefers-color-scheme: light)').matches;
+    if (prefersDark) return true;
+    if (prefersLight) return false;
+    return true;
+  } catch {
+    return true;
+  }
+}
+
+export function hasExplicitThemePreference(): boolean {
+  if (typeof window === 'undefined') return false;
   try {
     const raw = window.localStorage.getItem(A11Y_STORAGE_KEY);
-    if (!raw) return DEFAULT_A11Y_STATE;
-    return { ...DEFAULT_A11Y_STATE, ...JSON.parse(raw) };
+    if (!raw) return false;
+    const parsed = JSON.parse(raw) as Partial<A11yState> | null;
+    return Boolean(parsed && typeof parsed.dark === 'boolean');
   } catch {
-    return DEFAULT_A11Y_STATE;
+    return false;
+  }
+}
+
+export function loadA11yState(): A11yState {
+  const fallbackDark = resolveSystemPrefersDark();
+  if (typeof window === 'undefined') {
+    return { ...DEFAULT_A11Y_STATE, dark: fallbackDark };
+  }
+  try {
+    const raw = window.localStorage.getItem(A11Y_STORAGE_KEY);
+    if (!raw) return { ...DEFAULT_A11Y_STATE, dark: fallbackDark };
+    const parsed = JSON.parse(raw) as Partial<A11yState> | null;
+    const resolvedDark =
+      parsed && typeof parsed.dark === 'boolean' ? parsed.dark : fallbackDark;
+    return { ...DEFAULT_A11Y_STATE, ...(parsed || {}), dark: resolvedDark };
+  } catch {
+    return { ...DEFAULT_A11Y_STATE, dark: fallbackDark };
   }
 }
 

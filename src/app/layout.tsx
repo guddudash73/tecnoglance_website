@@ -47,6 +47,7 @@ export const viewport: Viewport = {
   themeColor: [
     { media: '(prefers-color-scheme: light)', color: '#ffffff' },
     { media: '(prefers-color-scheme: dark)', color: '#111113' },
+    { color: '#111113' },
   ],
 };
 
@@ -131,12 +132,31 @@ const themeInitScript = `
   var d = document.documentElement;
   d.classList.add('tc-booting');
   setTimeout(function() { d.classList.remove('tc-booting'); }, 2600);
+  var useDark = true;
+  var hasExplicit = false;
   try {
     var raw = localStorage.getItem('tc_a11y_prefs_v1');
-    if (!raw) return;
-    var p = JSON.parse(raw);
-    if (p.dark) d.classList.add('dark');
+    if (raw) {
+      var p = JSON.parse(raw);
+      if (p && typeof p.dark === 'boolean') {
+        useDark = p.dark;
+        hasExplicit = true;
+      }
+    }
   } catch (e) {}
+  if (!hasExplicit) {
+    try {
+      if (typeof window.matchMedia === 'function') {
+        var mDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        var mLight = window.matchMedia('(prefers-color-scheme: light)').matches;
+        useDark = mDark ? true : mLight ? false : true;
+      }
+    } catch (e2) {
+      useDark = true;
+    }
+  }
+  if (useDark) d.classList.add('dark');
+  else d.classList.remove('dark');
 })();
 `;
 

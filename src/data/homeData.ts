@@ -76,8 +76,7 @@ export interface HomeData {
 
 export const DEFAULT_HOME_DATA: HomeData = {
   heroHighlightWords: ['impact.', 'insight.', 'action.', 'results.'],
-  marqueeHeading:
-    'Trusted by 50+ active government, PSU, enterprise, and international teams.',
+  marqueeHeading: 'Trusted by 50+ organizations',
   servicesHeading: 'Services built for real-world scale.',
   servicesSubheading:
     'Geospatial, survey, BIM, telecom, AI, and software services for every stage of your project, handled by dedicated analysts and engineers under one roof.',
