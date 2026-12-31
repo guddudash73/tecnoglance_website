@@ -644,7 +644,11 @@ export const HomeView: React.FC = () => {
       </section>
 
       {/* WHAT WE DO — Pinned Full-Screen Steel-Blue Rail -> Cards Reveal -> Fade Out */}
-      <ServicesScrollySection services={HOME_SERVICES} />
+      <ServicesScrollySection
+        services={HOME_SERVICES}
+        heading={HOME_DATA.servicesHeading}
+        description={HOME_DATA.servicesSubheading}
+      />
 
       {/* Production Pipeline Interactive Comparison */}
       <ProductionPipelineSection />

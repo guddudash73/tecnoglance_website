@@ -17,7 +17,13 @@ export interface HomeServiceItem {
 
 interface ServicesScrollySectionProps {
   services: HomeServiceItem[];
+  heading?: string;
+  description?: string;
 }
+
+const DEFAULT_SERVICES_HEADING = 'Services built for real-world scale.';
+const DEFAULT_SERVICES_SUBHEADING =
+  'Geospatial, survey, BIM, telecom, AI, and software services for every stage of your project, handled by dedicated analysts and engineers under one roof.';
 
 /**
  * Minimal geometric service marks rendered on the deep steel-blue grid.
@@ -142,12 +148,75 @@ export const ServiceGlyph: React.FC<{ index: number }> = ({ index }) => {
   );
 };
 
-// Asymmetric disruptive bento layout across 3 columns (4 balanced rows: 2+1, 1+2, 1+1+1, 2+1)
-const WIDE_INDICES = new Set([0, 3, 7]);
-const HAS_LG_RIGHT = new Set([0, 2, 4, 5, 7]);
-const HAS_MD_RIGHT = new Set([0, 2, 4, 6]);
+const FEATURED_WIDE_INDICES = new Set([0, 3, 7, 10]);
 
-export const ServicesScrollySection: React.FC<ServicesScrollySectionProps> = ({ services }) => {
+interface BentoCellLayout {
+  lgSpan: 1 | 2 | 3;
+  hasLgRight: boolean;
+  isLastLgRow: boolean;
+  mdSpan: 1 | 2;
+  hasMdRight: boolean;
+}
+
+function computeBentoLayout(count: number): {
+  cards: BentoCellLayout[];
+  cta: BentoCellLayout;
+} {
+  // Desktop 3-column packing (preserving 2+1, 1+2, 1+1+1, 2+1 rhythm when count === 8)
+  const lgRaw: { lgSpan: 1 | 2; row: number; col: number }[] = [];
+  let row = 0;
+  let col = 0;
+  for (let i = 0; i < count; i++) {
+    const wantWide = FEATURED_WIDE_INDICES.has(i) && col + 2 <= 3;
+    const span: 1 | 2 = wantWide ? 2 : 1;
+    if (col + span > 3) {
+      row += 1;
+      col = 0;
+    }
+    lgRaw.push({ lgSpan: span, row, col });
+    col += span;
+    if (col >= 3) {
+      row += 1;
+      col = 0;
+    }
+  }
+
+  // Closing CTA fills remainder of current desktop row (or spans full row if starting cleanly)
+  const ctaLgSpan = (col === 0 ? 3 : 3 - col) as 1 | 2 | 3;
+  const ctaLgRow = row;
+  const ctaLgCol = col;
+  const maxLgRow = ctaLgRow;
+
+  // Tablet 2-column packing
+  const ctaMdSpan: 1 | 2 = count % 2 === 0 ? 2 : 1;
+
+  const cards: BentoCellLayout[] = lgRaw.map((c, idx) => ({
+    lgSpan: c.lgSpan,
+    hasLgRight: c.col + c.lgSpan < 3,
+    isLastLgRow: c.row === maxLgRow,
+    mdSpan: 1,
+    hasMdRight: idx % 2 === 0,
+  }));
+
+  const cta: BentoCellLayout = {
+    lgSpan: ctaLgSpan,
+    hasLgRight: ctaLgCol + ctaLgSpan < 3,
+    isLastLgRow: true,
+    mdSpan: ctaMdSpan,
+    hasMdRight: ctaMdSpan === 1 && count % 2 === 1 ? false : false,
+  };
+
+  return { cards, cta };
+}
+
+export const ServicesScrollySection: React.FC<ServicesScrollySectionProps> = ({
+  services,
+  heading,
+  description,
+}) => {
+  const sectionHeading = heading?.trim() || DEFAULT_SERVICES_HEADING;
+  const sectionDescription = description?.trim() || DEFAULT_SERVICES_SUBHEADING;
+  const { cards: cardLayouts, cta: ctaLayout } = computeBentoLayout(services.length);
   const sectionRef = useRef<HTMLElement>(null);
   const headerContentRef = useRef<HTMLDivElement>(null);
   const headerLineRef = useRef<HTMLSpanElement>(null);
@@ -272,16 +341,15 @@ export const ServicesScrollySection: React.FC<ServicesScrollySectionProps> = ({ 
 
         <div ref={headerContentRef} className="max-w-3xl will-change-transform">
           <h2 className="tc-hash-heading font-display text-white">
-            Services built for real-world scale.
+            {sectionHeading}
           </h2>
           <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-slate-200/85 md:text-[15px]">
-            Geospatial, survey, BIM, telecom, AI, and software services for every stage of your
-            project, handled by dedicated analysts and engineers under one roof.
+            {sectionDescription}
           </p>
         </div>
       </div>
 
-      {/* Disruptive Asymmetric Bento Grid (4 balanced rows: 2+1, 1+2, 1+1+1, 2+1) */}
+      {/* Disruptive Asymmetric Bento Grid matching Trace CMS sequence */}
       <div className="tc-band tc-rail-dark relative z-10">
         <span
           aria-hidden="true"
@@ -293,23 +361,16 @@ export const ServicesScrollySection: React.FC<ServicesScrollySectionProps> = ({ 
         />
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
-          {services
-            .map((service, origIdx) => ({ service, origIdx }))
-            .map((item, idx, arr) => {
-              // Place LiDAR services (left, wide) before Data annotation (right, compact) while keeping original glyphs
-              if (idx === 0 && arr.length > 1) return arr[1];
-              if (idx === 1 && arr.length > 1) return arr[0];
-              return item;
-            })
-            .map(({ service, origIdx }, idx) => {
-            const isWide = WIDE_INDICES.has(idx);
-            const hasLgRight = HAS_LG_RIGHT.has(idx);
-            const hasMdRight = HAS_MD_RIGHT.has(idx);
-            const isLastLgRow = idx >= 7;
+          {services.map((service, idx) => {
+            const layout = cardLayouts[idx];
+            const isWide = layout.lgSpan === 2;
+            const hasLgRight = layout.hasLgRight;
+            const hasMdRight = layout.hasMdRight;
+            const isLastLgRow = layout.isLastLgRow;
 
             return (
               <div
-                key={service.title}
+                key={service.to || service.title}
                 className={`svc-box relative ${isWide ? 'lg:col-span-2' : 'lg:col-span-1'}`}
               >
                 {/* Animated right vertical hairline */}
@@ -343,7 +404,7 @@ export const ServicesScrollySection: React.FC<ServicesScrollySectionProps> = ({ 
                   )}
 
                   <div className="relative z-10 flex items-start">
-                    <ServiceGlyph index={origIdx} />
+                    <ServiceGlyph index={idx} />
                   </div>
 
                   <div
@@ -376,27 +437,43 @@ export const ServicesScrollySection: React.FC<ServicesScrollySectionProps> = ({ 
             );
           })}
 
-          {/* 9th Balancing CTA Cell (Row 4, Col 3) */}
-          <div className="svc-box relative md:col-span-2 lg:col-span-1">
+          {/* Closing Balancing CTA Cell */}
+          <div
+            className={`svc-box relative ${
+              ctaLayout.mdSpan === 2 ? 'md:col-span-2' : 'md:col-span-1'
+            } ${
+              ctaLayout.lgSpan === 3
+                ? 'lg:col-span-3'
+                : ctaLayout.lgSpan === 2
+                  ? 'lg:col-span-2'
+                  : 'lg:col-span-1'
+            }`}
+          >
             <Link
               href="/contact"
-              className="svc-content group flex h-full min-h-[250px] flex-col justify-between bg-[#34637D]/28 px-5 py-9 transition-colors duration-250 hover:bg-[#34637D]/48 md:px-7 md:py-10 lg:min-h-[270px] lg:px-8"
+              className={`svc-content group flex h-full flex-col justify-between bg-[#34637D]/28 px-5 py-9 transition-colors duration-250 hover:bg-[#34637D]/48 md:px-7 md:py-10 lg:px-8 ${
+                ctaLayout.lgSpan === 3
+                  ? 'min-h-[200px] lg:min-h-[150px] lg:flex-row lg:items-center lg:gap-8'
+                  : 'min-h-[250px] lg:min-h-[270px]'
+              }`}
             >
               <div className="flex items-start">
-                <div className="flex h-9 w-9 items-center justify-center border border-white/25 text-white transition-colors group-hover:border-[#D78B51] group-hover:text-[#FDBA74]">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center border border-white/25 text-white transition-colors group-hover:border-[#D78B51] group-hover:text-[#FDBA74]">
                   <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                 </div>
               </div>
 
-              <div className="mt-10">
-                <h3 className="font-display !text-[21px] font-semibold tracking-tight text-white">
-                  Need a custom scope?
-                </h3>
-                <p className="mt-2.5 text-sm leading-relaxed text-slate-200/80">
-                  Tell us about your dataset, timeline, and QA requirements and we will propose
-                  the right team.
-                </p>
-                <span className="mt-6 inline-flex items-center gap-1.5 border-b border-white/40 pb-0.5 text-xs font-medium text-white transition-colors group-hover:border-[#D78B51] group-hover:text-[#FDBA74]">
+              <div className={ctaLayout.lgSpan === 3 ? 'mt-8 lg:mt-0 lg:flex lg:flex-1 lg:items-center lg:justify-between lg:gap-8' : 'mt-10'}>
+                <div className={ctaLayout.lgSpan === 3 ? 'max-w-xl' : ''}>
+                  <h3 className="font-display !text-[21px] font-semibold tracking-tight text-white">
+                    Need a custom scope?
+                  </h3>
+                  <p className="mt-2.5 text-sm leading-relaxed text-slate-200/80">
+                    Tell us about your dataset, timeline, and QA requirements and we will propose
+                    the right team.
+                  </p>
+                </div>
+                <span className={`inline-flex shrink-0 items-center gap-1.5 border-b border-white/40 pb-0.5 text-xs font-medium text-white transition-colors group-hover:border-[#D78B51] group-hover:text-[#FDBA74] ${ctaLayout.lgSpan === 3 ? 'mt-6 lg:mt-0' : 'mt-6'}`}>
                   <span>Discuss your project</span>
                   <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                 </span>

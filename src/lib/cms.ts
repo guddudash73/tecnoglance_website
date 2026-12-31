@@ -195,6 +195,14 @@ export function getHomeData(): HomeData {
       Array.isArray(h.heroHighlightWords) && h.heroHighlightWords.length > 0
         ? h.heroHighlightWords
         : DEFAULT_HOME_DATA.heroHighlightWords,
+    servicesHeading:
+      typeof h.servicesHeading === 'string' && h.servicesHeading.trim()
+        ? h.servicesHeading.trim()
+        : DEFAULT_HOME_DATA.servicesHeading,
+    servicesSubheading:
+      typeof h.servicesSubheading === 'string' && h.servicesSubheading.trim()
+        ? h.servicesSubheading.trim()
+        : DEFAULT_HOME_DATA.servicesSubheading,
     heroSlides: visibleSorted(
       Array.isArray(h.heroSlides) ? h.heroSlides : DEFAULT_HOME_DATA.heroSlides
     ).map((s) => ({ ...s, imageSrc: resolveAssetUrl(s.imageSrc) })),

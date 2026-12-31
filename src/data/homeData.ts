@@ -55,6 +55,8 @@ export interface CompanyFact {
 
 export interface HomeData {
   heroHighlightWords: string[];
+  servicesHeading?: string;
+  servicesSubheading?: string;
   heroSlides: HeroSlide[];
   selectedProjects: SelectedProject[];
   clientLogos: ClientLogo[];
@@ -73,6 +75,9 @@ export interface HomeData {
 
 export const DEFAULT_HOME_DATA: HomeData = {
   heroHighlightWords: ['impact.', 'insight.', 'action.', 'results.'],
+  servicesHeading: 'Services built for real-world scale.',
+  servicesSubheading:
+    'Geospatial, survey, BIM, telecom, AI, and software services for every stage of your project, handled by dedicated analysts and engineers under one roof.',
   heroSlides: [
     {
       id: 'bim',
