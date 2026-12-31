@@ -16,6 +16,7 @@ export interface TopographyFrame {
   lightMode: boolean;
   scanElapsed: number; // Seconds since last navbar satellite click (Infinity when idle)
   scanOriginX: number; // Horizontal X coordinate of the satellite inside the top bar
+  scanOriginY?: number; // Vertical Y coordinate of the satellite on the top bar bottom border
   travelX: number;
   travelZ: number;
   frequency: number;
@@ -291,20 +292,21 @@ export const drawSpatialNetwork = (f: TopographyFrame) => {
     const waveR = scanP * Math.hypot(width, height) * 0.95;
     const waveAlpha = (1 - scanP) * (1 - scanP) * 0.38 * globalAlpha;
     const originX = Math.max(0, Math.min(width, scanOriginX));
+    const originY = Math.max(0, Math.min(height, f.scanOriginY ?? 64));
 
     ctx.save();
     ctx.strokeStyle = `rgba(${accentRgb}, ${waveAlpha})`;
     ctx.lineWidth = 1.25;
     ctx.setLineDash([6, 8]);
     ctx.beginPath();
-    ctx.arc(originX, 32, waveR, 0, Math.PI);
+    ctx.arc(originX, originY, waveR, 0, Math.PI);
     ctx.stroke();
     ctx.restore();
 
     // Expanding ground-ping ellipses across all visible terrain stations
     const terrainNodes = nodes.filter((n) => n.inTerrainArea && !inHeadlineZone(n.sx, n.sy));
     terrainNodes.forEach((node, idx) => {
-      const dist = Math.hypot(node.sx - originX, node.sy - 32);
+      const dist = Math.hypot(node.sx - originX, node.sy - originY);
       const hitTime = Math.min(0.65, dist / (Math.hypot(width, height) * 1.1));
       if (scanP >= hitTime) {
         const localP = Math.min(1, (scanP - hitTime) / (1 - hitTime));

@@ -226,6 +226,7 @@ html.dark .tc-nav-dropdown {
     -moz-osx-font-smoothing: grayscale;
     background-color: #ffffff;
     color: #1d394b;
+    scroll-padding-top: 64px;
   }
 
   body {
@@ -878,4 +879,158 @@ html.dark .map-cards-dissolve-bottom {
   .cap-card-inactive .cap-card-metric-inline {
     display: inline !important;
   }
+}
+
+/* =========================================================
+   SEASONAL CHRISTMAS THEME (Activated via Trace CMS)
+   Scoped cleanly to html.tc-theme-christmas so Default mode
+   stays 100% untouched. Supports both Light & Dark modes.
+   ========================================================= */
+
+/* Unified top-edge snow drift on actual CTA/action buttons (100% identical in Light & Dark modes;
+   excludes accordion headers, tab rows, ruler ticks, cards, and nav text links) */
+html.tc-theme-christmas
+  :where(
+    button[class*="inline-flex"]:not([data-no-snow]):not([class*="fixed"]):not([class*="absolute"]):not([class*="w-full"]):not([role="tab"]):not([class*="bg-transparent"]):not(.recharts-wrapper button):not(nav button),
+    button[type="submit"]:not([data-no-snow]),
+    a[class*="items-stretch"][class*="border"]:not([data-no-snow]):not([class*="fixed"]):not([class*="absolute"]):not([class*="w-full"]),
+    a[class*="inline-flex"][class*="px-"]:not([data-no-snow]):not([class*="fixed"]):not([class*="absolute"]):not([class*="w-full"]):not(nav .group > a),
+    .tc-nav-icon-btn:not([data-no-snow])
+  ) {
+  position: relative;
+  overflow: visible !important;
+  border-top-color: transparent !important;
+  background-clip: padding-box;
+}
+
+html.tc-theme-christmas
+  :where(
+    button[class*="inline-flex"]:not([data-no-snow]):not([class*="fixed"]):not([class*="absolute"]):not([class*="w-full"]):not([role="tab"]):not([class*="bg-transparent"]):not(.tc-no-snow-cap):not(nav button),
+    button[type="submit"]:not([data-no-snow]):not(.tc-no-snow-cap),
+    a[class*="items-stretch"][class*="border"]:not([data-no-snow]):not([class*="fixed"]):not([class*="absolute"]):not([class*="w-full"]):not(.tc-no-snow-cap),
+    a[class*="inline-flex"][class*="px-"]:not([data-no-snow]):not([class*="fixed"]):not([class*="absolute"]):not([class*="w-full"]):not(nav .group > a):not(.tc-no-snow-cap)
+  )::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: -1px;
+  right: -1px;
+  height: 6px;
+  pointer-events: none;
+  z-index: 4;
+  background-repeat: repeat-x;
+  background-size: 92px 6px;
+  background-position: top left;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 92 6' preserveAspectRatio='none'%3E%3Cpath d='M0,0 L92,0 L92,2.2 C82,5.0 72,2.5 60,3.8 C48,5.0 38,2.0 26,3.5 C15,4.9 7,2.8 0,2.2 Z' fill='%23f1f5f9' fill-opacity='0.96'/%3E%3Cpath d='M0,2.2 C7,2.8 15,4.9 26,3.5 C38,2.0 48,5.0 60,3.8 C72,2.5 82,5.0 92,2.2' fill='none' stroke='%2393c5fd' stroke-opacity='0.78' stroke-width='0.8'/%3E%3C/svg%3E");
+}
+
+/* Reindeer articulated natural walking gait + sleigh suspension glide (synced to 52s travel speed) */
+@keyframes tc-deer-stride-a {
+  0%, 100% { transform: rotate(-18deg); }
+  50% { transform: rotate(20deg); }
+}
+
+@keyframes tc-deer-stride-b {
+  0%, 100% { transform: rotate(20deg); }
+  50% { transform: rotate(-18deg); }
+}
+
+@keyframes tc-deer-trot {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-0.95px); }
+}
+
+@keyframes tc-sleigh-glide {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-0.55px) rotate(-0.45deg); }
+}
+
+.tc-deer-leg-a {
+  animation: tc-deer-stride-a 0.96s ease-in-out infinite;
+}
+
+.tc-deer-leg-b {
+  animation: tc-deer-stride-b 0.96s ease-in-out infinite;
+}
+
+.tc-deer-trot {
+  animation: tc-deer-trot 0.48s ease-in-out infinite;
+}
+
+.tc-sleigh-glide {
+  animation: tc-sleigh-glide 1.05s ease-in-out infinite;
+}
+
+.group:hover .tc-deer-leg-a,
+.group:hover .tc-deer-leg-b,
+.group:hover .tc-deer-trot,
+.group:hover .tc-sleigh-glide {
+  animation-play-state: paused;
+}
+
+/* Sparkle & gift burst particles */
+@keyframes tc-gift-burst {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0) scale(0.55) rotate(0deg);
+  }
+  18% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--gx, 0px), var(--gy, -72px), 0) scale(1.06) rotate(var(--gr, 18deg));
+  }
+}
+
+.tc-gift-particle {
+  animation: tc-gift-burst 1.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes tc-festive-sheen {
+  0% {
+    background-position: -120% 50%;
+  }
+  100% {
+    background-position: 220% 50%;
+  }
+}
+
+.tc-xmas-title-gradient {
+  background-image: linear-gradient(
+    115deg,
+    #991b1b 0%,
+    #dc2626 28%,
+    #d78b51 54%,
+    #b91c1c 78%,
+    #991b1b 100%
+  );
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: tc-festive-sheen 7s ease-in-out infinite;
+}
+
+.tc-xmas-quote {
+  color: #1d394b;
+}
+
+html.dark .tc-xmas-quote {
+  color: #e4e4e7;
+}
+
+html.dark .tc-xmas-title-gradient {
+  background-image: linear-gradient(
+    115deg,
+    #fca5a5 0%,
+    #ef4444 26%,
+    #f0a36a 52%,
+    #f87171 78%,
+    #fef2f2 100%
+  );
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }

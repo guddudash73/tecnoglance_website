@@ -820,6 +820,7 @@ const Topography = ({
   const overlayRef = useRef<HTMLCanvasElement>(null);
   const scanStartRef = useRef(-Infinity);
   const scanOriginXRef = useRef(0);
+  const scanOriginYRef = useRef(64);
   const weatherEngineRef = useRef<WeatherTerrainEngine | null>(null);
   const wakeRef = useRef<(() => void) | null>(null);
   const releaseRef = useRef(0);
@@ -1405,6 +1406,7 @@ const Topography = ({
               lightMode: s.lightMode,
               scanElapsed,
               scanOriginX: scanOriginXRef.current,
+              scanOriginY: scanOriginYRef.current,
               travelX: state.travelX,
               travelZ: state.travelZ,
               frequency: FREQUENCY / state.scale,
@@ -1785,9 +1787,13 @@ const Topography = ({
 
   useEffect(() => {
     const onSatPing = (e: Event) => {
-      const detail = (e as CustomEvent<{ x?: number }>).detail;
+      const detail = (e as CustomEvent<{ x?: number; y?: number; clientX?: number; clientY?: number }>).detail;
+      const rect = containerRef.current?.getBoundingClientRect();
+      const rawX = detail?.x ?? detail?.clientX ?? window.innerWidth * 0.5;
+      const rawY = detail?.y ?? detail?.clientY ?? 64;
       scanStartRef.current = performance.now();
-      scanOriginXRef.current = detail?.x ?? window.innerWidth * 0.5;
+      scanOriginXRef.current = rawX - (rect?.left ?? 0);
+      scanOriginYRef.current = Math.max(0, rawY - (rect?.top ?? 0));
       wakeRef.current?.();
     };
     window.addEventListener('tc:satellite-ping', onSatPing);

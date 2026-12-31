@@ -195,20 +195,20 @@ export const TextArrowLink: React.FC<TextArrowLinkProps> = ({
   if (href) {
     if (external) {
       return (
-        <a href={href} target="_blank" rel="noreferrer" className={classes}>
+        <a href={href} target="_blank" rel="noreferrer" data-no-snow="true" className={classes}>
           {inner}
         </a>
       );
     }
     return (
-      <Link href={href} className={classes}>
+      <Link href={href} data-no-snow="true" className={classes}>
         {inner}
       </Link>
     );
   }
 
   return (
-    <button type="button" onClick={onClick} className={classes}>
+    <button type="button" data-no-snow="true" onClick={onClick} className={classes}>
       {inner}
     </button>
   );

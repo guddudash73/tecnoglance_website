@@ -4,7 +4,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
-import { NavbarSatellite } from './NavbarSatellite';
+import { NavCircleRipple, NavbarSatellite } from './NavbarSatellite';
 import {
   ArrowRight,
   ArrowUpRight,
@@ -110,6 +110,8 @@ export const Navbar: React.FC = () => {
   });
   const [isDark, setIsDark] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
+  const [themePulseCount, setThemePulseCount] = useState(0);
+  const [mobilePulseCount, setMobilePulseCount] = useState(0);
   const containerRef = useRef<HTMLDivElement>(null);
 
   const openMenu: DropdownMenuKey = menuState.path === pathname ? menuState.value : null;
@@ -237,8 +239,11 @@ export const Navbar: React.FC = () => {
             }`}
           onMouseLeave={() => setOpenMenu(null)}
         >
-          {/* Minimal interactive satellite drifting slowly left-to-right inside the top bar */}
-          <NavbarSatellite isDark={isDark} />
+          {/* Minimal interactive satellite (or Christmas Santa sleigh) riding along the top bar bottom border */}
+          <NavbarSatellite
+            isDark={isDark}
+            seasonalTheme={CMS_SITE_CONFIG.seasonalTheme}
+          />
 
           <div className="tc-container-aligned relative z-10 flex h-16 items-center justify-between">
             {/* Left Cell: Brand Logo */}
@@ -309,6 +314,7 @@ export const Navbar: React.FC = () => {
                     ) : (
                       <button
                         type="button"
+                        data-no-snow="true"
                         onClick={() =>
                           setOpenMenu((prev) =>
                             prev === item.dropdownKey ? null : item.dropdownKey!
@@ -323,6 +329,7 @@ export const Navbar: React.FC = () => {
                     )}
                     <button
                       type="button"
+                      data-no-snow="true"
                       onClick={() =>
                         setOpenMenu((prev) =>
                           prev === item.dropdownKey ? null : item.dropdownKey!
@@ -386,11 +393,20 @@ export const Navbar: React.FC = () => {
           <div className="flex shrink-0 items-center justify-end gap-2.5">
             <button
               type="button"
-              onClick={() => setIsDark(toggleThemeMode())}
+              onClick={() => {
+                setThemePulseCount((c) => c + 1);
+                setIsDark(toggleThemeMode());
+              }}
               aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
               title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
-              className="tc-nav-icon-btn inline-flex h-9 w-9 items-center justify-center rounded-[4px] text-[#1D394B] hover:text-[#34637D]"
+              className="tc-nav-icon-btn relative inline-flex h-9 w-9 items-center justify-center rounded-[4px] text-[#1D394B] hover:text-[#34637D]"
             >
+              <NavCircleRipple
+                pulseCount={themePulseCount}
+                color={isDark ? '#7dd3fc' : '#0284c7'}
+                sizePx={46}
+                durationMs={640}
+              />
               {isDark ? <Sun className="h-4 w-4 text-[#D78B51]" /> : <Moon className="h-4 w-4" />}
             </button>
 
@@ -406,11 +422,20 @@ export const Navbar: React.FC = () => {
 
             <button
               type="button"
-              onClick={() => setMobileOpen((prev) => !prev)}
+              onClick={() => {
+                setMobilePulseCount((c) => c + 1);
+                setMobileOpen((prev) => !prev);
+              }}
               className="tc-nav-icon-btn relative inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-[4px] text-[#1D394B] lg:hidden"
               aria-label="Toggle navigation menu"
               aria-expanded={mobileOpen}
             >
+              <NavCircleRipple
+                pulseCount={mobilePulseCount}
+                color={isDark ? '#7dd3fc' : '#0284c7'}
+                sizePx={46}
+                durationMs={640}
+              />
               {/* True smooth 3-bar CSS morph: Hamburger <-> Cross (×) */}
               <span aria-hidden="true" className="relative flex h-4 w-4 items-center justify-center">
                 <span

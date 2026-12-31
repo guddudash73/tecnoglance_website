@@ -9,6 +9,9 @@ import { getSiteConfig } from '../lib/cms';
 const SITE_CONFIG = getSiteConfig();
 import { Modal } from './ui/Modal';
 import { useSmoothScroll } from './SmoothScrollProvider';
+import { FooterWordmarkSnowFront } from './FooterWordmarkSnow';
+
+const IS_CHRISTMAS_THEME = SITE_CONFIG.seasonalTheme === 'christmas';
 
 const TechText = dynamic(() => import('./TechText'), {
   ssr: false,
@@ -205,9 +208,13 @@ export const Footer: React.FC = () => {
           </div>
         </div>
 
-        {/* Full-Width Interactive Footer Wordmark (lazy-loaded client-only) */}
-        <div className="footer-wordmark-shell w-full overflow-hidden border-t border-[var(--tc-line-color)] px-4 pb-2 pt-4 md:px-10">
-          <div className="mx-auto h-[130px] max-w-[1088px] sm:h-[180px] md:h-[230px] lg:h-[260px]">
+        {/* Full-Width Interactive Footer Wordmark (uniform reduced height across all themes) */}
+        <div className="footer-wordmark-shell relative w-full overflow-hidden border-t border-[var(--tc-line-color)] px-4 pb-0 pt-2 md:px-10">
+          <div
+            className={`relative z-10 mx-auto h-[84px] max-w-[1088px] sm:h-[112px] md:h-[138px] lg:h-[156px] ${
+              IS_CHRISTMAS_THEME ? 'pb-1 sm:pb-1.5 md:pb-2' : ''
+            }`}
+          >
             <TechText
               text={SITE_CONFIG.name}
               fontFamily="'Inter', system-ui, sans-serif"
@@ -231,6 +238,7 @@ export const Footer: React.FC = () => {
               guides={false}
             />
           </div>
+          {IS_CHRISTMAS_THEME && <FooterWordmarkSnowFront />}
         </div>
       </footer>
 

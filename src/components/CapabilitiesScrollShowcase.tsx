@@ -146,6 +146,7 @@ export const CapabilitiesScrollShowcase: React.FC = () => {
   const [imgShiftY, setImgShiftY] = useState(0);
 
   const measureImageShift = useCallback((idx: number) => {
+    if (document.documentElement.dataset.tcAnchorScrolling === '1') return;
     const col = stageColRef.current;
     const imgWrap = imageWrapRef.current;
     const row = itemRefs.current[idx];
@@ -263,7 +264,7 @@ export const CapabilitiesScrollShowcase: React.FC = () => {
     const syncFromScroll = (immediate = false) => {
       const next = computeLockedProgress();
       targetProgressRef.current = next;
-      if (immediate) {
+      if (immediate || document.documentElement.dataset.tcAnchorScrolling === '1') {
         smoothProgressRef.current = next;
         applyProgress(next);
       } else {

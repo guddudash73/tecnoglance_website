@@ -4,6 +4,8 @@ export interface SocialLinkItem {
   id: 'linkedin' | 'facebook' | 'instagram' | 'twitter';
 }
 
+export type SeasonalTheme = 'default' | 'christmas';
+
 export interface SiteConfigData {
   name: string;
   legalName: string;
@@ -22,6 +24,7 @@ export interface SiteConfigData {
   officeMapImage?: string;
   logoLight?: string;
   logoDark?: string;
+  seasonalTheme?: SeasonalTheme;
   address: {
     street: string;
     city: string;

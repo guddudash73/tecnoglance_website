@@ -24,7 +24,8 @@ const CapabilitiesScrollShowcase = dynamic(() => import('../CapabilitiesScrollSh
 const ProductsScrollShowcase = dynamic(() => import('../ProductsScrollShowcase').then(m => m.ProductsScrollShowcase));
 import { ContactBanner } from '../ContactBanner';
 import { RotatingHighlightWord } from '../ui';
-import { getBlogPosts, getCmsMeta, getHomeData, getServices, getWorkProjects } from '../../lib/cms';
+import { getBlogPosts, getCmsMeta, getHomeData, getServices, getSiteConfig, getWorkProjects } from '../../lib/cms';
+import { ChristmasHeroGreeting } from '../ChristmasHeroGreeting';
 
 const PILLAR_ICONS = {
   layers: Layers,
@@ -35,6 +36,9 @@ const PILLAR_ICONS = {
 
 const HOME_DATA = getHomeData();
 const CMS_META = getCmsMeta();
+const SITE_CONFIG = getSiteConfig();
+const SEASONAL_THEME = SITE_CONFIG.seasonalTheme === 'christmas' ? 'christmas' : 'default';
+const IS_CHRISTMAS_THEME = SEASONAL_THEME === 'christmas';
 const HERO_HIGHLIGHT_WORDS = HOME_DATA.heroHighlightWords;
 
 const DEFAULT_HOME_SERVICES: {
@@ -141,9 +145,7 @@ const SHOW_TOPOGRAPHY = HOME_DATA.showTopography;
 
 export const HomeView: React.FC = () => {
   const [heroIdx, setHeroIdx] = useState(0);
-  const [isDark, setIsDark] = useState(() =>
-    typeof document !== 'undefined' && document.documentElement.classList.contains('dark')
-  );
+  const [isDark, setIsDark] = useState(false);
   const [weatherSnapshot, setWeatherSnapshot] = useState<WeatherSnapshot | null>(() => {
     if (loadSavedPermission() !== 'granted') return null;
     return loadCachedWeather();
@@ -220,14 +222,20 @@ export const HomeView: React.FC = () => {
 
   const weatherProp = useMemo(
     () =>
-      weatherSnapshot
+      IS_CHRISTMAS_THEME
         ? {
-            condition: weatherSnapshot.condition,
-            isDay: weatherSnapshot.isDay,
-            windKmh: weatherSnapshot.windKmh,
+            condition: 'snow' as const,
+            isDay: weatherSnapshot?.isDay ?? !isDark,
+            windKmh: weatherSnapshot?.windKmh ?? 12,
           }
-        : null,
-    [weatherSnapshot]
+        : weatherSnapshot
+          ? {
+              condition: weatherSnapshot.condition,
+              isDay: weatherSnapshot.isDay,
+              windKmh: weatherSnapshot.windKmh,
+            }
+          : null,
+    [weatherSnapshot, isDark]
   );
 
   useEffect(() => {
@@ -385,6 +393,13 @@ export const HomeView: React.FC = () => {
           </Reveal>
         </div>
 
+        {/* Mobile & Tablet Christmas greeting cleanly placed above hero card */}
+        {IS_CHRISTMAS_THEME && (
+          <div className="relative z-20 px-5 pb-5 pt-2 sm:px-8 lg:hidden">
+            <ChristmasHeroGreeting isDark={isDark} />
+          </div>
+        )}
+
         {/* Mobile & Tablet Lower-Right Image Box + matching L-shaped hairline frame — in normal flex flow so it never overlaps copy or buttons */}
         <div className="pointer-events-none relative z-[5] ml-auto mt-auto w-[calc(82%+16px)] max-w-[700px] border-l border-t border-[#E2E8F0] pl-4 pt-4 sm:w-[calc(76%+20px)] sm:pl-5 sm:pt-5 md:w-[calc(70%+22px)] md:pl-[22px] md:pt-[22px] lg:hidden">
           <div className="relative aspect-square max-h-[380px] w-full overflow-hidden rounded-none border-l border-t border-[#E2E8F0] bg-white shadow-[0_28px_72px_-24px_rgba(29,57,75,0.22)] sm:aspect-[16/11] sm:max-h-none md:aspect-[16/10]">
@@ -408,6 +423,13 @@ export const HomeView: React.FC = () => {
             </AnimatePresence>
           </div>
         </div>
+
+        {/* Desktop Right-Side Blank Space Above Hero Photo — Christmas Greeting & Interactive Gifts */}
+        {IS_CHRISTMAS_THEME && (
+          <div className="pointer-events-auto absolute top-[68px] bottom-[calc(62%+30px)] right-0 z-[22] hidden w-[50%] items-center justify-end pl-8 pr-[max(24px,calc((100vw-80rem)/2+24px))] lg:flex xl:w-[51%]">
+            <ChristmasHeroGreeting isDark={isDark} />
+          </div>
+        )}
 
         {/* L-shaped architectural hairline frame around the top & left of the hero image box */}
         <div

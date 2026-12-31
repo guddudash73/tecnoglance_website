@@ -77,13 +77,25 @@ function visibleSorted<T extends { isVisible?: boolean; sortOrder?: number }>(it
 }
 
 export function getSiteConfig(): SiteConfigData {
+  const envTheme = process.env.NEXT_PUBLIC_SEASONAL_THEME;
+  const resolveTheme = (raw?: string): 'default' | 'christmas' =>
+    envTheme === 'christmas' || envTheme === 'default'
+      ? envTheme
+      : raw === 'christmas'
+        ? 'christmas'
+        : 'default';
+
   if (!isCmsActive || !snapshot.siteConfig) {
-    return DEFAULT_SITE_CONFIG;
+    return {
+      ...DEFAULT_SITE_CONFIG,
+      seasonalTheme: resolveTheme(DEFAULT_SITE_CONFIG.seasonalTheme),
+    };
   }
   const sc = snapshot.siteConfig;
   return {
     ...DEFAULT_SITE_CONFIG,
     ...sc,
+    seasonalTheme: resolveTheme(sc.seasonalTheme),
     url: sanitizeHref(sc.url, DEFAULT_SITE_CONFIG.url),
     phoneHref: sanitizeHref(sc.phoneHref, DEFAULT_SITE_CONFIG.phoneHref),
     landlineHref: sanitizeHref(sc.landlineHref, DEFAULT_SITE_CONFIG.landlineHref ?? ''),

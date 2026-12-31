@@ -124,11 +124,12 @@ export default function RootLayout({
 }>) {
   const orgJsonLd = getOrganizationJsonLd();
   const webSiteJsonLd = getWebSiteJsonLd();
+  const isChristmasTheme = SITE_CONFIG.seasonalTheme === 'christmas';
 
   return (
     <html
       lang="en"
-      className={`${inter.variable} ${geistMono.variable}`}
+      className={`${inter.variable} ${geistMono.variable}${isChristmasTheme ? ' tc-theme-christmas' : ''}`}
       suppressHydrationWarning
     >
       <head>
