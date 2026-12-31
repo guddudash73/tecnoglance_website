@@ -145,7 +145,7 @@ async function handleJobs(corsOrigin) {
     return jsonRes(
       { success: true, count: jobs.length, jobs },
       200,
-      'public, max-age=30, s-maxage=60, stale-while-revalidate=300',
+      'no-store',
       corsOrigin
     );
   } catch {
