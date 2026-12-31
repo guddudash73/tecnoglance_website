@@ -9,6 +9,11 @@ export interface ServiceApplication {
   description: string;
 }
 
+export interface ServiceDeliveryStep {
+  phase: string;
+  description: string;
+}
+
 export interface RelatedServiceRef {
   slug: string;
   title: string;
@@ -25,7 +30,10 @@ export interface ServiceDetail {
   capabilitiesHeading: string;
   capabilitiesSubheading: string;
   capabilities: ServiceCapability[];
-  applications: ServiceApplication[];
+  deliveryHeading?: string;
+  deliverySubheading?: string;
+  deliverySteps?: ServiceDeliveryStep[];
+  applications?: ServiceApplication[];
   related: RelatedServiceRef[];
   ctaPrompt: string;
   motif:

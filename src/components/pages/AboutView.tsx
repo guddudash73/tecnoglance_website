@@ -3,21 +3,27 @@
 import React from 'react';
 import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
-import { AbstractVisual, Reveal } from '../AbstractPageTransition';
+import { Reveal } from '../AbstractPageTransition';
 import { InnerPageHero } from '../InnerPageHero';
 import dynamic from 'next/dynamic';
 const DirectorQuoteScrolly = dynamic(() => import('../DirectorQuoteScrolly').then(m => m.DirectorQuoteScrolly), { ssr: false });
 const GlobalReachMap = dynamic(() => import('../GlobalReachMap').then(m => m.GlobalReachMap), { ssr: false });
 import { ContactBanner } from '../ContactBanner';
 import { SteelRail } from '../ui';
-import { getAboutData, getServices } from '../../lib/cms';
+import { getAboutData } from '../../lib/cms';
 import { safeImageSrc } from '../../lib/utils';
 
 const ABOUT_DATA = getAboutData();
-const EXPERTISE_LINKS = getServices().map((s) => ({
-  label: s.title,
-  to: `/services/${s.slug}`,
-}));
+const WHO_WE_ARE_HEADING =
+  ABOUT_DATA.whoWeAreHeading || 'One multidisciplinary team, working worldwide.';
+const WHO_WE_ARE_PARAGRAPHS = ABOUT_DATA.whoWeAreParagraphs ?? [];
+const MISSION_HEADING =
+  ABOUT_DATA.missionHeading || 'Technology that meets real project needs.';
+const MISSION_SUBHEADING =
+  ABOUT_DATA.missionSubheading ||
+  'Our engineering and geospatial teams put complex field and spatial data to work across 11 core services.';
+const MISSION_PARAGRAPHS = ABOUT_DATA.missionParagraphs ?? [];
+const MISSION_STATS = ABOUT_DATA.missionStats ?? [];
 const COMPANY_FACTS = ABOUT_DATA.companyFacts;
 const PRINCIPLES = ABOUT_DATA.principles;
 const PROJECT_STEPS = ABOUT_DATA.projectSteps;
@@ -85,36 +91,16 @@ export const AboutView: React.FC = () => {
         </div>
       </section>
 
-      {/* 01 / WHO WE ARE — Flush 7/5 Architectural Split inside Vertical Rails */}
-      <section id="who-we-are" className="overflow-x-clip bg-white">
+      {/* 01 / WHO WE ARE — Text-Only Editorial Split (Heading + 2×2 Facts Left, Paragraphs Right) */}
+      <section
+        id="who-we-are"
+        className="overflow-x-clip border-t border-[var(--tc-line-color)] bg-white"
+      >
         <div data-rail="all" className="tc-band">
           <div className="grid grid-cols-1 lg:grid-cols-12">
-            {/* Left Full-Bleed Office Visual */}
-            <Reveal className="lg:col-span-7">
-              <AbstractVisual
-                motif="about"
-                imageSrc="/assets/generated/workplace-odisha.webp"
-                alt="Tecnoglance office in Bhubaneswar, Odisha"
-                label="COLLABORATION / PROJECT DELIVERY"
-                className="aspect-[16/10] w-full lg:h-full lg:min-h-[420px]"
-              />
-            </Reveal>
-
-            {/* Right Editorial Intro + Flush 2×2 Facts Table */}
-            <Reveal delay={0.08} className="flex flex-col justify-between lg:col-span-5">
-              <div className="px-5 py-10 md:px-7 md:py-12 lg:px-9 lg:py-12">
-                <h2 className="tc-hash-heading font-display text-[#1D394B]">
-                  One multidisciplinary team, working worldwide.
-                </h2>
-                <p className="mt-4 text-sm leading-relaxed text-[#475569] md:text-[15px]">
-                  Tecnoglance Consulting Pvt. Ltd. (TCPL) is an ISO-certified, MSME (Udyam) and
-                  NSIC registered geospatial, engineering, and software company.
-                </p>
-                <p className="mt-3 text-sm leading-relaxed text-[#475569] md:text-[15px]">
-                  With 200+ specialists across disciplines, we support government agencies, PSUs,
-                  private enterprises, and international clients across Survey, LiDAR, BIM,
-                  Telecom Engineering, GIS Mapping, Data Annotation, and Software.
-                </p>
+            <Reveal className="flex flex-col justify-between border-b border-[var(--tc-line-color)] lg:col-span-5 lg:border-b-0 lg:border-r">
+              <div className="px-5 py-8 md:px-7 md:py-10 lg:px-9">
+                <h2 className="tc-hash-heading font-display text-[#1D394B]">{WHO_WE_ARE_HEADING}</h2>
               </div>
 
               <div className="grid grid-cols-2 border-t border-[var(--tc-line-color)]">
@@ -135,21 +121,32 @@ export const AboutView: React.FC = () => {
                 ))}
               </div>
             </Reveal>
+
+            <Reveal
+              delay={0.06}
+              className="flex flex-col justify-center space-y-4 px-5 py-8 md:px-7 md:py-10 lg:col-span-7 lg:px-9"
+            >
+              {WHO_WE_ARE_PARAGRAPHS.map((para, idx) => (
+                <p
+                  key={idx}
+                  className="text-sm leading-relaxed text-[#475569] md:text-[15.5px]"
+                >
+                  {para}
+                </p>
+              ))}
+            </Reveal>
           </div>
         </div>
       </section>
 
-      {/* 02 / OUR MISSION & AREAS OF EXPERTISE — Unified Header + Balanced Hairline Matrix */}
+      {/* 02 / OUR MISSION — Unified Header + Single-Column Editorial Narrative & Impact Metrics */}
       <section id="mission" className="overflow-x-clip border-t border-[var(--tc-line-color)] bg-white">
         <div data-rail="all" data-line="inset" className="tc-band tc-section-header">
           <Reveal className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-end">
             <div className="max-w-2xl">
-              <h2 className="tc-hash-heading font-display text-[#1D394B]">
-                Technology that meets real project needs.
-              </h2>
+              <h2 className="tc-hash-heading font-display text-[#1D394B]">{MISSION_HEADING}</h2>
               <p className="mt-2.5 text-sm leading-relaxed text-[#475569] md:text-[15px]">
-                Our engineering and geospatial teams put complex field and spatial data to work
-                across {EXPERTISE_LINKS.length} core services.
+                {MISSION_SUBHEADING}
               </p>
             </div>
             <Link
@@ -163,76 +160,33 @@ export const AboutView: React.FC = () => {
         </div>
 
         <div data-rail="all" className="tc-band">
-          <div className="grid grid-cols-1 lg:grid-cols-12">
-            <Reveal className="flex flex-col justify-between border-b border-[var(--tc-line-color)] lg:col-span-5 lg:border-b-0 lg:border-r">
-              <div className="px-5 py-10 md:px-7 md:py-12 lg:px-9">
-                <p className="text-sm leading-relaxed text-[#475569] md:text-[15px]">
-                  We build precise, scalable solutions and adapt them as project needs evolve —
-                  from first survey capture through automated workflows and final delivery.
-                </p>
-                <p className="mt-4 text-sm leading-relaxed text-[#475569] md:text-[15px]">
-                  Our civil engineers, GIS analysts, drone surveyors, and software builders work
-                  side by side, ensuring clean topology, clear communication, and dependable
-                  handovers.
-                </p>
-              </div>
+          <Reveal className="max-w-4xl space-y-4 px-5 py-8 md:px-7 md:py-10 lg:px-9">
+            {MISSION_PARAGRAPHS.map((para, idx) => (
+              <p key={idx} className="text-sm leading-relaxed text-[#475569] md:text-[15.5px]">
+                {para}
+              </p>
+            ))}
+          </Reveal>
 
-              <div className="grid grid-cols-3 border-t border-[var(--tc-line-color)]">
-                <div className="px-4 py-5 md:px-6 lg:px-7">
-                  <div className="font-display text-2xl font-semibold text-[#366684] tabular-nums">
-                    {EXPERTISE_LINKS.length}
-                  </div>
-                  <div className="mt-1 text-xs text-[#64748B]">Service areas</div>
-                </div>
-                <div className="border-l border-[var(--tc-line-color)] px-4 py-5 md:px-6 lg:px-7">
-                  <div className="font-display text-2xl font-semibold text-[#366684] tabular-nums">
-                    50+
-                  </div>
-                  <div className="mt-1 text-xs text-[#64748B]">Active clients</div>
-                </div>
-                <div className="border-l border-[var(--tc-line-color)] px-4 py-5 md:px-6 lg:px-7">
-                  <div className="font-display text-2xl font-semibold text-[#366684] tabular-nums">
-                    4× ISO
-                  </div>
-                  <div className="mt-1 text-xs text-[#64748B]">Certified QMS/ISMS</div>
-                </div>
-              </div>
-            </Reveal>
-
-            <Reveal delay={0.08} className="flex flex-col bg-white lg:col-span-7">
-              <div className="flex items-center border-b border-[var(--tc-line-color)] px-5 py-4 md:px-7 lg:px-8">
-                <h3 className="!text-base font-semibold text-[#1D394B]">Areas of expertise</h3>
-              </div>
-              <div className="grid flex-1 grid-cols-1 sm:grid-cols-2">
-                {EXPERTISE_LINKS.map((item, idx) => (
-                  <Link
-                    key={item.label}
-                    href={item.to}
-                    className={`group flex items-center justify-between bg-white px-5 py-4 text-sm font-medium text-[#1D394B] transition-colors hover:bg-[#F8FAFC] hover:text-[#366684] md:px-7 lg:px-8 ${
-                      idx > 0 ? 'border-t border-[var(--tc-line-color)]' : ''
-                    } ${idx >= 2 ? 'sm:border-t' : 'sm:border-t-0'} ${
-                      idx % 2 === 1 ? 'sm:border-l sm:border-[var(--tc-line-color)]' : 'sm:border-l-0'
-                    }`}
-                  >
-                    <span>{item.label}</span>
-                    <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-[#94A3B8] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#D78B51]" />
-                  </Link>
-                ))}
-                {/* Balanced closing cell spanning full row when service count is even */}
-                <Link
-                  href="/#services"
-                  className={`group flex items-center justify-between border-t border-[var(--tc-line-color)] bg-[#34637D] px-5 py-4 text-sm font-semibold text-white transition-colors hover:bg-[#1D394B] md:px-7 lg:px-8 ${
-                    EXPERTISE_LINKS.length % 2 === 0
-                      ? 'sm:col-span-2'
-                      : 'sm:border-l sm:border-[var(--tc-line-color)]'
+          {MISSION_STATS.length > 0 && (
+            <div className="grid grid-cols-1 border-t border-[var(--tc-line-color)] sm:grid-cols-3">
+              {MISSION_STATS.map((stat, idx) => (
+                <div
+                  key={`${stat.label}-${idx}`}
+                  className={`px-5 py-6 md:px-7 lg:px-9 ${
+                    idx > 0
+                      ? 'border-t border-[var(--tc-line-color)] sm:border-l sm:border-t-0'
+                      : ''
                   }`}
                 >
-                  <span>View all services</span>
-                  <ArrowUpRight className="h-3.5 w-3.5 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                </Link>
-              </div>
-            </Reveal>
-          </div>
+                  <div className="font-display text-2xl font-semibold text-[#366684] tabular-nums md:text-[26px]">
+                    {stat.value}
+                  </div>
+                  <div className="mt-1 text-xs font-medium text-[#64748B]">{stat.label}</div>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       </section>
 

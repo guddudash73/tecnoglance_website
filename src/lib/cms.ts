@@ -235,6 +235,30 @@ export function getAboutData(): AboutData {
   const a = isCmsActive && snapshot.about ? snapshot.about : {};
   const dq = a.directorQuote ?? DEFAULT_ABOUT_DATA.directorQuote;
   return {
+    whoWeAreHeading:
+      typeof a.whoWeAreHeading === 'string' && a.whoWeAreHeading.trim()
+        ? a.whoWeAreHeading.trim()
+        : DEFAULT_ABOUT_DATA.whoWeAreHeading,
+    whoWeAreParagraphs:
+      Array.isArray(a.whoWeAreParagraphs) && a.whoWeAreParagraphs.length > 0
+        ? a.whoWeAreParagraphs
+        : DEFAULT_ABOUT_DATA.whoWeAreParagraphs,
+    missionHeading:
+      typeof a.missionHeading === 'string' && a.missionHeading.trim()
+        ? a.missionHeading.trim()
+        : DEFAULT_ABOUT_DATA.missionHeading,
+    missionSubheading:
+      typeof a.missionSubheading === 'string' && a.missionSubheading.trim()
+        ? a.missionSubheading.trim()
+        : DEFAULT_ABOUT_DATA.missionSubheading,
+    missionParagraphs:
+      Array.isArray(a.missionParagraphs) && a.missionParagraphs.length > 0
+        ? a.missionParagraphs
+        : DEFAULT_ABOUT_DATA.missionParagraphs,
+    missionStats:
+      Array.isArray(a.missionStats) && a.missionStats.length > 0
+        ? a.missionStats
+        : DEFAULT_ABOUT_DATA.missionStats,
     companyFacts:
       Array.isArray(a.companyFacts) ? a.companyFacts : DEFAULT_ABOUT_DATA.companyFacts,
     principles: visibleSorted(

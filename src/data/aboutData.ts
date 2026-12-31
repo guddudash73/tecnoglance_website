@@ -24,6 +24,11 @@ export interface RegistrationItem {
   isCode: boolean;
 }
 
+export interface MissionStat {
+  value: string;
+  label: string;
+}
+
 export interface DirectorQuote {
   name: string;
   title: string;
@@ -49,6 +54,12 @@ export interface ReachNode {
 }
 
 export interface AboutData {
+  whoWeAreHeading?: string;
+  whoWeAreParagraphs?: string[];
+  missionHeading?: string;
+  missionSubheading?: string;
+  missionParagraphs?: string[];
+  missionStats?: MissionStat[];
   companyFacts: CompanyFact[];
   principles: AboutPrinciple[];
   projectSteps: ProjectStep[];
@@ -58,6 +69,23 @@ export interface AboutData {
 }
 
 export const DEFAULT_ABOUT_DATA: AboutData = {
+  whoWeAreHeading: 'One multidisciplinary team, working worldwide.',
+  whoWeAreParagraphs: [
+    'Tecnoglance Consulting Pvt. Ltd. (TCPL) is an ISO-certified, MSME (Udyam) and NSIC registered geospatial, engineering, and software company.',
+    'With 200+ specialists across disciplines, we support government agencies, PSUs, private enterprises, and international clients across Survey, LiDAR, BIM, Telecom Engineering, GIS Mapping, Data Annotation, and Software.',
+  ],
+  missionHeading: 'Technology that meets real project needs.',
+  missionSubheading:
+    'Our engineering and geospatial teams put complex field and spatial data to work across 11 core services.',
+  missionParagraphs: [
+    'We build precise, scalable solutions and adapt them as project needs evolve — from first survey capture through automated workflows and final delivery.',
+    'Our civil engineers, GIS analysts, drone surveyors, and software builders work side by side, ensuring clean topology, clear communication, and dependable handovers.',
+  ],
+  missionStats: [
+    { value: '11', label: 'Service areas' },
+    { value: '50+', label: 'Active clients' },
+    { value: '4× ISO', label: 'Certified QMS/ISMS' },
+  ],
   companyFacts: [
     { label: 'Industries Served', value: '12+ Verticals' },
     { label: 'Quality Control', value: 'Multi-Level QA' },

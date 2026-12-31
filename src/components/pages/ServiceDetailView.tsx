@@ -9,7 +9,11 @@ import { ContactBanner } from '../ContactBanner';
 import { JumpBar, SectionHeader, SteelRail } from '../ui';
 import type { ServiceDetail } from '../../data/servicesData';
 
-const DELIVERY_STEPS = [
+const DEFAULT_DELIVERY_HEADING = 'How we deliver.';
+const DEFAULT_DELIVERY_SUBHEADING =
+  'A straightforward four-stage workflow from sample validation to verified production handover.';
+
+const DEFAULT_DELIVERY_STEPS = [
   {
     phase: 'Scoping & Baseline',
     description:
@@ -32,14 +36,28 @@ const DELIVERY_STEPS = [
   },
 ];
 
-const SECTION_LINKS = [
-  { label: 'Capabilities', target: 'capabilities' },
-  { label: 'How we deliver', target: 'process' },
-  { label: 'Related services', target: 'related' },
-];
-
 export const ServiceDetailView: React.FC<{ service: ServiceDetail }> = ({ service }) => {
   const isOddCaps = service.capabilities.length % 2 === 1;
+  const deliveryHeading = service.deliveryHeading?.trim() || DEFAULT_DELIVERY_HEADING;
+  const deliverySubheading = service.deliverySubheading?.trim() || DEFAULT_DELIVERY_SUBHEADING;
+  const deliverySteps =
+    service.deliverySteps && service.deliverySteps.length > 0
+      ? service.deliverySteps
+      : DEFAULT_DELIVERY_STEPS;
+  const sectionLinks = [
+    { label: 'Capabilities', target: 'capabilities' },
+    { label: deliveryHeading.replace(/\.$/, '') || 'How we deliver', target: 'process' },
+    { label: 'Related services', target: 'related' },
+  ];
+  const deliveryColsClass =
+    deliverySteps.length === 1
+      ? 'lg:grid-cols-1'
+      : deliverySteps.length === 2
+        ? 'lg:grid-cols-2'
+        : deliverySteps.length === 3
+          ? 'lg:grid-cols-3'
+          : 'lg:grid-cols-4';
+  const deliveryColsCount = Math.min(Math.max(deliverySteps.length, 1), 4);
 
   return (
     <div className="bg-white">
@@ -66,7 +84,7 @@ export const ServiceDetailView: React.FC<{ service: ServiceDetail }> = ({ servic
         imageLabel={service.caption}
       />
 
-      <JumpBar links={SECTION_LINKS} />
+      <JumpBar links={sectionLinks} />
 
       <section
         id="capabilities"
@@ -116,23 +134,22 @@ export const ServiceDetailView: React.FC<{ service: ServiceDetail }> = ({ servic
         id="process"
         className="overflow-x-clip border-t border-[var(--tc-line-color)] bg-white"
       >
-        <SectionHeader
-          heading="How we deliver."
-          description="A straightforward four-stage workflow from sample validation to verified production handover."
-        />
+        <SectionHeader heading={deliveryHeading} description={deliverySubheading} />
 
         <div data-rail="all" className="tc-band">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
-            {DELIVERY_STEPS.map((item, idx) => (
+          <div className={`grid grid-cols-1 sm:grid-cols-2 ${deliveryColsClass}`}>
+            {deliverySteps.map((item, idx) => (
               <Reveal
-                key={item.phase}
+                key={`${item.phase}-${idx}`}
                 delay={idx * 0.04}
-                className={`px-5 py-8 md:px-7 md:py-10 lg:border-t-0 lg:px-9 ${
+                className={`px-5 py-8 md:px-7 md:py-10 lg:px-9 ${
                   idx > 0 ? 'border-t border-[var(--tc-line-color)]' : ''
                 } ${idx >= 2 ? 'sm:border-t' : 'sm:border-t-0'} ${
                   idx % 2 === 1 ? 'sm:border-l sm:border-[var(--tc-line-color)]' : 'sm:border-l-0'
-                } ${
-                  idx > 0 ? 'lg:border-l lg:border-[var(--tc-line-color)]' : 'lg:border-l-0'
+                } ${idx >= deliveryColsCount ? 'lg:border-t' : 'lg:border-t-0'} ${
+                  idx % deliveryColsCount !== 0
+                    ? 'lg:border-l lg:border-[var(--tc-line-color)]'
+                    : 'lg:border-l-0'
                 }`}
               >
                 <h3 className="font-display !text-[17px] font-semibold text-[#1D394B]">
