@@ -892,9 +892,16 @@ const Topography = ({
     cancelAnimationFrame(releaseRef.current);
     releaseRef.current = 0;
 
+    const isMobileGpu =
+      (typeof window !== 'undefined' && (window.matchMedia?.('(pointer: coarse)').matches ?? false)) ||
+      container.clientWidth < 1024;
+    const maxDpr = isMobileGpu ? 1.5 : 2;
+    const maxGridCells = isMobileGpu ? 24000 : MAX_CELLS;
+    const minGridCell = isMobileGpu ? 0.055 : 0.02;
+
     const parallel = gl.getExtension('KHR_parallel_shader_compile');
-    const hasFloatExt = !!gl.getExtension('EXT_color_buffer_float');
-    // Verify RGBA16F + R32F MRT framebuffer is truly complete on mobile GPU drivers before baking heights
+    const hasFloatExt = !isMobileGpu && !!gl.getExtension('EXT_color_buffer_float');
+    // Verify RGBA16F + R32F MRT framebuffer is truly complete before baking heights (desktop only; mobile TBDR uses analytic path)
     const floatTargets = (() => {
       if (!hasFloatExt) return false;
       const probeFbo = gl.createFramebuffer();
@@ -1182,6 +1189,8 @@ const Topography = ({
           if (d[1] < -1e-4) {
             near = Math.max(NEAR, (cam.eye[1] - ceiling) / -d[1]);
             far = Math.min(far, cam.eye[1] / -d[1]);
+          } else if (cam.eye[1] > ceiling) {
+            near = far;
           }
           near = Math.min(near, far);
           add(d, near);
@@ -1200,7 +1209,7 @@ const Topography = ({
       const k0 = Math.floor((box.minX + fracX) / cell) - 2;
       const m0 = Math.floor((box.minZ + fracZ) / cell) - 2;
       const columns = clamp(Math.ceil((box.maxX + fracX) / cell) + 2 - k0, 1, 4000);
-      const rows = clamp(Math.ceil((box.maxZ + fracZ) / cell) + 2 - m0, 1, Math.floor((MAX_CELLS * 1.5) / columns));
+      const rows = clamp(Math.ceil((box.maxZ + fracZ) / cell) + 2 - m0, 1, Math.floor((maxGridCells * 1.5) / columns));
       return { cell, camX, camZ, fracX, fracZ, k0, m0, columns, rows };
     };
 
@@ -1221,9 +1230,9 @@ const Topography = ({
       if (cellKey !== view.cellKey) {
         view.cellKey = cellKey;
         const focal = (view.height * view.ratio * 0.5) / lens(view.width / view.height);
-        let cell = clamp((14 * Math.max(box.near, 0.5)) / focal, 0.02, 0.4);
+        let cell = clamp((14 * Math.max(box.near, 0.5)) / focal, minGridCell, 0.4);
         const cells = ((box.maxX - box.minX) * (box.maxZ - box.minZ)) / (cell * cell);
-        if (cells > MAX_CELLS) cell *= Math.sqrt(cells / MAX_CELLS);
+        if (cells > maxGridCells) cell *= Math.sqrt(cells / maxGridCells);
         view.cell = cell;
       }
 
@@ -1546,13 +1555,15 @@ const Topography = ({
     };
 
     let sizedDpr = settingsRef.current.dpr;
+    let pendingResize = true;
 
-    const resize = () => {
+    const applyCanvasSize = () => {
+      pendingResize = false;
       const s = settingsRef.current;
       sizedDpr = s.dpr;
       const nextWidth = Math.max(1, container.clientWidth);
       const nextHeight = Math.max(1, container.clientHeight);
-      const nextRatio = Math.min(s.dpr || window.devicePixelRatio || 1, 2);
+      const nextRatio = Math.min(s.dpr || window.devicePixelRatio || 1, maxDpr);
       const nextCanvasW = Math.max(1, Math.round(nextWidth * nextRatio));
       const nextCanvasH = Math.max(1, Math.round(nextHeight * nextRatio));
       if (
@@ -1573,13 +1584,20 @@ const Topography = ({
         overlayRef.current.width = canvas.width;
         overlayRef.current.height = canvas.height;
       }
-      render();
+    };
+
+    const resize = () => {
+      pendingResize = true;
       wake();
     };
 
     const frame = (now: number) => {
       raf = 0;
       if (!visible || document.hidden || gl.isContextLost()) return;
+      const s = settingsRef.current;
+      if (pendingResize || s.dpr !== sizedDpr) {
+        applyCanvasSize();
+      }
       if (!ready) {
         if (!linked()) {
           raf = requestAnimationFrame(frame);
@@ -1597,10 +1615,7 @@ const Topography = ({
           sculpt = null;
         }
         ready = true;
-        render();
       }
-      const s = settingsRef.current;
-      if (s.dpr !== sizedDpr) resize();
       const dt = last ? clamp((now - last) / 1000, 0, 1 / 20) : 1 / 60;
       last = now;
 
@@ -1723,7 +1738,7 @@ const Topography = ({
       return { x, y, inside: x >= 0 && y >= 0 && x <= rect.width && y <= rect.height };
     };
 
-    let touchGesture: { x: number; y: number; time: number; moved: boolean } | null = null;
+    let touchGesture: { id: number; x: number; y: number; time: number; moved: boolean } | null = null;
 
     const triggerPulseAt = (x: number, y: number) => {
       const s = settingsRef.current;
@@ -1744,7 +1759,7 @@ const Topography = ({
 
     const onPointerMove = (event: PointerEvent) => {
       if (event.pointerType === 'touch') {
-        if (touchGesture && !touchGesture.moved) {
+        if (touchGesture && touchGesture.id === event.pointerId && !touchGesture.moved) {
           const dist = Math.hypot(event.clientX - touchGesture.x, event.clientY - touchGesture.y);
           if (dist > 8) touchGesture.moved = true;
         }
@@ -1761,8 +1776,13 @@ const Topography = ({
     };
 
     const onPointerDown = (event: PointerEvent) => {
+      const target = event.target as Element | null;
+      if (target?.closest?.('a, button, input, select, textarea, [role="button"]')) {
+        if (event.pointerType === 'touch') touchGesture = null;
+        return;
+      }
       if (event.pointerType === 'touch') {
-        touchGesture = { x: event.clientX, y: event.clientY, time: performance.now(), moved: false };
+        touchGesture = { id: event.pointerId, x: event.clientX, y: event.clientY, time: performance.now(), moved: false };
         return;
       }
       const { x, y, inside } = locate(event);
@@ -1776,11 +1796,11 @@ const Topography = ({
 
     const onPointerUp = (event: PointerEvent) => {
       if (event.pointerType !== 'touch') return;
+      if (!touchGesture || touchGesture.id !== event.pointerId) return;
       const gesture = touchGesture;
       touchGesture = null;
       pointer.inside = false;
       if (
-        gesture &&
         !gesture.moved &&
         performance.now() - gesture.time < 320 &&
         Math.hypot(event.clientX - gesture.x, event.clientY - gesture.y) <= 10
@@ -1793,8 +1813,8 @@ const Topography = ({
       }
     };
 
-    const onPointerCancel = () => {
-      touchGesture = null;
+    const onPointerCancel = (event: PointerEvent) => {
+      if (touchGesture && touchGesture.id === event.pointerId) touchGesture = null;
       pointer.inside = false;
       wake();
     };
@@ -1860,7 +1880,8 @@ const Topography = ({
       release();
     };
 
-    resize();
+    applyCanvasSize();
+    wake();
     wakeRef.current = wake;
 
     return () => {
