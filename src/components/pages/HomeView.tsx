@@ -286,7 +286,7 @@ export const HomeView: React.FC = () => {
         className="relative z-[16] flex min-h-[108svh] flex-col overflow-hidden border-b border-[#E2E8F0] bg-white sm:min-h-[100svh] lg:block lg:h-[clamp(760px,105svh,1120px)] lg:min-h-0"
       >
         {/* Interactive WebGL2 Hero Backdrop: Topography active (GhostFibers kept hidden) */}
-        <div className="pointer-events-none absolute inset-0 z-0">
+        <div className="pointer-events-none absolute inset-0 z-0 isolate overflow-hidden">
           {SHOW_GHOST_FIBERS && (
             <GhostFibers
               glowColor="#449dd1"

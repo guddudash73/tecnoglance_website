@@ -114,11 +114,25 @@ export const FireworksCanvas: React.FC<FireworksCanvasProps> = ({
 
     const resize = () => {
       const rect = canvas.getBoundingClientRect();
-      width = Math.max(120, Math.round(rect.width || window.innerWidth || 1200));
-      height = Math.max(80, Math.round(rect.height || (variant === 'hero' ? 760 : 164)));
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.round(width * dpr);
-      canvas.height = Math.round(height * dpr);
+      const nextWidth = Math.max(120, Math.round(rect.width || window.innerWidth || 1200));
+      const nextHeight = Math.max(80, Math.round(rect.height || (variant === 'hero' ? 760 : 164)));
+      const nextDpr = Math.min(window.devicePixelRatio || 1, 2);
+      const nextCanvasW = Math.round(nextWidth * nextDpr);
+      const nextCanvasH = Math.round(nextHeight * nextDpr);
+      if (
+        width === nextWidth &&
+        height === nextHeight &&
+        dpr === nextDpr &&
+        canvas.width === nextCanvasW &&
+        canvas.height === nextCanvasH
+      ) {
+        return;
+      }
+      width = nextWidth;
+      height = nextHeight;
+      dpr = nextDpr;
+      canvas.width = nextCanvasW;
+      canvas.height = nextCanvasH;
     };
     resize();
 

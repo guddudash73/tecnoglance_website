@@ -141,7 +141,7 @@ precision highp int;
 
 uniform float uFrequency;
 uniform vec2 uMorph;
-uniform sampler2D uSculpt;
+uniform highp sampler2D uSculpt;
 uniform float uSculptOn;
 uniform vec4 uPulses[${MAX_PULSES}];
 uniform vec3 uEye;
@@ -235,7 +235,7 @@ void main() {
 const terrainVertex = (baked: boolean) => `#version 300 es
 #define BAKED ${baked ? 1 : 0}
 ${COMMON}
-uniform sampler2D uField;
+uniform highp sampler2D uField;
 uniform ivec2 uOrigin;
 uniform ivec2 uCamCell;
 uniform vec2 uCamFrac;
@@ -260,7 +260,8 @@ void main() {
   vec2 world = vec2(local) * uCell - uCamFrac;
   float k = settle(world);
 #if BAKED
-  ivec2 texel = step + 2;
+  ivec2 fieldMax = textureSize(uField, 0) - ivec2(2);
+  ivec2 texel = clamp(step + 2, ivec2(1), max(ivec2(1), fieldMax));
   vec4 c = texelFetch(uField, texel, 0);
   vec4 l = texelFetch(uField, texel - ivec2(1, 0), 0);
   vec4 r = texelFetch(uField, texel + ivec2(1, 0), 0);
@@ -288,7 +289,7 @@ void main() {
 const terrainFragment = (baked: boolean) => `#version 300 es
 #define BAKED ${baked ? 1 : 0}
 ${COMMON}
-uniform sampler2D uField;
+uniform highp sampler2D uField;
 uniform highp sampler2D uHeightField;
 uniform float uDetail;
 uniform float uLines;
@@ -334,13 +335,15 @@ float sampleHeight(vec2 coord, out vec2 slope) {
   vec3 wy = vec3(0.5 * (0.5 - f.y) * (0.5 - f.y), 0.75 - f.y * f.y, 0.5 * (0.5 + f.y) * (0.5 + f.y));
   vec3 dx = vec3(f.x - 0.5, -2.0 * f.x, 0.5 + f.x);
   vec3 dy = vec3(f.y - 0.5, -2.0 * f.y, 0.5 + f.y);
+  ivec2 maxTexel = max(ivec2(0), textureSize(uHeightField, 0) - ivec2(1));
   ivec2 base = ivec2(i) - 1;
   float total = 0.0;
   slope = vec2(0.0);
   for (int y = 0; y < 3; y++) {
-    float a = texelFetch(uHeightField, base + ivec2(0, y), 0).r;
-    float b = texelFetch(uHeightField, base + ivec2(1, y), 0).r;
-    float c = texelFetch(uHeightField, base + ivec2(2, y), 0).r;
+    int sy = clamp(base.y + y, 0, maxTexel.y);
+    float a = texelFetch(uHeightField, ivec2(clamp(base.x, 0, maxTexel.x), sy), 0).r;
+    float b = texelFetch(uHeightField, ivec2(clamp(base.x + 1, 0, maxTexel.x), sy), 0).r;
+    float c = texelFetch(uHeightField, ivec2(clamp(base.x + 2, 0, maxTexel.x), sy), 0).r;
     float row = a * wx.x + b * wx.y + c * wx.z;
     total += row * wy[y];
     slope += vec2((a * dx.x + b * dx.y + c * dx.z) * wy[y], row * dy[y]);
@@ -890,7 +893,34 @@ const Topography = ({
     releaseRef.current = 0;
 
     const parallel = gl.getExtension('KHR_parallel_shader_compile');
-    const floatTargets = !!gl.getExtension('EXT_color_buffer_float');
+    const hasFloatExt = !!gl.getExtension('EXT_color_buffer_float');
+    // Verify RGBA16F + R32F MRT framebuffer is truly complete on mobile GPU drivers before baking heights
+    const floatTargets = (() => {
+      if (!hasFloatExt) return false;
+      const probeFbo = gl.createFramebuffer();
+      const probeCol = gl.createTexture();
+      const probeHgt = gl.createTexture();
+      if (!probeFbo || !probeCol || !probeHgt) {
+        if (probeCol) gl.deleteTexture(probeCol);
+        if (probeHgt) gl.deleteTexture(probeHgt);
+        if (probeFbo) gl.deleteFramebuffer(probeFbo);
+        return false;
+      }
+      gl.bindTexture(gl.TEXTURE_2D, probeCol);
+      gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA16F, 8, 8);
+      gl.bindTexture(gl.TEXTURE_2D, probeHgt);
+      gl.texStorage2D(gl.TEXTURE_2D, 1, gl.R32F, 8, 8);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, probeFbo);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, probeCol, 0);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT1, gl.TEXTURE_2D, probeHgt, 0);
+      gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1]);
+      const ok = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      gl.deleteTexture(probeCol);
+      gl.deleteTexture(probeHgt);
+      gl.deleteFramebuffer(probeFbo);
+      return ok;
+    })();
     const terrain = link(gl, terrainVertex(floatTargets), terrainFragment(floatTargets));
     let fieldProgram = floatTargets ? link(gl, FULLSCREEN, FIELD) : null;
     let sculptProgram = floatTargets ? link(gl, FULLSCREEN, SCULPT) : null;
@@ -1005,6 +1035,9 @@ const Topography = ({
       gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, field.texture, 0);
       gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT1, gl.TEXTURE_2D, field.heights, 0);
       gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1]);
+      gl.viewport(0, 0, field.width, field.height);
+      gl.clearBufferfv(gl.COLOR, 0, [0, 0, 0, 0]);
+      gl.clearBufferfv(gl.COLOR, 1, [0, 0, 0, 0]);
     };
 
     const bind = (unit: number, texture: WebGLTexture | null) => {
@@ -1517,11 +1550,25 @@ const Topography = ({
     const resize = () => {
       const s = settingsRef.current;
       sizedDpr = s.dpr;
-      view.width = Math.max(1, container.clientWidth);
-      view.height = Math.max(1, container.clientHeight);
-      view.ratio = Math.min(s.dpr || window.devicePixelRatio || 1, 2);
-      canvas.width = Math.max(1, Math.round(view.width * view.ratio));
-      canvas.height = Math.max(1, Math.round(view.height * view.ratio));
+      const nextWidth = Math.max(1, container.clientWidth);
+      const nextHeight = Math.max(1, container.clientHeight);
+      const nextRatio = Math.min(s.dpr || window.devicePixelRatio || 1, 2);
+      const nextCanvasW = Math.max(1, Math.round(nextWidth * nextRatio));
+      const nextCanvasH = Math.max(1, Math.round(nextHeight * nextRatio));
+      if (
+        view.width === nextWidth &&
+        view.height === nextHeight &&
+        view.ratio === nextRatio &&
+        canvas.width === nextCanvasW &&
+        canvas.height === nextCanvasH
+      ) {
+        return;
+      }
+      view.width = nextWidth;
+      view.height = nextHeight;
+      view.ratio = nextRatio;
+      canvas.width = nextCanvasW;
+      canvas.height = nextCanvasH;
       if (overlayRef.current) {
         overlayRef.current.width = canvas.width;
         overlayRef.current.height = canvas.height;
@@ -1676,25 +1723,10 @@ const Topography = ({
       return { x, y, inside: x >= 0 && y >= 0 && x <= rect.width && y <= rect.height };
     };
 
-    const onPointerMove = (event: PointerEvent) => {
-      const { x, y, inside } = locate(event);
-      const was = pointer.inside;
-      pointer.inside = inside;
-      if (inside) {
-        pointer.x = x;
-        pointer.y = y;
-      }
-      if (inside || was) wake();
-    };
+    let touchGesture: { x: number; y: number; time: number; moved: boolean } | null = null;
 
-    const onPointerDown = (event: PointerEvent) => {
+    const triggerPulseAt = (x: number, y: number) => {
       const s = settingsRef.current;
-      const { x, y, inside } = locate(event);
-      if (!inside) return;
-      pointer.x = x;
-      pointer.y = y;
-      pointer.inside = true;
-      wake();
       if (s.glitch > 0 && !reduce) {
         glitch.until = state.clock + 0.16;
         glitch.roll = 0;
@@ -1710,8 +1742,59 @@ const Topography = ({
       }
     };
 
+    const onPointerMove = (event: PointerEvent) => {
+      if (event.pointerType === 'touch') {
+        if (touchGesture && !touchGesture.moved) {
+          const dist = Math.hypot(event.clientX - touchGesture.x, event.clientY - touchGesture.y);
+          if (dist > 8) touchGesture.moved = true;
+        }
+        return;
+      }
+      const { x, y, inside } = locate(event);
+      const was = pointer.inside;
+      pointer.inside = inside;
+      if (inside) {
+        pointer.x = x;
+        pointer.y = y;
+      }
+      if (inside || was) wake();
+    };
+
+    const onPointerDown = (event: PointerEvent) => {
+      if (event.pointerType === 'touch') {
+        touchGesture = { x: event.clientX, y: event.clientY, time: performance.now(), moved: false };
+        return;
+      }
+      const { x, y, inside } = locate(event);
+      if (!inside) return;
+      pointer.x = x;
+      pointer.y = y;
+      pointer.inside = true;
+      wake();
+      triggerPulseAt(x, y);
+    };
+
     const onPointerUp = (event: PointerEvent) => {
       if (event.pointerType !== 'touch') return;
+      const gesture = touchGesture;
+      touchGesture = null;
+      pointer.inside = false;
+      if (
+        gesture &&
+        !gesture.moved &&
+        performance.now() - gesture.time < 320 &&
+        Math.hypot(event.clientX - gesture.x, event.clientY - gesture.y) <= 10
+      ) {
+        const { x, y, inside } = locate(event);
+        if (inside) {
+          triggerPulseAt(x, y);
+          wake();
+        }
+      }
+    };
+
+    const onPointerCancel = () => {
+      touchGesture = null;
       pointer.inside = false;
       wake();
     };
@@ -1733,7 +1816,7 @@ const Topography = ({
     window.addEventListener('pointermove', onPointerMove, { passive: true });
     window.addEventListener('pointerdown', onPointerDown, { passive: true });
     window.addEventListener('pointerup', onPointerUp, { passive: true });
-    window.addEventListener('pointercancel', onPointerUp, { passive: true });
+    window.addEventListener('pointercancel', onPointerCancel, { passive: true });
     document.documentElement.addEventListener('pointerleave', onPointerLeave);
     document.addEventListener('visibilitychange', onVisibility);
     const release = () => {
@@ -1755,7 +1838,7 @@ const Topography = ({
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('pointerdown', onPointerDown);
       window.removeEventListener('pointerup', onPointerUp);
-      window.removeEventListener('pointercancel', onPointerUp);
+      window.removeEventListener('pointercancel', onPointerCancel);
       document.documentElement.removeEventListener('pointerleave', onPointerLeave);
       document.removeEventListener('visibilitychange', onVisibility);
       canvas.removeEventListener('webglcontextlost', onContextLost);
