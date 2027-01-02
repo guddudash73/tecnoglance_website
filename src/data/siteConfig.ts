@@ -21,6 +21,7 @@ export interface SiteConfigData {
   emailHref: string;
   businessHours?: string;
   mapsUrl?: string;
+  mapsEmbedUrl?: string;
   officeMapImage?: string;
   logoLight?: string;
   logoDark?: string;
@@ -52,7 +53,9 @@ export const SITE_CONFIG: SiteConfigData = {
   email: 'info@tecnoglance.com',
   emailHref: 'mailto:info@tecnoglance.com',
   businessHours: 'Monday – Saturday, 9:30 AM – 6:30 PM IST',
-  mapsUrl: 'https://maps.google.com/?q=E-51+Infocity+Patia+Bhubaneswar+Odisha+751024',
+  mapsUrl: 'https://maps.app.goo.gl/ZoYuybGFtx8pnoCi9',
+  mapsEmbedUrl:
+    'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3741.0718!2d85.8016483!3d20.3386523!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3a19096206cb43b1%3A0xbc005f5270cad7ad!2sTecnoglance%20Consulting%20Pvt.%20Ltd.!5e0!3m2!1sen!2sin!4v1735800000000!5m2!1sen!2sin',
   officeMapImage: '/assets/Contact/OpenStreetMap view of Infocity and Patia.webp',
   logoLight: '/assets/logo-light.png',
   logoDark: '/assets/logo-dark.png',

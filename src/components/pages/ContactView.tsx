@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { CheckCircle2, Globe, Mail, MapPin, Phone } from 'lucide-react';
-import { AbstractVisual, Reveal } from '../AbstractPageTransition';
+import { Reveal } from '../AbstractPageTransition';
 import { InnerPageHero } from '../InnerPageHero';
 import { FormInput, FormTextarea, JumpBar, OutlineButton, SectionHeader, SplitButton } from '../ui';
 import { getSiteConfig, sanitizeHref } from '../../lib/cms';
@@ -286,16 +286,19 @@ export const ContactView: React.FC = () => {
         <div data-rail="all" className="tc-band">
           <div className="grid grid-cols-1 lg:grid-cols-12">
             <Reveal className="lg:col-span-7">
-              <AbstractVisual
-                motif="mapping"
-                imageSrc={
-                  SITE_CONFIG.officeMapImage ||
-                  '/assets/Contact/OpenStreetMap view of Infocity and Patia.webp'
-                }
-                alt={`Map view of ${SITE_CONFIG.address.street}, ${SITE_CONFIG.address.city}`}
-                label={`AREA MAP / ${SITE_CONFIG.address.city.toUpperCase()}`}
-                className="aspect-[16/10] w-full lg:h-full"
-              />
+              <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#E2E8F0] lg:h-full lg:min-h-[380px] dark:bg-[#1E293B]">
+                <iframe
+                  title={`Google Map — ${SITE_CONFIG.address.street}, ${SITE_CONFIG.address.city}`}
+                  src={
+                    SITE_CONFIG.mapsEmbedUrl ||
+                    'https://www.google.com/maps?q=Tecnoglance+Consulting+Pvt.+Ltd.,+E-51,+Infocity,+Patia,+Bhubaneswar,+Odisha+751024&z=16&output=embed'
+                  }
+                  className="block h-full w-full border-0"
+                  loading="lazy"
+                  allowFullScreen
+                  referrerPolicy="no-referrer-when-downgrade"
+                />
+              </div>
             </Reveal>
 
             <Reveal

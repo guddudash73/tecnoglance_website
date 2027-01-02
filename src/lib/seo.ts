@@ -102,8 +102,8 @@ export function getOrganizationJsonLd() {
     },
     geo: {
       '@type': 'GeoCoordinates',
-      latitude: 20.3492,
-      longitude: 85.8077,
+      latitude: 20.3386473,
+      longitude: 85.8042232,
     },
     openingHoursSpecification: {
       '@type': 'OpeningHoursSpecification',

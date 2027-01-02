@@ -76,6 +76,68 @@ function visibleSorted<T extends { isVisible?: boolean; sortOrder?: number }>(it
     .sort((a, b) => (a.sortOrder ?? 999) - (b.sortOrder ?? 999));
 }
 
+/**
+ * Extract and strictly validate a Google Maps embed URL from either a raw URL
+ * or a pasted `<iframe src="...">` snippet. Falls back safely to an address-based embed.
+ */
+export function sanitizeGoogleMapsEmbedUrl(
+  raw: string | undefined | null,
+  fallbackUrl: string,
+  fallbackAddress?: string
+): string {
+  const input = String(raw ?? '').trim();
+  const buildFromAddress = () => {
+    const q = encodeURIComponent(
+      (fallbackAddress || 'Tecnoglance Consulting Pvt. Ltd., E-51, Infocity, Patia, Bhubaneswar, Odisha 751024').trim()
+    );
+    return `https://www.google.com/maps?q=${q}&z=16&output=embed`;
+  };
+
+  let candidate = input;
+  if (candidate.toLowerCase().includes('<iframe')) {
+    const match = candidate.match(/\bsrc\s*=\s*["']([^"']+)["']/i);
+    candidate = match ? match[1].trim() : '';
+  }
+
+  if (!candidate) {
+    return fallbackUrl || buildFromAddress();
+  }
+
+  try {
+    const parsed = new URL(candidate);
+    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
+      return fallbackUrl || buildFromAddress();
+    }
+    const host = parsed.hostname.toLowerCase();
+    const allowedHosts = new Set([
+      'www.google.com',
+      'google.com',
+      'maps.google.com',
+      'www.google.co.in',
+      'google.co.in',
+    ]);
+    if (!allowedHosts.has(host)) {
+      return fallbackUrl || buildFromAddress();
+    }
+    parsed.protocol = 'https:';
+    if (parsed.pathname.startsWith('/maps/embed')) {
+      return parsed.toString();
+    }
+    if (parsed.searchParams.has('q') || parsed.searchParams.has('ll') || parsed.searchParams.has('pb')) {
+      if (!parsed.searchParams.has('output')) {
+        parsed.searchParams.set('output', 'embed');
+      }
+      if (parsed.pathname === '/' || parsed.pathname === '') {
+        parsed.pathname = '/maps';
+      }
+      return parsed.toString();
+    }
+    return fallbackUrl || buildFromAddress();
+  } catch {
+    return fallbackUrl || buildFromAddress();
+  }
+}
+
 export function getSiteConfig(): SiteConfigData {
   const envTheme = process.env.NEXT_PUBLIC_SEASONAL_THEME;
   const isValidTheme = (v?: string): v is SiteConfigData['seasonalTheme'] & string =>
@@ -86,10 +148,28 @@ export function getSiteConfig(): SiteConfigData {
   if (!isCmsActive || !snapshot.siteConfig) {
     return {
       ...DEFAULT_SITE_CONFIG,
+      mapsEmbedUrl: sanitizeGoogleMapsEmbedUrl(
+        DEFAULT_SITE_CONFIG.mapsEmbedUrl,
+        DEFAULT_SITE_CONFIG.mapsEmbedUrl ?? '',
+        DEFAULT_SITE_CONFIG.address.full
+      ),
       seasonalTheme: resolveTheme(DEFAULT_SITE_CONFIG.seasonalTheme),
     };
   }
   const sc = snapshot.siteConfig;
+  const resolvedAddress = {
+    ...DEFAULT_SITE_CONFIG.address,
+    ...(sc.address ?? {}),
+  };
+  const resolvedMapsUrl = sanitizeHref(sc.mapsUrl, DEFAULT_SITE_CONFIG.mapsUrl ?? '');
+  const orgName = String(sc.legalName || DEFAULT_SITE_CONFIG.legalName || 'Tecnoglance Consulting Pvt. Ltd.').trim();
+  const matchesDefaultCity =
+    resolvedAddress.city.trim().toLowerCase() === DEFAULT_SITE_CONFIG.address.city.toLowerCase();
+  const autoOfficeEmbed = matchesDefaultCity
+    ? (DEFAULT_SITE_CONFIG.mapsEmbedUrl ?? '')
+    : `https://www.google.com/maps?q=${encodeURIComponent(
+        `${orgName}, ${resolvedAddress.full}`
+      )}&z=16&output=embed`;
   return {
     ...DEFAULT_SITE_CONFIG,
     ...sc,
@@ -98,17 +178,19 @@ export function getSiteConfig(): SiteConfigData {
     phoneHref: sanitizeHref(sc.phoneHref, DEFAULT_SITE_CONFIG.phoneHref),
     landlineHref: sanitizeHref(sc.landlineHref, DEFAULT_SITE_CONFIG.landlineHref ?? ''),
     emailHref: sanitizeHref(sc.emailHref, DEFAULT_SITE_CONFIG.emailHref),
-    mapsUrl: sanitizeHref(sc.mapsUrl, DEFAULT_SITE_CONFIG.mapsUrl ?? ''),
+    mapsUrl: resolvedMapsUrl,
+    mapsEmbedUrl: sanitizeGoogleMapsEmbedUrl(
+      sc.mapsEmbedUrl,
+      autoOfficeEmbed,
+      `${orgName}, ${resolvedAddress.full}`
+    ),
     officeMapImage: sc.officeMapImage
       ? resolveAssetUrl(sc.officeMapImage)
       : DEFAULT_SITE_CONFIG.officeMapImage,
     logoLight: sc.logoLight ? resolveAssetUrl(sc.logoLight) : DEFAULT_SITE_CONFIG.logoLight,
     logoDark: sc.logoDark ? resolveAssetUrl(sc.logoDark) : DEFAULT_SITE_CONFIG.logoDark,
     ogDefaultImage: sc.ogDefaultImage || DEFAULT_SITE_CONFIG.ogDefaultImage,
-    address: {
-      ...DEFAULT_SITE_CONFIG.address,
-      ...(sc.address ?? {}),
-    },
+    address: resolvedAddress,
     socialLinks: Array.isArray(sc.socialLinks)
       ? sc.socialLinks.map((s) => ({
           ...s,

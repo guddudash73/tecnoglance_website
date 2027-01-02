@@ -75,7 +75,7 @@ export default $config({
             headers["x-frame-options"] = { value: "DENY" };
             headers["referrer-policy"] = { value: "strict-origin-when-cross-origin" };
             headers["permissions-policy"] = { value: "camera=(), microphone=(), payment=(), usb=(), geolocation=(self)" };
-            headers["content-security-policy"] = { value: "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; font-src 'self' data:; connect-src 'self' https://api.open-meteo.com https://api.bigdatacloud.net; frame-ancestors 'none'; base-uri 'self'; form-action 'self' mailto:" };
+            headers["content-security-policy"] = { value: "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; font-src 'self' data:; connect-src 'self' https://api.open-meteo.com https://api.bigdatacloud.net; frame-src 'self' https://www.google.com https://maps.google.com https://www.google.co.in; frame-ancestors 'none'; base-uri 'self'; form-action 'self' mailto:" };
             ${notFoundStatusInjection()}
           `,
         },
